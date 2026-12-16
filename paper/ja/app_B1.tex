@@ -1,0 +1,229 @@
+% app_B1.tex -- 付録B(前半)：構成, データ, 先行手法, 信頼区間, 学習を用いる構成, 計算時間, スコアの各部分, CFS-kNN から TRD まで.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{分布内データセットごとの構成, 計算時間, 設計の選択}
+\label{app:models}
+
+\cref{alg:burst}に手法をまとめ, \cref{tab:models}に, 分布内データセットごとの拡散モデルと選ばれたブロックを示す.
+
+\begin{algorithm}[H]
+  \caption{\method($f_j$ は2つの記述子 $f_1$, $f_2$ のそれぞれ)}
+  \label{alg:burst}
+  \begin{algorithmic}[1]
+    \STATE {\bfseries 入力:} 学習済みのノイズ除去器. train 画像 $x_1,\ldots,x_N$. すべての画像に共通の1つのノイズ $\varepsilon$. ブロック $b_1$ と $b_2$. テスト画像 $x$
+    \STATE {\bfseries 事前の計算(1回だけ):}
+    \FOR{$i=1$ {\bfseries to} $N$}
+      \STATE $x_i+\sigma_1\varepsilon$ と $\Tm x_i+\sigma_1\varepsilon$ をノイズ除去器にブロック $b_2$ まで通し, $f_j(x_i)$ と $f_j(\Tm x_i)$ を読む
+      \STATE $\tau_j(i)\leftarrow|f_j(x_i)-f_j(\Tm x_i)|$ \hfill $\triangleright$ 転置距離. $f_j(x_i)$ と $\tau_j(i)$ を保存する
+    \ENDFOR
+    \STATE $d_j\leftarrow$ train 画像の記述子どうしの近傍の距離から推定した次元
+    \STATE {\bfseries テスト画像のスコア:}
+    \STATE $x+\sigma_1\varepsilon$ をノイズ除去器にブロック $b_2$ まで通し, $f_j(x)$ を読む
+    \STATE $i=1,\ldots,N$ について $r_j(x,i)\leftarrow|f_j(x)-f_j(x_i)|$. $r_j(x,i_1)\leq\cdots\leq r_j(x,i_N)$ と並べる
+    \STATE $B_j(x)\leftarrow\sum_{k=1}^{N}w_k\log\{\tau_j(i_k)/r_j(x,i_k)\}$. ただし $w_k=(1/k)/\sum_{j=1}^{N}(1/j)$
+    \STATE {\bfseries return} $s(x)=d_1\,B_1(x)+d_2\,B_2(x)$ \hfill $\triangleright$ 高いほど分布内
+  \end{algorithmic}
+\end{algorithm}
+
+\textbf{ノイズ除去器, ブロック, ノイズ.}
+画素値は $[-1,1]$ に直し, どのモデルも $y=x+\sigma\varepsilon$ のノイズ除去器として使う. 分散保存のスケジュール $\bar{\alpha}_t$ で学習したモデルでは, ノイズの大きさ $\sqrt{(1-\bar{\alpha}_t)/\bar{\alpha}_t}$ が $\sigma$ に最も近い時刻 $t$ で, ネットワークに $\sqrt{\bar{\alpha}_t}\,y$ を入力する.
+ブロックは, 実装のエンコーダとデコーダをなすモジュールのリストの1要素と, 中間ブロックがあればそれである. EDM, EDM2, ADM の実装では, 入力の畳み込み, 各残差ブロック(注意層を含む), 各リサンプリングのブロックである. SVHN のモデルと DDPM のモデル(\cref{app:res})の実装では各解像度の段, Transformer では各 Transformer ブロックである.
+ブロックには, 順伝播の順に番号をつける.
+ノイズ $\varepsilon$ は, ネットワークの入力と同じ形の標準正規乱数を1回引いたものであり, どの画像(train 画像, それを転置した画像, テスト画像)にも同じものを加える. 値を平均する3つのノイズ(乱数の種)は, これを3回引いたものである.
+回転は反時計回りである.
+対数を取る前に, 距離の2乗は $10^{-12}$, \cref{eq:amp}の最大値は $10^{-20}$ を下限とする.
+
+\textbf{次元.}
+train 画像5000枚について, その画像自身を近傍から除いて $-\log r_{(k)}$ の平均を求め, $k=1,2,5,10,20$ の5点に, $\log k$ に対する直線を当てはめる. $d_j$ は, 傾きの逆数の符号を変えたものである(傾きは $-1/d$. cf.~\citealp{levina2004mle}).
+
+\textbf{読み出しの規則.}
+ブロック $b$ の出力のチャネルごとの平均と標準偏差を記述子として, $x$ から, $x$ 自身を除いて $R$ 番目に近い正立の train 画像までの距離の対数の符号を変えたものを $\eta_{b,R}(x)$ とする.
+train 画像5000枚 $x'_1,\ldots,x'_M$ について, $\eta_{b,R}$ が, 変換していない画像を変換した画像から見分ける AUROC を, 正方形の恒等変換でない7つの対称変換(集合 $G^{*}$)で平均する.
+\begin{equation}
+  A_{b,R}=\frac{1}{7}\sum_{\Hm\in G^{*}}\mathrm{AUROC}\bigl[\{\eta_{b,R}(x'_j)\}_{j},\ \{\eta_{b,R}(\Hm x'_j)\}_{j}\bigr]
+  \label{eq:A}
+\end{equation}
+読み出しブロック $b_1$ は, $R\in\{1,2,5,10,20,50,100,200,500,1000\}$ での $\max_R A_{b,R}$ が最大のブロックである. \cref{eq:A}の和の1つの項を $R$ について最大化したものが, 対称変換 $\Hm$ の見分けやすさである.
+選択には, train 画像1万枚のバンクと, ノイズの種0を用いた. 次元 $d_j$ と転置距離 $\tau_j(i)$ は, ノイズの種ごとに計算した.
+SVHN のモデルでは, 3つのブロックの解像度が $1{\times}1$ である. そこでは, 振幅~\eqref{eq:amp}がどの画像でも同じ値になり, 距離に寄与しない.
+
+\cref{eq:A}の和を転置だけに限る, すなわち転置の見分けやすさが最も高いブロックを選ぶ(\cref{sec:general}の, 転置だけによる規則)と, CIFAR-10, SVHN, ImageNet-64, FashionMNIST では同じブロックが選ばれる.
+CelebA では, 同じ解像度の, 次のブロックが選ばれる. そこでの転置の見分けやすさは\nCelebTrBest\%, 使ったブロックでは\nCelebTrAtU\%であり, 差は0.02ポイント未満である.
+\cref{sec:main,sec:cause,sec:ctrl}の結果はすべて, \cref{tab:models}のブロックによる.
+
+\begin{table}[!htb]
+  \caption{\textbf{分布内データセットごとのモデルとブロック.}
+    公開されているチェックポイントをそのまま用いる. CIFAR-10 は EDM の VP モデル~\citep{karras2022edm}, SVHN は\citet{kamkari2024geometric}の VP-SDE モデル, CelebA は DiffPath~\citep{heng2024diffpath}とともに公開された iDDPM モデル~\citep{nichol2021improved}, ImageNet-64 は EDM2 のコード~\citep{karras2024edm2}とともに配布されている無条件の EDM2-XS ネットワークである. FashionMNIST のモデルは我々が学習した.
+    バンク：train 画像の枚数.
+    ブロック数：候補のブロックの数.
+    $b_1$：読み出しブロック(入力側からの番号と, 位置).
+    転置：読み出しブロックでの転置の見分けやすさ(\%).
+    $b_2$：打ち切りブロック(番号. $f_2$ の長さに等しい).
+    $d_1$, $d_2$：記述子の次元(ノイズの種0).}
+  \label{tab:models}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lclccccccc@{}}
+      \toprule
+      分布内データセット & 解像度 & 拡散モデル & バンク & ブロック数 & $b_1$ & 転置 & $b_2$ & $d_1$ & $d_2$ \\
+      \midrule
+      \inputrows{supp_models.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{データセット, 前処理, 画像の分け方.}
+分布内データセットは, CIFAR-10~\citep{krizhevsky2009cifar}, SVHN~\citep{netzer2011svhn}, CelebA~\citep{liu2015celeba}, $64{\times}64$ の ImageNet~\citep{russakovsky2015imagenet}, FashionMNIST~\citep{xiao2017fmnist}である.
+$32{\times}32$ のカラーの3つのデータセットでは, 自然画像の分布外集合は, 次の10のうち自身を除く9つである：CIFAR-10, CIFAR-100, SVHN, CelebA, Textures~\citep{cimpoi2014dtd}, Tiny ImageNet~\citep{le2015tiny}, \citet{tack2020csi}の LSUN と ImageNet の集合, $32{\times}32$ の ImageNet~\citep{chrabaszcz2017imagenet64}, Places365~\citep{zhou2018places}.
+ImageNet-64 では, OpenOOD v1.5~\citep{zhang2023openood}の画像リストによる SSB-hard~\citep{vaze2022openset}, NINCO~\citep{bitterwolf2023ninco}, iNaturalist~\citep{huang2021mos}, Textures, OpenImage-O~\citep{wang2022vim}と, Places365, CelebA である.
+FashionMNIST では, MNIST~\citep{lecun1998gradient}, KMNIST~\citep{clanuwat2018kmnist}, Omniglot~\citep{lake2015omniglot}, notMNIST である.
+モデルの解像度でない画像は, 短辺が32画素になるようにリサイズし(アンチエイリアスつきの双線形補間), 中央を切り出す. CelebA の画像は, 先に中央の $140{\times}140$ を切り出す.
+ImageNet-64 では, すべての画像に EDM2 と ADM の前処理(箱型フィルタによる半分への縮小の繰り返し, 双三次補間によるリサイズ, 中央の切り出し)を施す.
+val1 のデータセットは, どれも同じ分布内データセットの評価用の集合ではない. $32{\times}32$ のカラーの3つのデータセットでは, STL-10~\citep{coates2011stl}, GTSRB~\citep{stallkamp2012gtsrb}, Flowers-102~\citep{nilsback2008flowers}, EuroSAT~\citep{helber2019eurosat}, MNIST(3チャネルに複製), Oxford-IIIT Pets~\citep{parkhi2012pets}, Caltech-101~\citep{feifei2004caltech}, Food-101~\citep{bossard2014food}, FGVC-Aircraft~\citep{maji2013aircraft}, Imagenette, Rendered SST2~\citep{radford2021clip}である. ImageNet-64 では, ここから Imagenette を除く. FashionMNIST では, EMNIST Letters~\citep{cohen2017emnist}, Kuzushiji-49~\citep{clanuwat2018kmnist}, Semeion と, CIFAR-10, SVHN, GTSRB をグレースケールにしたものである.
+\cref{tab:splits}に, 画像の分け方と用途をまとめる.
+
+\begin{table}[!htb]
+  \caption{\textbf{画像の分け方と用途.}}
+  \label{tab:splits}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      名前 & 画像 & 用途 \\
+      \midrule
+      train & 分布内の train 画像5万枚(ImageNet-64 は1万枚) & バンク. ブロックの選択. $d_j$. 転置距離 \\
+      val1 & 評価用の集合以外の分布外データセット & 設計の選択. 基準距離を変える実験(\cref{sec:cause,sec:ctrl}) \\
+      val2 & 評価する分布外集合から取り分けた画像 & 設計の選択. 基準距離を変える実験 \\
+      test & 各集合500枚 & 10の先行検知器. 基準距離としての対称変換の比較. 学習を用いる構成 \\
+      確認用 & 各集合500枚. 手法を固定したあとに引いた & \method, 基準距離を除いたスコア, CFS, CFS-kNN を1回だけ評価 \\
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{先行手法.}
+10の先行検知器はすべて, \method{} と同じ5つの拡散モデルを用い, ヘッドは分布内の train 画像だけに当てはめる. test 画像や確認用の画像で選んだ設定はない.
+NLL は, 確率フロー ODE の対数尤度~\citep{song2021score}であり, ノイズの大きさの対数格子の上で Heun 法64ステップで積分し, 発散は Rademacher 乱数1本で推定する(順伝播128回, 逆伝播128回).
+IC は, ビット基準距離の NLL から, 画像の可逆な PNG または JPEG2000 の符号長を引く~\citep{serra2020input}. TT は, NLL を分布内の画像での平均と比べる~\citep[画像1枚に対する典型性の検定.][]{nalisnick2019typ}.
+MSMA 型の検知器は, \citet{mahmood2021msma}に従い, ノイズ条件つきのスコアネットワークの代わりにノイズ除去器を使う. 等比で並べた20のノイズの大きさ($\sigma=0.004$ から $10$)でのスコアの推定値 $\{x-D_\theta(x,\sigma)\}/\sigma$ のノルムを, 混合ガウス分布で採点する.
+DiffPath~\citep{heng2024diffpath}は, 決定的な10ステップの DDIM の符号化の6つの統計量を使い, 公式コードと同じく混合ガウス分布で採点する.
+GEPC~\citep{alexis2026gepc}は, その公式の変換(反転, 90度と180度の回転, 1画素のシフト)を, 分布内だけによる選択で残る2つのノイズの大きさで使う. 我々の実装は1枚に14回の順伝播を要する. 公式の実装は, 恒等変換も評価するので16回である.
+EigenScore~\citep{shoushtari2026eigenscore}は, その5つのノイズの大きさで, 事後共分散の上位3つの固有値を, ヤコビ行列を作らない部分空間反復で推定する. 反復は3回, 繰り返しは2回である(180回の順伝播. 論文は主結果で20回の繰り返しを使い, 5回で足りると報告している).
+CFS~\citep{rouzoumka2026cfs}は, 公式の手順に従う. 分布内だけによる基準で選ぶエンコーダとデコーダのブロック1つずつ, 1つのノイズの大きさでのその出力のチャネルごとの平均と標準偏差, そして対角ガウスのヘッドであり, \method{} と同じバンクに当てはめる. CFS-kNN は, このヘッドを, CFS の論文が付録で述べる kNN の構成(標準化した記述子での10近傍)に替えたものである.
+どちらも, ノイズの大きさは, 対数 SN 比7である. 論文の値5ではなくこの値を開発用の画像で選んだのは, CFS により有利だからである.
+共通のノイズ除去器のインタフェースの上での, DiffPath と GEPC の我々の実装は, 公式コードと照合した. 同じモデル, 画像, ノイズで, DiffPath のノイズの予測はすべてのステップで相対差 $2\times10^{-4}$ まで, GEPC の特徴は $10^{-3}$ まで一致する.
+DiffPath, GEPC, CFS は, それぞれの著者によって, 分布内データセットに共通の1つの拡散モデルで評価されている. ここでは, \method{} と同じく, どの手法も分布内データセットで学習したモデルを使うので, その値は公表された表の値ではない.
+EigenScore の繰り返しを論文の20回でなく2回にしたことは, その値に影響しない. その論文が評価した CIFAR-10 の3組(分布外集合は SVHN, CIFAR-100, CelebA. test 画像)で, 2回の繰り返しは\nAdTwoSvhn\%, \nAdTwoChund\%, \nAdTwoCeleb\%(3つのノイズの種の平均), 20回の繰り返し(1枚に1800回の順伝播)は\nAdTwentySvhn\%, \nAdTwentyChund\%, \nAdTwentyCeleb\%である.
+これらの組についての論文の値(\nAdPubSvhn\%, \nAdPubChund\%, \nAdPubCeleb\%)は, CIFAR-10 の別の拡散モデルで得られたものであり, ここで使ったモデルでは届かない.
+
+
+\textbf{信頼区間.}
+分布内データセットごとに, 分布内の画像と, それとは別に各分布外集合の画像を, 2000回, 復元抽出する.
+同じ抽出を, すべての手法, すべてのノイズの種, その分布内データセットのすべての組に使う. したがって, 比較は対応のあるものであり, 組にわたる平均の区間は, 組が分布内の画像を共有することを反映する.
+差は丸める前の値で計算するので, 表の丸めた値の差と0.1ずれることがある.
+3つのノイズの種のどれでも, 確認用の画像の自然画像の分布外集合での \method{} の平均 AUROC は\nOursD\%である.
+
+\textbf{学習を用いる構成.}
+\cref{sec:main}の構成は, 最近傍の項を残し, 基準距離を, 分布内の画像だけで学習した2つの分類器に替える.
+\begin{equation}
+  s_{\mathrm{trained}}(x)=-d\log r_{(R)}(x)+\log q_{\mathrm{rot}}(\text{回転なし}\mid x)+\log q_{\mathrm{mir}}(\text{鏡像でない}\mid x)
+\end{equation}
+第1項は, プーリングしたデコーダの特徴での, $R$ 番目に近い train 画像までの距離であり, 次元 $d$ は\cref{sec:score}と同じく推定する. $q_{\mathrm{rot}}$ は, 90度の倍数の4つの回転のどれが画像に施されたかを当て, $q_{\mathrm{mir}}$ は, 鏡像にされたかどうかを当てる.
+どちらも, 隠れ層1つ(512ユニット)の MLP であり, 全解像度, 1/2, 1/4 の解像度の最後のデコーダのブロックの出力をプーリングしたもの(チャネルごとの, 全体と $2{\times}2$ の格子での平均と標準偏差)を入力とする. バンクの画像を回転し鏡像にしたもので学習し(AdamW, 学習率 $10^{-3}$, 重み減衰 $10^{-4}$, one-cycle のスケジュール, 8エポック), 取り分けたバンクの画像5000枚で温度を当てはめる.
+3つの項は重みなしで足し, 順伝播は最後まで必要である.
+test 画像で, \method{} はこの構成に対して, 51組のうち\nTrainedWinT{}組で勝ち, \nTrainedLossT{}組で負ける. 平均が高い(\nOursT\%に対して\nTrainedT\%)のは ImageNet-64(\nOursInT\%に対して\nTrainedInT\%)によるものであり, 上下反転した分布内の画像では, この構成のほうが高い(\nTrainedUdT\%に対して\nUdT\%).
+
+\textbf{計算時間.}
+\cref{tab:main}の1枚あたりの秒数は, 前処理を済ませた画像からスコアまで(最近傍の探索と, 混合ガウス分布などのヘッドを含む)を, RTX 2080 Ti 1枚で, すべてのネットワークを fp32 にして測り, 5つの分布内データセットで平均したものである.
+64枚以上(バッチの整数倍)の train 画像を通した.
+先行手法は, その評価のときのバッチサイズと, \cref{tab:main}の評価回数で測った.
+NLL, IC, TT では, 評価に使った確率フロー ODE(Heun 法64ステップ, すなわち順伝播128回と逆伝播128回)の時間である. IC では, PNG または JPEG2000 の圧縮の時間を加える.
+\method{} と CFS は, CFS の評価のバッチサイズで3回測り, 中央値を示す.
+\method{} は順伝播を $b_2$ で止めるが, CFS は, 提案のとおり, 順伝播を最後まで行う.
+\method{} の評価は fp16 で行ったが, 時間は, ほかの手法と同じく fp32 で測った.
+最近傍の探索を含めて, \method{} の推論は, 最後までの順伝播\nAllX{}回分の時間である(同じ測定).
+
+\textbf{スコアの各部分.}
+\cref{tab:parts}に, 2つの記述子と基準距離の寄与を分けて示す(train 画像5000枚のバンク).
+基準距離がなければ, 記述子は一方だけで約90\%, その和は val1 と val2 で\nValNoneOne\%と\nValNoneTwo\%である.
+val2 では, 基準距離はこの3つをそれぞれ2.9から4.6ポイント上げる.
+分布外データセットが評価用の集合と無関係な val1 では, 0.2から2.2ポイント上げる.
+分布内データセットごとに見ると(\cref{tab:perid}), 基準距離は val2 で CIFAR-10 と ImageNet-64 を4.2ポイントと8.5ポイント上げるが, val1 では CIFAR-10 を0.8ポイント下げ, ImageNet-64 を0.2ポイントしか上げない. SVHN は1.6ポイントと1.9ポイント上がり, CelebA と FashionMNIST は飽和している.
+このように, 基準距離の効果は分布外データセットに依存し, これは\cref{prop:unit}の述べるとおりである.
+基準距離の部分 $s_\tau$ だけでも, 入力からの距離を一切使わずに, 分布内と分布外の画像を\nValUnitOnlyOne\%と\nValUnitOnlyTwo\%で分ける.
+基準距離がある場合, 最も近い train 画像だけを使うと val2 で\nValRoneTwo\%, 近いほうから10, 100, 1000枚の train 画像の一様な平均では\nValRtenTwo\%, \nValRhundTwo\%, \nValRthouTwo\%, 係数 $d_j$ のない和では\nValNoDTwo\%である(\cref{tab:val1}).
+
+\begin{table}[!htb]
+  \caption{\textbf{記述子と基準距離の寄与.}
+    5つの分布内データセットの自然画像の分布外集合での平均 AUROC(\%. train 画像5000枚のバンク, ノイズの種0).}
+  \label{tab:parts}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{@{}lcccc@{}}
+      \toprule
+      & \multicolumn{2}{c}{基準距離なし} & \multicolumn{2}{c}{基準距離あり} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+      記述子 & val1 & val2 & val1 & val2 \\
+      \midrule
+      $f_1$ だけ & \nValNoneFOne & \nValNoneFTwo & \nValFonlyOne & \nValFonlyTwo \\
+      $f_2$ だけ & \nValNoneZOne & \nValNoneZTwo & \nValZonlyOne & \nValZonlyTwo \\
+      $f_1$ と $f_2$(\method) & \nValNoneOne & \nValNoneTwo & \nValTrOne & \nValTrTwo \\
+      \midrule
+      基準距離の部分 $s_\tau$ だけ & -- & -- & \nValUnitOnlyOne & \nValUnitOnlyTwo \\
+      \bottomrule
+    \end{tabular}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{val1 と val2 での, 分布内データセットごとの基準距離の効果.}
+    自然画像の分布外集合での平均 AUROC(\%. train 画像5000枚のバンク, ノイズの種0). 差：\method{} から基準距離なしを引いたもの.}
+  \label{tab:perid}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      & \multicolumn{3}{c}{val1} & \multicolumn{3}{c}{val2} \\
+      \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+      分布内データセット & 基準距離なし & \method & 差 & 基準距離なし & \method & 差 \\
+      \midrule
+      \inputrows{supp_perid.tex}
+    \end{tabular}
+  \end{small}
+\end{table}
+
+\textbf{CFS-kNN から \method{} まで.}
+基準距離を除いたスコアは, CFS-kNN と次の点で異なる. 集約(最も近い10枚までの距離の平均ではなく, すべての train 画像までの距離の対数の, 重み $1/k$ の平均), ノイズ(対数 SN 比7で画像ごとに引くのではなく, $\sigma_1=0.01$ で共通の1つ), 記述子(CFS の2つのブロックを次元ごとに標準化したものではなく, 読み出しの規則で選んだブロックを長さ1に正規化したもの), そして2つ目の記述子 $f_2$ である.
+\cref{tab:chain}では, test 画像で, これらの違いを1つずつ入れる. 段の順序は評価の前に決めた. 各段の寄与は順序に依存する.
+CFS-kNN と基準距離を除いたスコアの間の\nChRest{}ポイントのうち, 長さ1への正規化と振幅の並び $f_2$ が\nChNorm{}ポイントと\nChZ{}ポイント, ノイズが\nChNoise{}ポイントを占める. 集約(\nChRank)と読み出しブロック(\nChBlock)は, それだけでは平均を上げない.
+規則のブロックによる変化は, CIFAR-10 で\nChBlockCten{}ポイント, ImageNet-64 で\nChBlockIn{}ポイントであり, ImageNet-64 では, 続いて $f_2$ が\nChZIn{}ポイントを加える.
+基準距離が, 最後の\nChUnit{}ポイントを加える.
+\method{} の事前の計算は, train 画像1枚につき, $b_2$ で打ち切る順伝播2回である.
+
+\begin{table}[!htb]
+  \caption{\textbf{CFS-kNN から \method{} まで, 1段ずつ}(AUROC, \%. test 画像. 分布内データセットごとの自然画像の分布外集合での平均. 3つのノイズの種の平均).
+    各行は, 上の行から1つの要素を変える.
+    $\Delta$：平均の変化.}
+  \label{tab:chain}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccc@{}}
+      \toprule
+      スコア & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & 平均 & $\Delta$ \\
+      \midrule
+      \inputrows{supp_chain.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+

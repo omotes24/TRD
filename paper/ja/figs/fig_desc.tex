@@ -1,0 +1,26 @@
+% fig_desc.tex -- appendix figure (schematic, no data).  (a) the two components of a descriptor under the transposition.  (b) the proposition on a trained denoiser cut after a block.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\figlab, line cap=round, line join=round, >={Stealth[length=1.6mm, width=1.3mm]}]
+% ---------------------------------------------------------------- (a)
+\begin{scope}[shift={(0,5)}]
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-1,25.5) {\textbf{(a)}\ 記述子の2つの成分};
+  \coordinate (G) at (3,7); \coordinate (GT) at (27,17); \coordinate (E) at (15,12);
+  \draw[black!55, line width=0.5pt] (G) -- (GT); \draw[->, navyc, line width=0.9pt] (E) -- (G); \fill[navyc] (G) circle (0.75); \draw[navyc, fill=white, line width=0.6pt] ($(GT)+(-0.7,-0.7)$) rectangle ++(1.4,1.4); \fill[black] (E) circle (0.5);
+  \node[anchor=north, text=navyc, inner sep=2pt] at ($(G)+(0.5,-0.6)$) {$f_j(x)$}; \node[anchor=west, text=navyc, inner sep=2pt] at ($(GT)+(0.6,0.2)$) {$f_j(\Tm x)$}; \node[anchor=north west, inner sep=1.5pt] at ($(E)+(0.3,-0.4)$) {$e(x)$};
+  \node[anchor=south east, text=navyc, inner sep=1pt] at ($(G)!0.5!(E)+(-0.2,0.5)$) {$o(x)$};
+  \draw[black, line width=0.4pt, |<->|] ($(G)+(-2.1,5.0)$) -- node[above, sloped, inner sep=1.5pt] {$\tau=2\,|o(x)|$} ($(GT)+(-2.1,5.0)$);
+  \node[anchor=north west, inner sep=0pt, align=left, text width=36mm] at (-1,2.6) {$e$：転置で変わらない成分.\\$o$：転置で符号が変わる成分.};
+\end{scope}
+% ---------------------------------------------------------------- (b)
+\begin{scope}[shift={(40.5,0)}]
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-1,30.5) {\textbf{(b)}\ 学習したノイズ除去器のどこにずれがあるか};
+  \node[inner sep=1pt] (y) at (1.5,21.5) {$y$};
+  \draw[navyc, line width=0.6pt, rounded corners=0.6mm] (5.5,18.3) rectangle (14.5,24.7); \node[text=navyc] at (10,21.5) {$F$};
+  \draw[navyc, line width=0.6pt, rounded corners=0.6mm] (22.5,18.3) rectangle (31.5,24.7); \node[text=navyc] at (27,21.5) {$\Psi$};
+  \draw[->, black, line width=0.6pt] (y) -- (5.5,21.5); \draw[->, black, line width=0.6pt] (14.5,21.5) -- (22.5,21.5); \draw[->, black, line width=0.6pt] (31.5,21.5) -- (34.3,21.5);
+  \node[anchor=west, inner sep=0.5pt] at (34.5,21.5) {$D_\theta(y)$};
+  \draw[redc, densely dashed, line width=0.6pt] (18.5,16.8) -- (18.5,26.2);
+  \node[anchor=south, inner sep=1pt] at (8.4,25.3) {切り口まで}; \node[anchor=south, inner sep=1pt, text=redc] at (18.5,26.3) {切り口}; \node[anchor=south, inner sep=1pt] at (27,25.3) {後の層};
+  \node[anchor=north, inner sep=1pt] at (18.5,16.6) {特徴 $F(y)$};
+  \node[anchor=north west, inner sep=0pt, align=left, text width=50mm] at (-1,11.9) {出力にずれがあれば, 少なくとも一方が成り立つ.\\\textcolor{navyc}{特徴}が同変でない：$F(\Tm y)\neq\Tm F(y)$\\\textcolor{navyc}{後の層}が同変でない：$\Psi(\Tm u)\neq\Tm\Psi(u)$\\\hfill ただし $u=F(\Tm y)$};
+\end{scope}
+\end{tikzpicture}

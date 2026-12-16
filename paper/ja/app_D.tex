@@ -1,0 +1,77 @@
+% app_D.tex -- 付録D 全結果.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{全結果}
+\label{app:all}
+
+51組すべての値を示す.
+\cref{tab:pairsc}は, 確認用の画像での AUROC と FPR95 である.
+\cref{tab:pairst,tab:pairsf}は, test 画像での AUROC と FPR95 であり, 10の先行検知器と, 学習を用いる構成を含む.
+
+\begin{table}[!htb]
+  \caption{\textbf{確認用の画像での, 51組すべての AUROC と FPR95}(\%. 3つのノイズの種の平均).
+    \colorbox{firstblue}{青}：\method{} がその値を0.05ポイント以上上回り, 差の95\%信頼区間が0を含まない.
+    \colorbox{lossred}{赤}：同じ基準で \method{} がその値を下回る(51組の中にはない).
+    $\S$：左右反転は51組に数えない.}
+  \label{tab:pairsc}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.84}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccp{2mm}cccc@{}}
+        \toprule
+        & & \multicolumn{4}{c}{AUROC} & & \multicolumn{4}{c}{FPR95} \\
+        \cmidrule(lr){3-6}\cmidrule(l){8-11}
+        分布内 & 分布外 & \method{} & 基準距離なし & CFS & CFS-kNN & & \method{} & 基準距離なし & CFS & CFS-kNN \\
+        \midrule
+        \inputrows{supp_pairs_conf.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{test 画像での, 51組すべての AUROC}(\%).
+    \method, 基準距離なし, GEPC, EigenScore, CFS, CFS-kNN, 学習ありは3つのノイズの種の平均であり, ほかは1回の実行である.
+    $\dagger$：その組での, 10の先行手法の最良.
+    太字：\method{} と10の先行手法の中の最高.
+    \colorbox{lossred}{赤}：先行手法が \method{} を0.05ポイント以上上回る(信頼区間は使わない).
+    学習あり：回転と鏡像を当てる2つの MLP を学習する構成(先行手法には数えない).}
+  \label{tab:pairst}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{0.84}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccccccccccc@{}}
+        \toprule
+        & & & & \multicolumn{10}{c}{同じ拡散モデルを用いる先行手法} & \\
+        \cmidrule(lr){5-14}
+        分布内 & 分布外 & \method{} & 基準距離なし & \nPriorHead & 学習あり \\
+        \midrule
+        \inputrows{supp_pairs_test.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{test 画像での, 51組すべての FPR95}(\%. 低いほどよい).
+    列は\cref{tab:pairst}と同じ.}
+  \label{tab:pairsf}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{0.84}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccccccccccc@{}}
+        \toprule
+        & & & & \multicolumn{10}{c}{同じ拡散モデルを用いる先行手法} & \\
+        \cmidrule(lr){5-14}
+        分布内 & 分布外 & \method{} & 基準距離なし & \nPriorHead & 学習あり \\
+        \midrule
+        \inputrows{supp_pairs_testf.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+
+\FloatBarrier

@@ -1,0 +1,10 @@
+# upLaTeX + upBibTeX + dvipdfmx (Japanese fonts: Harano Aji, embedded).
+$latex    = 'uplatex -interaction=nonstopmode -halt-on-error %O %S';
+$bibtex   = 'upbibtex %O %B';
+$dvipdf   = 'dvipdfmx -f uptex-haranoaji.map %O -o %D %S';
+$pdf_mode = 3;   # pdf from the dvi file
+# Whatever compiler a recipe asks for (pdfLaTeX, XeLaTeX, LuaLaTeX), typeset with upLaTeX:
+$pdflatex = $latex;
+$lualatex = $latex;
+$xelatex  = $latex;
+$xelatex_default_switches = '';

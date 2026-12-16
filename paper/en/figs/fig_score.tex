@@ -1,0 +1,33 @@
+% fig_score.tex -- appendix figure (schematics, no data).  (a) the score as the log of the probability mass of a ball.  (b) the proposition on when the reference distance helps.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\figlab, line cap=round, line join=round, >={Stealth[length=1.6mm, width=1.3mm]}]
+% ---------------------------------------------------------------- (a) the mass of a ball
+\begin{scope}[shift={(0,0)}]
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-1,30.8) {\textbf{(a)}\ The score and the mass of a ball};
+\begin{scope}[shift={(0,-1.6)}]
+  \foreach \x/\y in {5.2/22.6, 8.4/16.6, 4.6/13.2, 9.6/25.0, 14.6/19.6, 11.0/14.4, 14.8/24.6, 15.4/15.8, 14.2/11.2, 7.4/9.6, 2.6/18.4, 18.4/21.4, 18.0/13.4, 21.2/17.6}{\fill[navyc] (\x,\y) circle (0.5);}
+  \draw[navyc, densely dashed, line width=0.5pt] (11.6,18.2) circle (6.2); \draw[navyc, densely dashed, line width=0.5pt] (30.6,18.2) circle (3.6);
+  \node[star, star points=5, star point ratio=2.3, fill=redc, inner sep=0.62pt, minimum size=1.9mm] at (11.6,18.2) {}; \node[star, star points=5, star point ratio=2.3, fill=redc, inner sep=0.62pt, minimum size=1.9mm] at (30.6,18.2) {};
+  \draw[->, black, line width=0.4pt] (11.6,18.2) -- ++(110:6.2); \node[anchor=east, inner sep=0.6pt] at ($(11.6,18.2)+(110:3.3)+(-0.4,0.2)$) {$\bar{\tau}$};
+  \draw[->, black, line width=0.4pt] (30.6,18.2) -- ++(52:3.6); \node[inner sep=0.6pt] at ($(30.6,18.2)+(52:5.6)$) {$\bar{\tau}$};
+  \node[anchor=north, inner sep=1pt, align=center] at (11.6,8.9) {ID input:\\many in the ball};
+  \node[anchor=north, inner sep=1pt, align=center] at (29.6,8.9) {OOD input:\\none in the ball};
+  \node[anchor=south, inner sep=1pt] at (17.5,27.4) {$q(x)\,V\,\bar{\tau}(x)^{d}$: density $\times$ volume};
+\end{scope}
+\end{scope}
+% ---------------------------------------------------------------- (b) when the reference distance helps
+\begin{scope}[shift={(40.5,0)}]
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-1,30.8) {\textbf{(b)}\ Score distributions};
+\begin{scope}[shift={(0,-2.3)}]
+  \draw[black!55, line width=0.3pt] (0,19.5) -- (37,19.5); \draw[black!55, line width=0.3pt] (0,2.5) -- (37,2.5);
+  \draw[redc, densely dashed, line width=0.7pt] plot[domain=1:25, samples=40, smooth] (\x,{19.5+7.6*exp(-((\x-13)*(\x-13))/(2*3.9*3.9))});
+  \draw[navyc, line width=0.7pt] plot[domain=11:36, samples=40, smooth] (\x,{19.5+7.6*exp(-((\x-23)*(\x-23))/(2*3.9*3.9))});
+  \draw[redc, densely dashed, line width=0.7pt] plot[domain=0:25, samples=40, smooth] (\x,{2.5+5.9*exp(-((\x-10)*(\x-10))/(2*5.0*5.0))});
+  \draw[navyc, line width=0.7pt] plot[domain=12:37, samples=40, smooth] (\x,{2.5+5.9*exp(-((\x-27)*(\x-27))/(2*5.0*5.0))});
+  \draw[black, line width=0.4pt, |<->|] (13,28.3) -- (23,28.3); \node[anchor=west, inner sep=1.2pt] at (23.4,28.3) {$m_r$};
+  \draw[black, line width=0.4pt, |<->|] (10,9.7) -- (27,9.7); \node[anchor=west, inner sep=1.2pt] at (27.4,9.7) {$m_r+m_\tau$};
+  \node[anchor=north east, text=redc, inner sep=0.5pt] at (9.6,26.6) {OOD}; \node[anchor=north west, text=navyc, inner sep=0.5pt] at (26.6,26.6) {ID};
+  \node[anchor=north west, inner sep=0.8pt] at (-1,32.4) {distance part $s_r$ alone};
+  \node[anchor=north west, inner sep=0.8pt] at (-1,15.0) {with the reference part: $s_r+s_\tau$};
+\end{scope}
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,257 @@
+% app_A.tex -- 付録の構成, 付録A 理論の補足.  英語原稿 appendix.tex の和訳.
+
+\raggedbottom
+付録の構成は次のとおりである.
+\cref{app:theory}は理論を補足する.
+\cref{app:models}は, 分布内データセットごとの構成, 計算時間, 設計の選択を示す.
+\cref{app:checks}は, train 画像での確認の詳細を示す.
+\cref{app:all}は, 51組すべての結果を示す.
+\cref{app:pub}は, 公表された表のベンチマークと共有モデルで比較する.
+\cref{app:res}は, $256{\times}256$ の ImageNet-1K と LSUN で評価する.
+\cref{app:tf}は, 潜在空間のモデルと Transformer を扱う.
+\cref{app:rot}は, 90度の倍数でない角度の回転の詳細を示す.
+\cref{app:interv}は, train 画像の分布を対称にする.
+\cref{app:shift}は, 共変量シフトを調べる.
+\cref{app:prop}は, \cref{prop:unit}を予測に使う.
+\cref{app:simple}は, 距離を測る場所を変え, 手法を簡単にし, バンク, 読み出しブロック, 評価する画像を変える.
+
+
+\section{理論の補足}
+\label{app:theory}
+
+\subsection{格子の対称変換と, 分布の対称性}
+\label{app:defs}
+
+\cref{def:sym}の言葉と, そこから従うことをまとめる.
+
+\textbf{対称変換.}
+対称変換は, 隣り合う画素を隣り合う画素に移す, 画素の並べ替えである.
+\cref{thm:perm}により8つあり, 正方形の対称性の群をなす. 恒等変換, 90度, 180度, 270度の回転, 左右反転, 上下反転, 転置, 反転置である(\cref{fig:sym}).
+対称変換は, 画像のベクトルの成分を, どの色のチャネルでも同じように並べ替える. したがって, その行列 $\Hm$ は直交行列であり, $\Hm^{-1}=\Hm^{\top}$ である. 恒等変換, 180度の回転, 4つの鏡映では $\Hm^{-1}=\Hm$ である.
+
+\textbf{保つ, 破る.}
+$x$ の密度が $p$ ならば, $\Hm x$ の密度は $p(\Hm^{-1}x)$ である. 並べ替えは体積を変えないからである.
+すべての $x$ で $p(\Hm^{-1}x)=p(x)$ のとき, 分布は $\Hm$ を保つ. このとき分布は $\Hm^{-1}$ も保ち, 分布が保つ対称変換の全体は, 8つの対称変換の部分群をなす.
+「分布が $\Hm$ を保つ」「分布が $\Hm$ で不変である」「分布が $\Hm$ の対称性を持つ」は, 同じ意味である.
+したがって, 分布が破っている対称変換とは, 画素の格子と独立なノイズは持っているが, 分布は持っていない対称性のことである. 本論文の「破れた対称性」は, つねにこの意味である.
+保つ・破るは分布の性質であり, 個々の画像の性質ではない. $\Tm x=x$ を満たす画像は, 分布が何であっても, それ自身を転置した画像である.
+
+\textbf{転置した分布.}
+転置では $\Tm^{-1}=\Tm$ なので, 転置した分布, すなわち分布内の画像 $x$ を転置した画像 $\Tm x$ の分布の密度は, $p(\Tm x)$ である.
+画像の空間で, $\Tm$ は, $\Tm x=x$ を満たす画像のなす部分空間についての鏡映である. したがって, 転置した分布は, 分布内の分布をこの部分空間で映した鏡像である(\cref{fig:defect}a).
+分布が転置を保つのは, 分布がそれ自身の鏡像であるとき, かつそのときに限る.
+
+\textbf{対称性がどれだけ強く破れているか.}
+\cref{def:sym}は, 保つか破るかの二者択一である.
+破れの強さは, 分布からの標本と, 変換した分布からの標本を, どれだけ見分けられるかで測る. \cref{sec:blocks}の見分けやすさは, 記述子 $f_1$ で計算した最近傍のスコアが, 変換した train 画像を正立の train 画像から見分ける AUROC である.
+分布が保つ対称変換では, ネットワークが2つの向きを同じように扱うかぎり, 見分けやすさは50\%に近い(\cref{tab:unit}).
+
+\subsection{\cref{thm:defect}の証明}
+
+(i) $x'=\Tm x$ を, 分布内の画像を転置した画像とし, $y=x'+\sigma\varepsilon$ とする.
+このとき $\Tm y=x+\sigma\Tm\varepsilon$ である. $\Tm\varepsilon$ は $\varepsilon$ と同じ分布に従い, $x$ と独立なので, $\Tm y$ は分布内の画像にノイズを加えたものであり, $\mathrm{E}[x\mid\Tm y]=D(\Tm y)$ である.
+$y$ で条件づけることは $\Tm y$ で条件づけることと同じなので, 転置した分布の理想的なノイズ除去器は $\mathrm{E}[x'\mid y]=\Tm\,\mathrm{E}[x\mid\Tm y]=\Tm D(\Tm y)$ である.
+
+(ii) 転置した分布のノイズつきの画像 $y$ の密度は $p_\sigma(\Tm y)$ である. $\Tm y$ の密度が $p_\sigma$ であり, $\Tm$ は体積を変えないからである.
+したがって, 転置した分布についての\cref{eq:tweedie}は $\Tm D(\Tm y)-y=\sigma^{2}\,\nabla_y\log p_\sigma(\Tm y)$ であり, \cref{eq:tweedie}を引くと\cref{eq:thm1}を得る.
+
+(iii) 分布が転置を保つならば, 2つの分布は一致し, したがって理想的なノイズ除去器も一致する.
+逆に, すべての $y$ で $\Delta(y)=0$ ならば, (ii) により $\ell$ は定数であり, $p_\sigma(y)$ と $p_\sigma(\Tm y)$ の積分はどちらも1なので, その定数は0である.
+したがって, 2つの分布のノイズつきの画像の密度は一致する. これらは $p(x)$ と $p(\Tm x)$ を同じガウス分布と畳み込んだものであり, ガウス分布との畳み込みは, そのフーリエ変換が零点を持たないので単射である. ゆえに, すべての $x$ で $p(\Tm x)=p(x)$ である. \qed
+
+\subsection{\cref{thm:defect}の一般形}
+
+\cref{thm:defect}が使うのは, \cref{eq:tweedie}と, 変換が直交行列であることだけである.
+$\Qm$ を直交行列とし($\Qm^{\top}\Qm=\Idm$), 分布内の画像 $x$ を $\Qm^{\top}x$ に移したものの分布を考える.
+この分布のノイズつきの画像は $y=\Qm^{\top}x+\sigma\varepsilon$ であり, $\Qm y=x+\sigma\Qm\varepsilon$ は分布内のノイズつきの画像である. 成分が独立な正規分布に従うノイズの分布は, $\Qm$ で変わらないからである.
+$y$ で条件づけることは $\Qm y$ で条件づけることと同じなので, 変換した分布の理想的なノイズ除去器は
+\begin{equation}
+  \mathrm{E}\bigl[\Qm^{\top}x\mid y\bigr]=\Qm^{\top}D(\Qm y)
+  \label{eq:gendq}
+\end{equation}
+であり, そのノイズつきの画像の密度は $p_\sigma(\Qm y)$ である.
+この分布についての\cref{eq:tweedie}は
+\begin{equation}
+  \Qm^{\top}D(\Qm y)-y=\sigma^{2}\,\nabla_{y}\log p_\sigma(\Qm y)
+  \label{eq:genq}
+\end{equation}
+である. 同じ式は, \cref{eq:tweedie}を点 $\Qm y$ で書き, 左から $\Qm^{\top}$ を掛けても得られる. 関数 $y\mapsto\varphi(\Qm y)$ の勾配が $\Qm^{\top}(\nabla\varphi)(\Qm y)$ だからである.
+\cref{eq:genq}から\cref{eq:tweedie}を引くと,
+\begin{equation}
+  \Qm^{\top}D(\Qm y)-D(y)=-\sigma^{2}\,\nabla_{y}\log\frac{p_\sigma(y)}{p_\sigma(\Qm y)}
+  \label{eq:genthm}
+\end{equation}
+を得る.
+\cref{thm:defect}(iii) と同じ議論により, 左辺がすべての $y$ で消えることは, すべての $x$ で $p(\Qm x)=p(x)$ であることと同値である.
+転置は, $\Qm=\Qm^{\top}=\Tm$ の場合である.
+8つの対称変換は画素を並べ替えるので, 直交行列である.
+画像の回転も, 画素値の空間の直交変換として実行できる限りで, \cref{eq:genthm}に従う(\cref{app:rot}の「厳密な」回転は, 帯域を制限した画像でこれを近似する).
+\cref{fig:defect}は, 転置が入れ替える2つの画素の平面でのガウス分布について, 命題を図示する. このとき, 平均を $\mu$, 共分散を $\mathbf{\Sigma}$ として $D(y)=y-\sigma^{2}(\mathbf{\Sigma}+\sigma^{2}\Idm)^{-1}(y-\mu)$ であり, 図の矢印はすべてこの式で計算している.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_defect}\end{adjustbox}
+  \caption{\textbf{破れた対称性と, 理想的なノイズ除去器の同変性からのずれ}(模式図. 矢印はガウス分布での厳密な値).
+    2つの軸は, 転置が入れ替える2つの画素の値である. したがって, 転置は破線についての鏡映であり, 破線の上には $\Tm x=x$ を満たす画像がある.
+    (a) 転置した分布(赤)は, 分布内の分布(紺)の鏡像である. $\Tm x_i$ は, train 画像 $x_i$ を転置した画像である.
+    (b) $\Tm D(\Tm y)$ を作る3つの手順：$y$ を転置する(1), ノイズを除去する(2), 転置で戻す(3). その結果は, 転置した分布の理想的なノイズ除去器が $y$ を送る先である.
+    (c) 分布が転置を破っている場合：$D$ は $y$ を分布内の分布へ, $\Tm D(\Tm\,\cdot\,)$ は転置した分布へ引き寄せ, その差がずれ $\Delta(y)$ である(\cref{thm:defect}).
+    (d) 分布が転置を保つ場合：2つの引き寄せは一致する.}
+  \label{fig:defect}
+\end{figure}
+
+\textbf{同じずれを持つ対称変換.}
+対称変換 $\Hm$ について, $\Delta_{\Hm}(y)=\Hm^{\top}D(\Hm y)-D(y)$ と書く.
+分布が左右反転 $\Sm$ を保つならば, すべての $y'$ について $p_\sigma(\Sm y')=p_\sigma(y')$ であり, したがって $p_\sigma(\Sm\Hm y)=p_\sigma(\Hm y)$ である. \cref{eq:genthm}により $\Delta_{\Sm\Hm}(y)=\Delta_{\Hm}(y)$ となる. すなわち, 対称変換のあとに左右反転を続けたものは, 同じずれを持つ.
+したがって, 8つの対称変換は, \cref{fig:sym}の4つの対に分かれる.
+
+\subsection{学習したノイズ除去器}
+\label{app:trained}
+
+\begin{lemma}[転置のもとでの記述子]
+  \label{lem:desc}
+  入力を転置すると, あるブロックの特徴マップが, 位置について転置され, チャネルについて並べ替えられるとする.
+  このとき, そのブロックの振幅~\eqref{eq:amp}は変わらず, チャネルごとの平均と標準偏差は並べ替えられるだけである. チャネルが並べ替えられなければ, これらも変わらない.
+\end{lemma}
+
+実際, 空間についての平均, 標準偏差, 最大値は, 位置の順序によらない.
+したがって, すべてのブロックがこの仮定を満たすネットワークでは, $f_2(x)$ と $f_2(\Tm x)$ の差は, ノイズの違い($\varepsilon$ と $\Tm\varepsilon$)だけから生じる. 一方, $f_1$ は, チャネルの並べ替えによってなお異なりうる.
+分布が転置を保つならば理想的なノイズ除去器は同変になる(\cref{thm:defect})が, それだけで, 学習したネットワークのブロックが同変になるわけではなく, それらのブロックが補題の仮定を満たすとも限らない.
+
+学習したノイズ除去器 $D_\theta$ を, あるブロックの直後で切る. 切り口までの計算(切り口をまたぐスキップ接続を含む)を $F$, それより後の層を $\Psi$ と書くと, $D_\theta(y)=\Psi\{F(y)\}$ である.
+転置は, 特徴に対して, 2つの空間軸の入れ替えとして作用する.
+
+\begin{proposition}[ずれは, 特徴か, それより後の層にある]
+  \label{prop:cut}
+  学習したノイズ除去器の誤差を $\epsilon(y)=|D_\theta(y)-D(y)|$ とする.
+  このとき
+  \begin{equation}
+    \bigl|\Tm D_\theta(\Tm y)-D_\theta(y)\bigr|\geq\sigma^{2}\,|\nabla_y\,\ell(y)|-\epsilon(y)-\epsilon(\Tm y)
+    \label{eq:cut}
+  \end{equation}
+  が成り立つ.
+  左辺が0でなければ, 切り口までの特徴が同変でない, すなわち $F(\Tm y)\neq\Tm F(y)$ であるか, それより後の層が同変でない, すなわち $u=F(\Tm y)$ について $\Psi(\Tm u)\neq\Tm\Psi(u)$ である.
+\end{proposition}
+
+\begin{proof}
+三角不等式により,
+\begin{equation}
+  \bigl|\Tm D_\theta(\Tm y)-D_\theta(y)\bigr|\geq\bigl|\Tm D(\Tm y)-D(y)\bigr|-\bigl|\Tm\{D_\theta(\Tm y)-D(\Tm y)\}\bigr|-\bigl|D_\theta(y)-D(y)\bigr|
+\end{equation}
+である.
+転置はベクトルのノルムを変えないので, 右辺の第2項は $\epsilon(\Tm y)$, 第3項は $\epsilon(y)$ であり, 第1項は\cref{thm:defect}により $\sigma^{2}\,|\nabla_y\,\ell(y)|$ である.
+2つ目の主張を示す. 切り口までの特徴も, それより後の層も同変であるとする.
+$u=F(\Tm y)$ とすると $\Tm u=F(y)$ なので, $\Tm D_\theta(\Tm y)=\Tm\Psi(u)=\Psi(\Tm u)=D_\theta(y)$ であり, \cref{eq:cut}の左辺は0になる.
+\end{proof}
+
+したがって, 分布が転置を破る大きさが, $y$ と $\Tm y$ でのノイズ除去器の誤差を超えるところでは, ネットワークをどこで切っても, 破れは特徴か, それより後の層に現れる.
+注意が2つある.
+第1に, 分布が転置を破るとき, $\Tm y$ は学習の分布の外にあり, そこでは学習は誤差 $\epsilon(\Tm y)$ を抑えない. この下界が意味を持つのは, この誤差が小さいところだけである.
+第2に, ここでの同変性は厳密な意味である. 位置について転置され, チャネルについて並べ替えられる特徴は, この意味では同変でない. ただし, 振幅, したがって $f_2$ は, そのような並べ替えで変わらない(\cref{lem:desc}).
+このように, 命題は, 破れの場所をネットワークの中に定めるのであって, 記述子の中に定めるのではない. 記述子が転置で動くことは, 測って確かめる(\cref{tab:unit}).
+
+記述子 $f_j$ は, $x$ を転置しても変わらない $e(x)=\{f_j(x)+f_j(\Tm x)\}/2$ と, 符号が変わる $o(x)=\{f_j(x)-f_j(\Tm x)\}/2$ に分かれる. 転置距離 $\tau_j(i)=2\,|o(x_i)|$ は, 向きに依存する成分の大きさである.
+\cref{fig:desc}に, 2つの成分と命題を図示する.
+
+\textbf{学習したノイズ除去器の出力.}
+\cref{thm:defect}はノイズ除去器の出力についての主張なので, 学習した5つのノイズ除去器の出力のずれを測った.
+分布内データセットごとに2000枚の train 画像 $x$ と, 正方形の恒等変換でない対称変換 $\Hm$ のそれぞれについて, $y=x+\sigma\varepsilon$ とし(ノイズ $\varepsilon$ はすべての画像に共通), 相対的なずれ $|\Hm^{\top}D_\theta(\Hm y)-D_\theta(y)|/|D_\theta(y)-y|$ を計算した. 分母は, ノイズ除去の1歩の長さである(\cref{tab:eq}).
+理想的なノイズ除去器では, 分布が保つ対称変換について, この比は0になる(\cref{eq:genthm}).
+$\sigma=0.25$ では, 転置に対するずれは, ノイズ除去の1歩の\nEqTrMin{}から\nEqTrMax{}であり, 左右反転に対するずれの\nEqTrHfMin{}倍から\nEqTrHfMax{}倍である.
+どのデータセットでも, 最も見分けにくい対称変換(\cref{tab:unit})が, 出力のずれも最も小さい. 4つのデータセットでは左右反転, SVHN では180度の回転と2つの反転である.
+ただし, 左右反転に対するずれは0ではない(\nEqHfLo{}から\nEqHfHi). 学習したネットワーク自体が厳密には同変でないので, 測ったずれには, 分布の非対称性とネットワークの非対称性が混ざっている.
+\method{} が特徴を読むノイズの大きさ $\sigma=0.01$ では, ノイズ除去の1歩が短く, 相対的なずれはより大きい(転置で\nEqLowTrMin{}から\nEqLowTrMax, 左右反転の\nEqLowTrHfMin{}倍から\nEqLowTrHfMax{}倍).
+画像ごとに見ると, 転置に対する出力のずれと, 記述子の転置距離の関係は弱い(順位相関は, $\tau_1$ と\nEqRhoFMin{}から\nEqRhoFMax, $\tau_2$ と\nEqRhoZMin{}から\nEqRhoZMax). 記述子は出力のずれを読み出したものではなく, それを基準距離に使う根拠は, \cref{sec:cause,sec:ctrl}の実験にある.
+
+\begin{table}[!htb]
+  \caption{\textbf{学習したノイズ除去器の出力の, 相対的な同変性からのずれ.}
+    $y=x+\sigma\varepsilon$ として, $|\Hm^{\top}D_\theta(\Hm y)-D_\theta(y)|/|D_\theta(y)-y|$ の, train 画像2000枚での中央値. $\Hm$ は, 正方形の恒等変換でない7つの対称変換.
+    対は\cref{tab:unit}と同じ.
+    右の2列：転置に対するずれの対数と, 転置距離 $\tau_1$, $\tau_2$ の, 画像にわたる順位相関.}
+  \label{tab:eq}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccccccc@{}}
+      \toprule
+      & & \multicolumn{2}{c}{対 D} & \multicolumn{2}{c}{対 C} & \multicolumn{2}{c}{対 B} & 対 A & \multicolumn{2}{c}{相関} \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-9}\cmidrule(lr){10-11}
+      分布内データセット & $\sigma$ & 転置 & 270度回転 & 反転置 & 90度回転 & 180度回転 & 上下反転 & 左右反転 & $\tau_1$ & $\tau_2$ \\
+      \midrule
+      \inputrows{supp_eq.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \scalebox{1.3}{\fig{fig_desc}}
+  \caption{\textbf{記述子の2つの成分と, 学習したノイズ除去器のどこにずれがあるか.}
+    (a) 記述子 $f_j$ は, 転置で変わらない成分 $e$ と, 符号が変わる成分 $o$ に分かれる. 転置距離は $o$ のノルムの2倍である.
+    (b) \cref{prop:cut}：ネットワークをあるブロックの後で切ると, 出力のずれは, 切り口までの特徴 $F$ か, それより後の層 $\Psi$ に現れる.}
+  \label{fig:desc}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    \scalebox{1.12}{\fig{fig_sym}}
+    \caption{\textbf{正方形の8つの対称変換.}
+      同じ列の2つの対称変換(\cref{tab:unit}の対 A から D)は, 分布が左右反転で不変なとき, 同じずれを持つ.
+      数は, 5つの分布内データセットでの見分けやすさ(\%)の最小値である(変換した train 画像と正立の train 画像).}
+    \label{fig:sym}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \fig{fig_score}
+    \caption{\textbf{\method{} のスコアが測るものと, 基準距離の部分の効果.}
+      (a) スコアは, 入力(星)を中心とし, そのまわりの転置距離 $\bar{\tau}$ を半径とする球に, train 画像(点)が入る確率の対数である(\cref{sec:mass}).
+      (b) \cref{prop:unit}：距離の部分 $s_r$ に基準距離の部分 $s_\tau$ を加えたときの, 分布内と分布外の画像のスコアの分布(\cref{sec:two}).}
+    \label{fig:score}
+  \end{minipage}
+\end{figure}
+
+\subsection{\cref{thm:perm}の証明}
+
+画素を頂点とし, 上下または左右に隣り合う画素を辺で結んだグラフを考える. 行 $i$, 列 $j$ の画素を $(i,j)$ と書く($0\leq i,j\leq n-1$).
+条件を満たす並べ替え $\pi$ は, 辺を辺に移す.
+辺の数は有限であり, $\pi$ は頂点について単射なので, 辺について全単射であり, 逆の並べ替えも辺を辺に移す.
+したがって, $\pi$ は, 各頂点の隣接する頂点の数と, 2つの頂点の距離(最短路の辺の数)を保つ.
+$n=2$ のとき, グラフは4頂点の閉路であり, これを保つ並べ替えは正方形の8つの対称変換である.
+$n\geq 3$ とする.
+隣接する頂点が2つの頂点は4つの角だけなので, $\pi$ は角を角に移す.
+$\pi$ に正方形の対称変換を合成して, $\pi$ は角 $(0,0)$ を固定するとしてよい.
+このとき, $(0,0)$ に隣接する $(1,0)$ と $(0,1)$ は, 固定されるか, 入れ替わる. 後者の場合は転置を合成して, $\pi$ は $(1,0)$ と $(0,1)$ も固定するとしてよい.
+角 $(n-1,0)$ は, $(0,0)$ から距離 $n-1$, $(1,0)$ から距離 $n-2$ にある.
+ほかの角は, この2つを同時には満たさない. $(0,n-1)$ は $(1,0)$ から距離 $n$, $(n-1,n-1)$ は $(0,0)$ から距離 $2n-2$ にある.
+したがって, $\pi$ は $(n-1,0)$ を固定し, 同じ理由で $(0,n-1)$ を固定する.
+頂点 $(i,j)$ から3つの角 $(0,0)$, $(n-1,0)$, $(0,n-1)$ までの距離は $i+j$, $(n-1-i)+j$, $i+(n-1-j)$ であり, この3つの数から $i$ と $j$ が決まる.
+$\pi$ は3つの角を固定し, 距離を保つので, すべての頂点を固定する.
+したがって, 元の $\pi$ は正方形の対称変換である.
+逆に, 正方形の8つの対称変換は, 隣り合いを保つ. \qed
+
+\subsection{基準距離が検知を改善する条件}
+
+\begin{proposition}[基準距離が効く条件]
+  \label{prop:unit}
+  スコアの距離の部分と基準距離の部分 $(s_r,s_\tau)$ が, 分布内の画像でも分布外の画像でも, 2変量正規分布に従うとする.
+  分布内での平均から分布外での平均を引いたものを $m_r$, $m_\tau$, 分布内と分布外での分散の和を $v_r$, $v_\tau$, 2つの共分散の和を $c$ とする(\cref{sec:mass}).
+  このとき\cref{eq:two}が成り立ち, $m_r>0$ ならば, 基準距離の部分を加えると AUROC が上がることは,
+  \begin{equation}
+    \frac{m_\tau}{m_r}>\sqrt{\frac{v_r+v_\tau+2c}{v_r}}-1
+    \label{eq:cond}
+  \end{equation}
+  と同値である.
+\end{proposition}
+
+\begin{proof}
+分布内の画像と分布外の画像を, 独立に1枚ずつ取る.
+スコア $s_r+s_\tau$ の差は, 平均 $m_r+m_\tau$, 分散 $v_r+v_\tau+2c$ の正規分布に従い, AUROC は, この差が正である確率である. これにより\cref{eq:two}を得る.
+基準距離の部分がなければ, AUROC は $\Phi(m_r/\sqrt{v_r})$ である.
+$\Phi$ は増加関数なので, 基準距離の部分が AUROC を上げることは, $(m_r+m_\tau)/\sqrt{v_r+v_\tau+2c}>m_r/\sqrt{v_r}$ と同値であり, $m_r>0$ のとき, これは\cref{eq:cond}である.
+\end{proof}
+
+基準距離の部分を加えると, 分布内と分布外のスコアの差の, 平均と分散の両方が変わる. \cref{eq:cond}は, 平均の増加が, 加わる分散を上回る条件を述べている(\cref{fig:score}b).

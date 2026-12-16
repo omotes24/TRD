@@ -1,0 +1,98 @@
+% app_B2.tex -- 付録B(後半)：val1 だけでの選択, val1 での基準距離, 確認用の画像, 使っていなかった組.  英語原稿 appendix.tex (1203p) の和訳.
+
+\textbf{val1 だけで選ぶ場合.}
+記述子, スコアの形, $\sigma_1$ は, val1 と val2 の両方を見て決めた.
+val2 の画像は, 評価に使う分布外データセットから取り分けたものなので, 選択が評価用の集合に寄っている可能性がある.
+そこで, 評価に使わない分布外データセットだけからなる val1 だけで選んだ場合に, 何が選ばれるかを調べた(\cref{tab:val1}).
+基準距離と係数 $d_j$ については, 採用した候補が val1 でも最良である.
+記述子, 近傍の重み, $\sigma_1$ については, val1 だけでは別の候補が選ばれる($f_1$ と $f_2$ に, $b_1$ と同じ解像度の最初のエンコーダのブロックでの距離を加える. 近いほうから100枚の一様な平均. $\sigma_1=0.002$).
+これらの候補との差は, val1 で\xVoGapMin{}から\xVoGapMax{}ポイントであり, val2 では, 採用した候補のほうが\xVoLossMin{}から\xVoLossMax{}ポイント高い.
+このように, val1 だけで選ぶと同じ設計にはならないが, 差は小さい.
+val1 だけで選んだ設計を, 未使用の画像で評価することはしていない.
+
+\begin{table}[!htb]
+  \caption{\textbf{設計の候補の val1 と val2 での AUROC}(\%. 5つの分布内データセットでの平均. train 画像5000枚のバンク, ノイズの種0).
+    太字：その選択の中での最良.}
+  \label{tab:val1}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcc@{}}
+      \toprule
+      選択 & 候補 & val1 & val2 \\
+      \midrule
+      \inputrows{supp_val1.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{val1 での基準距離.}
+val1 では, 基準距離による差は平均で\nValGainOne{}ポイントしかない(\cref{tab:perid}).
+組ごとに見ると(\cref{tab:valpairs}), 基準距離は, 3つの分布外集合 FGVC-Aircraft, Oxford-IIIT Pets, STL-10 で, CIFAR-10 の AUROC を\nVpCAir, \nVpCPets, \nVpCStl{}ポイント, ImageNet-64 の AUROC を\nVpIAir, \nVpIPets, \nVpIStl{}ポイント下げる. val1 の残りの\nVpOther{}組では, AUROC の変化は $-$\nVpOtherMin{}から $+$\nVpOtherMax{}ポイントである.
+この3つの集合は, CIFAR-10 と ImageNet-1K のクラス(飛行機, 猫, 犬)の写真である(STL-10 は ImageNet から取られている). SVHN を分布内とすると, 基準距離は, 同じ3つの集合で AUROC を\nVpSAir, \nVpSPets, \nVpSStl{}ポイント上げる.
+これらの画像での $s_r$ と $s_\tau$ の平均と分散を入れると, \cref{eq:two}は, 差の絶対値が0.5ポイントを超える val1 の\nVpSignOne{}組と val2 の\nVpSignTwo{}組のすべてで, 差の符号を与える.
+上の6組では, 条件~\eqref{eq:cond}が成り立たない. ImageNet-64 では $m_\tau$ が負である. すなわち, これらの画像は, 分布内の画像よりも $\tau$ の大きい train 画像の近くにある. CIFAR-10 では $m_\tau$ は正だが, 基準距離の部分が加える分散を上回るには小さすぎる.
+このように, 基準距離は, 分布内データと内容が異なる画像を分ける. 分布内のクラスの写真では, AUROC を下げることがある.
+
+\begin{table}[!htb]
+  \caption{\textbf{val1 の分布外集合での基準距離}(train 画像5000枚のバンク, ノイズの種0).
+    基準距離なし：基準距離を除いたスコアの AUROC(\%).
+    差：\method{} から基準距離なしを引いたもの(ポイント).
+    式：$s_r$ と $s_\tau$ の平均と分散から\cref{eq:two}が与える差.
+    $m_\tau$：基準距離の部分の, 分布内と分布外での平均の差($\sqrt{v_r}$ を基準距離とする).
+    Imagenette は, ImageNet-64 の分布内データの部分集合である.}
+  \label{tab:valpairs}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccccccccc@{}}
+      \toprule
+      & \multicolumn{4}{c}{CIFAR-10} & \multicolumn{4}{c}{SVHN} & \multicolumn{4}{c}{ImageNet-64} \\
+      \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+      分布外集合 & 基準距離なし & 差 & 式 & $m_\tau$ & 基準距離なし & 差 & 式 & $m_\tau$ & 基準距離なし & 差 & 式 & $m_\tau$ \\
+      \midrule
+      \inputrows{supp_valpairs.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{確認用の画像.}
+確認用の画像は, 手法を固定したあとに, 本研究でそれまで使っていない画像から引いた, 各集合500枚である.
+ただし, 未使用の画像が残っていない集合があり, そこでは, ほかの検知器の test 画像として使った画像で代えた. CIFAR-10 の test 画像, $32{\times}32$ の Textures の画像, 合成画像, CIFAR-100 の500枚のうち\nConfReuseChund{}枚である.
+これらの画像は, 51組のうち\nConfReusedPairs{}組に現れる(自然画像の38組のうち\nConfReusedNat{}組：CIFAR-10 を分布内とする9組すべてと, SVHN と CelebA の分布外集合としての CIFAR-10, CIFAR-100, Textures).
+このような画像を含まない自然画像の\nConfFreshPairs{}組で, 残る4つの分布内データセットごとに平均した AUROC の平均は, \method{} が\nConfFreshOurs\%, 基準距離を除いたスコアが\nConfFreshNoUnit\%, CFS-kNN が\nConfFreshPrior\%である.
+この\nConfFreshPairs{}組に含まれる ImageNet-64 の7組の画像は, それ以前に, 別の検知器で1回採点していた.
+U-ViT についての\cref{app:tf,app:res}の評価, \cref{app:interv}の評価, \cref{app:prop}の評価は, \cref{sec:main}の評価のあとに, 確認用の画像をもう一度使う. 以下の評価も, 分布内の画像について同じである.
+
+\textbf{使っていなかった組.}
+ほかのすべての評価のあとに, 固定した手法を, 飽和していない4つのモデルと一度も組にしていない分布外データセットで, 1回だけ評価した(\cref{tab:af}). CIFAR-10, SVHN, CelebA には, $32{\times}32$ にした iNaturalist, OpenImage-O, NINCO, SSB-hard, SUN~\citep{huang2021mos}, ImageNet-O~\citep{hendrycks2021nae}, ImageNet-64 には, SUN と ImageNet-O である. 最後の2つは, 本研究のどこでも使っていなかった.
+各集合は, 無作為に引いた500枚であり, 同じ解像度のほかの集合と同じ前処理を施す. 分布内の画像は確認用の画像である. どの行も飽和している FashionMNIST は除く.
+\nAfPairs{}組で, \method{} は\nAfBurst\%(4つの分布内データセットでの平均)であり, CFS-kNN(\nAfKnn\%. CFS は\nAfCfs\%)を\nAfKnnGap{}ポイント(\nAfKnnGapLo--\nAfKnnGapHi)上回る. \nAfKnnWin{}組で勝ち, 飽和している CelebA の2組で引き分ける.
+基準距離による差は\nAfGain{}ポイント(\nAfGainLo--\nAfGainHi)である. 基準距離は\nAfUnitWin{}組で勝ち, CelebA の6組で引き分け, 1組で負ける. 負けるのは, ImageNet-64 に対する SUN である(\nAfSunBurst\%. 基準距離を除くと\nAfSunNoUnit\%).
+ImageNet-64 では, 4つの検知器のどれも, この2つの集合で弱い(\method{} は\nAfInBurst\%, CFS-kNN は\nAfInKnn\%).
+
+\begin{table}[!htb]
+  \caption{\textbf{使っていなかった20組での AUROC}(\%. 組ごとに分布内500枚と分布外500枚. 3つのノイズの種の平均).
+    差：\method{} から基準距離なしを引いたものと, その95\%信頼区間.
+    太字：行の最良.}
+  \label{tab:af}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llccccrl@{}}
+      \toprule
+      分布内 & 分布外 & CFS & CFS-kNN & 基準距離なし & \method & 差 & 95\%信頼区間 \\
+      \midrule
+      \inputrows{supp_af.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}

@@ -1,0 +1,28 @@
+% written by script from code/results/addenda/ag_eval.json and code/results/addenda/published.json
+% the table body of the English paper with Japanese row labels
+\multicolumn{14}{@{}l}{\textbf{共有モデル：CelebA, improved-diffusion(DiffPath とともに公開されたモデル)}}\\
+DiffPath-6D$^{\dagger}$ \citep{heng2024diffpath} & 91.0 & 89.7 & 59.0 & 92.3 & 93.9 & 97.9 & 95.3 & 98.1 & 99.8 & 100.0 & 99.8 & 99.9 & 93.1\\
+GEPC$^{\dagger}$ \citep{alexis2026gepc} & 84.2 & 99.9 & 55.4 & -- & 88.0 & 100.0 & 89.7 & -- & 100.0 & 100.0 & 100.0 & -- & (90.8)\\
+CFS$^{\dagger}$ \citep{rouzoumka2026cfs} & 82.8 & 90.7 & 60.2 & 87.8 & 90.3 & 99.3 & 91.6 & 88.1 & 99.7 & 100.0 & 99.6 & 99.9 & 90.8\\\addlinespace[2pt]
+DiffPath-6D & 90.7 & 90.1 & 58.9 & 92.4 & 94.0 & 97.7 & 95.3 & 98.1 & 99.8 & \textbf{100.0} & 99.8 & 99.9 & 93.1\\
+CFS, $\lambda=5$ & 90.4 & 94.9 & 61.3 & 89.9 & 95.6 & 99.9 & 96.3 & 96.2 & 99.9 & \textbf{100.0} & 99.9 & \textbf{100.0} & 93.7\\
+CFS-kNN, $\lambda=5$ & 90.0 & 99.7 & \textbf{69.0} & 85.9 & 98.9 & \textbf{100.0} & 99.1 & 97.7 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 95.0\\
+CFS, $\lambda=7$ & 91.5 & 94.0 & 61.4 & 90.5 & 97.3 & 99.9 & 97.8 & 98.5 & 99.3 & 99.9 & 99.3 & 99.9 & 94.1\\
+CFS-kNN, $\lambda=7$ & 93.8 & 99.5 & 68.5 & 87.1 & \textbf{99.3} & \textbf{100.0} & \textbf{99.4} & \textbf{99.4} & 99.7 & \textbf{100.0} & 99.7 & \textbf{100.0} & 95.5\\
+基準距離なし & \textbf{98.6} & \textbf{99.9} & 62.8 & \textbf{94.0} & 97.8 & \textbf{100.0} & 97.9 & 98.4 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 95.8\\
+\method & 97.9 & 98.8 & 64.1 & 93.4 & 98.9 & \textbf{100.0} & 98.9 & 99.2 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 95.9\\
+\method, 転置だけによる規則 & 97.9 & 98.8 & 64.1 & 93.4 & 99.1 & \textbf{100.0} & 99.1 & 99.3 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 96.0\\\midrule
+\multicolumn{14}{@{}l}{\textbf{共有モデル：CIFAR-10, EDM}}\\
+MSMA$^{\dagger}$ \citep{rouzoumka2026cfs} & 66.3 & 49.0 & 60.6 & 79.6 & 93.7 & 96.2 & 93.6 & 94.1 & 64.0 & 93.3 & 73.8 & 90.8 & 79.6\\
+DiffPath$^{\dagger}$ \citep{rouzoumka2026cfs} & 83.2 & 31.6 & 56.1 & 78.0 & 90.3 & 96.0 & 89.1 & 92.4 & 69.7 & 97.0 & 76.3 & 91.1 & 79.2\\
+GEPC$^{\dagger}$ \citep{rouzoumka2026cfs} & 91.7 & 31.7 & 50.6 & 68.0 & 96.3 & 95.4 & 85.5 & 79.8 & 79.9 & 96.2 & 68.6 & 84.8 & 77.4\\
+CFS$^{\dagger}$ \citep{rouzoumka2026cfs} & 96.9 & 46.8 & 66.5 & 95.9 & 99.6 & 99.0 & 98.9 & 99.1 & 98.8 & 99.9 & 98.6 & 99.8 & 91.6\\
+CFS-kNN$^{\dagger}$ \citep{rouzoumka2026cfs} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & 95.0\\\addlinespace[2pt]
+DiffPath-6D & 98.6 & 39.2 & 60.9 & 84.9 & 97.2 & 96.3 & 98.0 & 98.7 & 73.1 & 99.8 & 80.5 & 94.9 & 85.2\\
+CFS, $\lambda=5$ & 96.9 & 46.5 & 66.8 & 96.2 & 99.6 & 99.0 & 98.9 & 99.2 & 98.8 & 99.9 & 98.6 & 99.8 & 91.7\\
+CFS-kNN, $\lambda=5$ & 98.6 & 72.0 & 75.5 & 95.6 & 99.9 & \textbf{99.9} & 99.7 & 99.7 & 99.7 & \textbf{100.0} & 99.4 & 99.9 & 95.0\\
+CFS, $\lambda=7$ & 97.5 & 46.6 & 64.7 & 97.0 & 99.8 & 99.5 & 99.5 & 99.8 & 99.0 & \textbf{100.0} & 98.8 & 99.9 & 91.8\\
+CFS-kNN, $\lambda=7$ & 99.3 & 75.3 & 73.1 & 97.1 & 99.9 & \textbf{99.9} & 99.8 & \textbf{100.0} & 99.7 & \textbf{100.0} & 99.6 & 99.9 & 95.3\\
+基準距離なし & 99.7 & 80.0 & 78.1 & \textbf{99.8} & \textbf{100.0} & \textbf{99.9} & \textbf{99.9} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{99.8} & \textbf{100.0} & 96.4\\
+\method & \textbf{99.8} & \textbf{90.7} & \textbf{90.2} & \textbf{99.8} & \textbf{100.0} & \textbf{99.9} & 99.8 & 99.9 & 99.5 & \textbf{100.0} & 99.5 & 99.9 & 98.3\\
+\method, 転置だけによる規則 & \textbf{99.8} & \textbf{90.7} & \textbf{90.2} & \textbf{99.8} & \textbf{100.0} & \textbf{99.9} & 99.8 & 99.9 & 99.5 & \textbf{100.0} & 99.5 & \textbf{100.0} & 98.3\\

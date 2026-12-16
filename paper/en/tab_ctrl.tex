@@ -1,0 +1,17 @@
+% written by script from code/results/main/devslim.json (val1 | val2; bank of 5,000 train images)
+\textbf{Transposition (\method)} & $\checkmark$ & $\checkmark$ & 93.15 & 96.30 & 96.59 & $+1.35$ & 2.01\\
+Swap of diagonal quadrants & $\checkmark$ & $\times$ & 92.74 & 95.22 & 95.43 & $+1.02$ & 1.41\\
+Cyclic shift by half the width & $\checkmark$ & $\times$ & 92.31 & 94.22 & 94.23 & $+0.94$ & 1.51\\
+Sign flip of the pixel values & $\times$ & -- & 92.03 & 93.87 & 94.00 & $+0.67$ & 1.65\\
+$2{\times}2$ average pooling & $\times$ & -- & 91.46 & 90.02 & 89.95 & $+0.64$ & 1.79\\
+Central zoom & $\times$ & -- & 91.83 & 89.31 & 89.27 & $+0.48$ & 1.38\\
+Grayscale conversion & $\times$ & -- & 86.42 & 79.37 & 79.90 & $+0.04$ & 3.80\\
+Another noise draw & $\times$ & -- & 86.91 & 83.10 & 82.78 & $-0.18$ & 2.50\\
+\addlinespace[1.5pt]
+Color: cyclic shift of the channels & $\times$ & -- & 89.24 & 88.26 & -- & -- & --\\
+Color: the five channel permutations & $\times$ & -- & 89.11 & 88.22 & -- & -- & --\\
+Color: hue rotation by $180^{\circ}$ & $\times$ & -- & 89.84 & 88.35 & -- & -- & --\\
+\midrule
+Transposition reference distances shuffled among training images & -- & -- & 92.46 & 92.81 & 92.56 & $-0.01$ & 1.06\\
+Distance to the 10th neighbor in the bank & -- & -- & 91.92 & 92.90 & 92.47 & $-0.85$ & 0.46\\
+No reference (distance only) & -- & -- & 92.93 & 93.38 & 93.08 & -- & 1\\\bottomrule

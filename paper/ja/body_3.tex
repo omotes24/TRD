@@ -1,0 +1,167 @@
+% body_3.tex -- 6節 実験.  英語原稿 body.tex の和訳.
+
+\section{実験}
+\label{sec:exp}
+
+\subsection{設定}
+\label{sec:setup}
+
+\textbf{データとモデル.}
+分布内データセットは, CIFAR-10~\citep{krizhevsky2009cifar}, SVHN~\citep{netzer2011svhn}, CelebA~\citep{liu2015celeba}, ImageNet-64~\citep{russakovsky2015imagenet}, FashionMNIST~\citep{xiao2017fmnist}である.
+公開されている学習済みの拡散モデルをそのまま用いる~\citep{karras2022edm,kamkari2024geometric,nichol2021improved,karras2024edm2}. FashionMNIST だけは, 我々が学習した.
+分布外集合は, ほかのデータセットの画像(\textbf{自然画像の分布外集合}. 分布内データセットごとに9, 9, 9, 7, 4集合), 上下反転した分布内の画像, 合成画像(一様ノイズと定数画像. ImageNet-64 を除く)であり, 分布内と分布外の組は全部で51である(\cref{app:models}).
+
+\textbf{画像の分け方.}
+train 画像(5万枚. ImageNet-64 は1万枚)はバンクをなし, ブロックの選択と, $d_j$ と転置距離の計算に使う.
+記述子, スコアの形, ノイズの大きさ $\sigma_1$ は, 評価に使わない分布外データセット(val1)と, 評価する分布外集合から取り分けた画像(val2)で決めた. val1 だけで選ぶと別の候補になるが, 採用した候補との差は\xVoGapMax{}ポイント以内である(\cref{app:models}).
+基準距離を変える実験(\cref{sec:cause,sec:ctrl,sec:simple})は, val1 と val2 で, train 画像5000枚をバンクにして行う.
+test 画像(各集合500枚)は, 10の先行検知器の評価と, 基準距離としての対称変換の比較(\cref{tab:unit})に使った. そこで, \method{} の結果は\textbf{確認用の画像}で報告する. これは手法を固定したあとに引いた各集合500枚であり, \method, 基準距離を除いたスコア(\cref{sec:score}), CFS を1回だけ評価した.
+51組のうち\nConfReusedPairs{}組では, これらの画像の一部が, それ以前の検知器の評価に使われていた. これらのモデルと一度も組にしていない分布外データセットとの\nAfPairs{}組を, 最後に1回だけ評価すると, \method{} は\nAfBurst\%, 基準距離を除いたスコアは\nAfNoUnit\%, CFS-kNN は\nAfKnn\%である(\cref{app:models}).
+
+\textbf{比較手法と評価.}
+同じ拡散モデルを用いる8つの先行手法の10の検知器と比較する. NLL~\citep{song2021score}, 2つのコーデックによる IC~\citep{serra2020input}, TT~\citep{nalisnick2019typ}, MSMA 型の検知器~\citep{mahmood2021msma}, DiffPath~\citep{heng2024diffpath}, GEPC~\citep{alexis2026gepc}, EigenScore~\citep{shoushtari2026eigenscore}, そして CFS~\citep{rouzoumka2026cfs}の対角ガウスのヘッド(CFS)と kNN ヘッド(CFS-kNN)である. いずれも, 分布内の train 画像だけに当てはめる(\cref{app:models}).
+AUROC は組ごとに計算し, 分布内データセットごとに, 自然画像の分布外集合で平均する.
+\method, CFS, GEPC, EigenScore は3つのノイズ(乱数の種)での平均であり, ほかは1回の実行である.
+組ごとに, ブートストラップ~\citep[2000回.][]{efron1979bootstrap}で AUROC の差の95\%信頼区間を求める. 差が0.05ポイント以上で, 信頼区間が0を含まないとき, 勝ちまたは負けとする.
+
+\subsection{先行手法との比較}
+\label{sec:main}
+
+確認用の画像で, \method{} の自然画像の分布外集合での平均 AUROC は\nOursD\%(95\%信頼区間\nOursLoD--\nOursHiD)であり, CFS-kNN(\nPriorD\%)を\nGapPriorD{}ポイント(\nGapPriorLoD--\nGapPriorHiD)上回る. CFS は\nDiagD\%である(\cref{tab:main}).
+51組のうち, CFS-kNN に\nPriorWinD{}組で勝ち, \nPriorTieD{}組で引き分け, 負けはない.
+FPR95 は\nFprD\%(CFS-kNN は\nPriorFprD\%), 上下反転した分布内の画像では\nUdD\%(同\nPriorUdD\%)である.
+\nGapPriorD{}ポイントのうち\nGapNoUnitD{}ポイントは基準距離による. 基準距離を除いたスコアは\nNoUnitD\%であり(差の95\%信頼区間\nGapNoUnitLoD--\nGapNoUnitHiD), 基準距離は51組のうち\nNoUnitWinD{}組で勝ち, \nNoUnitTieD{}組で引き分け, 負けはない(全組は\cref{app:all}).
+基準距離による差は ImageNet-64 と CIFAR-10 で最も大きい. CelebA と FashionMNIST は飽和している.
+残りは, 基準距離を除いたスコアから来る. test 画像で, CFS-kNN からこのスコアまでを1段ずつ変えると, 平均は, \nChRank{}(順位の重み), \nChNoise{}(ノイズ), \nChNorm{}(長さ1の記述子), \nChBlock{}(読み出しブロック), \nChZ{}ポイント($f_2$)だけ変わる(\cref{app:models}).
+
+\textbf{test 画像.}
+残りの8つの検知器は, test 画像でだけ評価した. そこでも, 10の検知器のうち CFS-kNN が最も強く(\nPriorT\%. 残りの8つの最良は\nOtherBestT\%), \method{} は\nOursT\%である.
+SVHN では, 尤度や生成の軌跡による手法が飽和に近く(DiffPath, \nDiffPathSvhnT\%), \method(\nOursSvhnT\%)を上回る. 先行検知器が0.05ポイント以上高い\nNLossPlain{}組のうち, \nNLossPlainSvhn{}組は SVHN が分布内である. これらの手法は, ほかの分布内データセットで崩れる(\cref{tab:main}).
+
+\textbf{公表された表の設定.}
+DiffPath, GEPC, CFS は, それぞれの著者によって, 分布内データセットに共通の1つの拡散モデルで, 5つのデータセットの間の12組で評価されている.
+この設定(\cref{app:pub}. 評価は1回)で, 我々の実行は, DiffPath の CelebA モデルでの公表値の平均と, CIFAR-10 の EDM モデルでの CFS の2つのヘッドの公表値の平均を再現する. \method{} は2つのモデルで\nAgCelBurst\%と\nAgCtenBurst\%であり, 最もよい先行検知器を\nAgCelGapKnnSevenAbs{}ポイントと\nAgCtenGapKnnSevenAbs{}ポイント上回る. 基準距離による差は\nAgCelGapNoUnitAbs{}ポイントと\nAgCtenGapNoUnitAbs{}ポイントである.
+
+\textbf{学習を用いる構成.}
+基準距離の代わりに, 回転と鏡像を当てる2つの MLP を学習する構成(\cref{app:models})は, 上下反転した分布内の画像では最もよい(\nTrainedUdT\%. \method{} は\nUdT\%)が, test 画像での平均は低い(\nTrainedT\%に対して\nOursT\%).
+
+\subsection{ほかのノイズ除去器と解像度}
+\label{sec:general}
+
+\begin{table}[t]
+  \caption{\textbf{ほかのノイズ除去器.}
+    AUROC(\%). モデル名のあとの数は解像度. 太字：行の最良.
+    分布外：OpenOOD v1.5~\citep{zhang2023openood}の near と far の集合, または LSUN のほかのカテゴリ(cat.).
+    $\ast$：\method{} は有意には高くない(95\%信頼区間).
+    $\star$：転置だけによる読み出しの規則.
+    Transformer は最後のブロックまで読む. ImageNet-1K の ADM と DiT は全画像.}
+  \label{tab:gen}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{0.93}
+    \begin{adjustbox}{max width=\columnwidth}
+      \begin{tabular}{@{}lllcccc@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{CFS} & & \\
+        \cmidrule(lr){4-5}
+        モデル & 分布内 & 分布外 & 対角 & kNN & 基準距離なし & \method \\
+        \midrule
+        \inputrows{tab_gen.tex}
+        \bottomrule
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+  \vskip -0.1in
+\end{table}
+
+ここまでのモデルは, 解像度64までの, 画素空間の U-Net である.
+構成の規則を変えずに, \method{} をさらに7つのノイズ除去器に適用した. 画素空間の ADM~\citep{dhariwal2021adm}と U-ViT~\citep{bao2023uvit}, 潜在空間の EDM2 と DiT~\citep{peebles2023dit}である. 同じ画像で CFS と比べた(\cref{tab:gen}. \cref{app:res,app:tf}. 劣化させた画像は\cref{app:shift}).
+7つのうち6つで, 基準距離は AUROC を上げる. CFS を適用した6つのモデルのうち4つ, すなわち ImageNet-1K の3つのモデルと LSUN bedroom で, \method{} は CFS の2つのヘッドをどちらも上回る(\cref{app:res}).
+horse では, \method{} と CFS-kNN に差がない. cat では, 基準距離は何も加えず, \method{} は\xAbCatKnnDiff{}ポイント低い. その読み出しブロックでの, 転置した画像の見分けやすさは\xAbCatTranspU\%しかない.
+
+\textbf{転置だけによる読み出しの規則.}
+この失敗は, 7つの対称変換の平均ではなく, 転置を最もよく見分けるブロックを選ぶことを示唆する. この規則を固定し, それまで使っていないモデルと画像で評価した. LSUN の church, bedroom, cat の DDPM~\citep{ho2020ddpm}である(\cref{tab:gen}の $\star$).
+church と bedroom では, \method{} は, 基準距離を除いたスコアと CFS の2つのヘッドを上回る. どのブロックでも転置の見分けやすさが\xAcCatTU\%を超えない cat では, 基準距離は何も加えず, \method(\xAcCatBurst\%)は CFS-kNN(\xAcCatCfsKnn\%)を下回る.
+この規則が別のブロックを選ぶ以前の3つのモデルでは, この規則で, CelebA は\nAgCelOwnT\%のままであり, U-ViT は\nAhUvitMain\%から\nAhUvitBurst\%に, cat の ADM は\nAhCatMain\%から\nAhCatBurst\%に上がる(\cref{app:res}).
+
+\textbf{near の分布外集合と Transformer.}
+near の集合 SSB-hard では, \method{} は弱い. 潜在空間の2つのモデルで\xSsbEdmB\%と\xSsbDitB\%にとどまり, 基準距離を除いたスコアと CFS-kNN(\xSsbEdmK\%, \xSsbDitK\%)を下回る(\cref{app:res}).
+Transformer には解像度の段がないので, 最後のブロックまで読む(\cref{app:tf}).
+
+\begin{table*}[t]
+  \caption{\textbf{各対称変換の見分けやすさと, それを基準距離にしたときの平均 AUROC(\%).}
+    対：同じ文字の対称変換は, 分布が左右反転を保つとき, 同じずれを持つ(回転は反時計回り).
+    見分けやすさ：読み出しブロックでの値(\cref{sec:blocks}).
+    右：その対称変換だけを基準距離にしたときの, 自然画像の分布外集合での平均 AUROC(val1, val2：train 画像5000枚のバンク. test：全バンク. --：評価していない). $m_\tau/\!\sqrt{v_r}$：基準距離の部分が val2 で加える分離(\cref{prop:unit}).
+    太字：\method.}
+  \label{tab:unit}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.93}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccccccc@{}}
+        \toprule
+        & & \multicolumn{5}{c}{見分けやすさ(train 画像)} & \multicolumn{4}{c}{基準距離として} \\
+        \cmidrule(lr){3-7}\cmidrule(lr){8-11}
+        対称変換 & 対 & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & val1 & val2 & $m_\tau/\!\sqrt{v_r}$ & test \\
+        \midrule
+        \inputrows{tab_unit.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+  \vskip -0.1in
+\end{table*}
+
+\subsection{どの変換が基準距離になるか}
+\label{sec:cause}
+
+\textbf{転置は, 5つの分布内データセットのすべてで破れている.}
+転置した train 画像は, 5つのすべてで正立の画像から見分けられる(見分けやすさ\nAucTrMin--\nAucTrMax\%. \cref{tab:unit}). 軸を入れ替えるほかの3つの対称変換でも同じである.
+左右反転は, CIFAR-10, CelebA, ImageNet-64 ではほとんど見分けられず(\nAucHfCten\%, \nAucHfCeleb\%, \nAucHfIn\%), SVHN では, 180度の回転と2つの反転も見分けにくい.
+
+\textbf{分布が破っている対称変換が最もよい基準距離になり, 転置1つで足りる.}
+対称変換を1つだけ基準距離にすると(\cref{tab:unit}の右), 転置は平均を val1 で\nValNoneOne\%から\nValTrOne\%に, val2 で\nValNoneTwo\%から\nValTrTwo\%に上げる. 一方, 分布が保つ左右反転は, 基準距離を除いたスコアより悪い(\nValHfOne\%と\nValHfTwo\%).
+SVHN では, そこで見分けにくい上下反転を基準距離にすると, test 画像での AUROC が\nNoUnitSvhnT\%から\nUVfSvhnT\%に下がる.
+7つすべての幾何平均は, test 画像で\nSevenT\%であり, 転置だけの場合を\nGapSevenT{}ポイント(95\%信頼区間\nGapSevenLoT--\nGapSevenHiT)下回る.
+
+\label{sec:rot}
+\textbf{ほかの角度の回転は, 転置に及ばない.}
+90度の倍数でない角度の回転は, 対称変換ではない(\cref{app:rot}).
+双線形補間では, 転置に並ぶのは90度と270度の回転だけである. 45度では, val2 の平均が\xRbFf\%に下がる(転置\xTrFive\%, 基準距離を除いたスコア\xNoneFive\%). このとき, 基準距離は補間のぼけを測っている.
+帯域を制限して円板に切り抜いた画像の厳密な回転~\citep{unser1995rotation,larkin1997rotation,karras2021aliasfree}でも, 45度, 60度, 120度の回転は, 同じ処理をした転置を, ImageNet-64 で\xExGapInMin--\xExGapInMax{}ポイント, CIFAR-10 で\xExGapCMin--\xExGapCMax{}ポイント下回る(ほかの3つのデータセットでは差がない). 厳密な45度の回転のほうが見分けやすいにもかかわらず, である(ImageNet-64 で\xDiscExFf\%に対して\xDiscExTr\%).
+このような回転では\cref{lem:desc}の仮定が成り立たない~\citep{cohen2016group}ので, 記述子はおそらく, ネットワークの非対称性も拾っている.
+逆に, train 画像の半分を転置して学習し直したモデルでは, 分布が転置を保つ. このとき, $f_2$ と $f_1$ の転置距離は, 転置する割合が10\%のときの\xIvZRatio\%と\xIvFRatio\%に縮む(\cref{app:interv}).
+
+\textbf{対称変換でない変換は弱い基準距離になり, 色の対称性は基準距離にならない.}
+対称変換でないほかの変換(\cref{app:checks}の\cref{tab:ctrl})のうち, 対角の位置にある四半分の入れ替え, 幅の半分の巡回シフト, 画素値の符号の反転は, val2 で基準距離を除いたスコアを上回る(\nValQswapTwo\%, \nValHshiftTwo\%, \nValNegTwo\%)が, 転置(\nValTrTwo\%)には届かず, val1 では基準距離を除いたスコアを下回る.
+並べ替えでない変換($2{\times}2$ の平均, 中央の拡大, グレースケール化), 別のノイズ, チャネルの並べ替えは, どちらでも基準距離を除いたスコアを下回る.
+
+\subsection{基準距離は何を運んでいるか}
+\label{sec:ctrl}
+
+\textbf{基準距離は, その train 画像のものでなければならない.}
+転置距離を train 画像の間で入れ替える(val1 と val2 で\nValShufOne\%と\nValShufTwo\%)か, 10番目に近い train 画像までの距離を基準距離にする(\nValNnOne\%と\nValNnTwo\%)と, 基準距離を除いたスコアより悪くなる.
+近傍から決まる長さは, 距離の部分を打ち消す(\cref{sec:local}). 分布内の画像での $s_r$ との相関は $\nCorrNn$ であり, 転置距離では $\nCorrTr$ である.
+
+\textbf{基準距離の部分は, 分布内と分布外を分ける.}
+val2 の組での平均で, 距離の部分は分布内と分布外を $m_r/\sqrt{v_r}=\nZA$ だけ分け(\cref{prop:unit}), 基準距離の部分は同じ尺度で\nZtTr{}を加える(\cref{tab:unit})一方で, スコアの分散を2倍にする(\cref{tab:ctrl}). 分布外の画像は, ノイズ除去器が縦と横を弱くしか区別しない train 画像の近くに落ちる.
+左右反転は分離を加えず($\nZtHf$), 入れ替えた割り当ても加えない($\nZtShuf$).
+測った平均と分散を入れると, \cref{eq:two}は, 基準距離が AUROC を有意に変える\xPropNsig{}の場合のうち\xPropAgree{}で, その増減の符号を与え(\cref{app:prop}), val1 での低下の符号も与える(\cref{app:models}).
+
+\subsection{より簡単な形と, 頑健さ}
+\label{sec:simple}
+
+手法を固定したまま, その部品を変えた(\cref{app:simple}).
+
+\textbf{距離は, 学習済みのノイズ除去器から来なければならない.}
+$|f_j(x)-f_j(x')|$ の代わりに画素どうしのユークリッド距離を使うと, $|x_i-\Tm x_i|$ で割ることで, val2 の平均は\rDvPixNoTwo\%から\rDvPixTrTwo\%に上がる. しかし, $x_i$ のコントラストで割ってもほぼ同じであり(\rDvConTwo\%), CIFAR-10 と ImageNet-64 ではでたらめに近いままである(\rDvPixCtenTwo\%と\rDvPixInTwo\%). 画素どうしの距離では, 転置距離はコントラストの正規化として働く.
+ノイズ除去器の出力どうしの距離で, \cref{thm:defect}の出力のずれを基準距離にすると, 平均は\rDvOutTrTwo\%である. 重みのテンソルごとに成分をかき混ぜると, \method{} は\rDvRndTrTwo\%になり, 基準距離が加えるのは\rDvRndGainTwo{}ポイントである(学習済みの重みでは\rDvTrdGainTwo{}ポイント).
+
+\textbf{記述子1つ, ブロック1つで, 利得の大部分が得られる.}
+test 画像で, $f_1$ だけ(順伝播は $b_1$ で止まる)は\rTfFone\%, $f_2$ だけは\rTfFtwo\%であり, \method{} は\rTfTrd\%である. どちらも $b_1$ までで読むと\rTfBoth\%, 係数 $d_j$ を省くと\rTfNoD\%である.
+どの形でも, 基準距離は\rTfGainMin--\rTfGainMax{}ポイントを加える.
+
+\textbf{バンクの大きさ, 読み出しブロック, 画像の引き直し.}
+バンクを train 画像500枚にすると \method{} は\rBkFiveH\%, 50枚では\rBkFifty\%であり, 全バンクでの基準距離を除いたスコア(\rBkFullNo\%)を上回る.
+読み出しブロックを3ブロックまで動かしても, val2 の平均の低下は, 出力側へは\rBlkUpLoss{}ポイント以内, 入力側へは\rBlkDnLoss{}ポイント以内である(基準距離がなければ\rBlkNoLoss{}ポイント).
+評価する画像を5回引き直すと, \method{} は $\rAiTrd\pm\rAiTrdSd$\%, 基準距離を除いたスコアは $\rAiNo\pm\rAiNoSd$\%, CFS-kNN は $\rAiKnn\pm\rAiKnnSd$\%である.

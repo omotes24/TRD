@@ -1,0 +1,49 @@
+% app_E.tex -- 付録E 公表された表のベンチマークと共有モデル.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{公表された表のベンチマークと共有モデル}
+\label{app:pub}
+
+DiffPath, GEPC, CFS は, それぞれの著者によって, 分布内データセットに共通の1つの拡散モデルで, 共通のベンチマークで評価されている. 分布内データセットは CIFAR-10, SVHN, CelebA であり, それぞれについて, ほかの2つと CIFAR-100, Textures を分布外集合とする(12組. GEPC は Textures を除く9組を報告している).
+同じ条件で比べるために, \method{} を, このベンチマークで, 2つの共有モデルで実行した. 1つは, DiffPath とともに公開された CelebA のモデル~\citep[improved DDPM.][]{nichol2021improved}であり, DiffPath, GEPC, CFS がこのモデルでの結果を報告している. もう1つは, 本文の CIFAR-10 の EDM モデルである. CFS の論文は, CIFAR-10 の EDM モデルでの結果を報告している.
+\method{} は変えていない. 分布内データセットごとに, その train 画像5万枚を共有モデルに通したものをバンクとし, ブロックは, これらの画像から\cref{sec:blocks}の規則で決まる.
+テスト集合は全画像を使う(CIFAR-10 10,000枚, SVHN 26,032枚, CelebA 19,962枚, CIFAR-100 10,000枚, Textures 5,640枚). 公表された表は, 枚数を記していない.
+同じ画像で, DiffPath(6つの統計量)と, CFS の2つのヘッドを, その論文のノイズの大きさ(対数 SN 比 $\lambda=5$)と本文のノイズの大きさ($\lambda=7$)で実行した.
+評価は, 構成と公表値を記録したあとに, 1回だけ行った.
+
+\textbf{結果.}
+先行手法についての我々の実行は, 公表された行と一致する(\cref{tab:ag}). DiffPath は, その CelebA のモデルで\nAgCelDp\%(公表値\nAgCelPubDiffPathSix\%), $\lambda=5$ の CFS は, CIFAR-10 のモデルで\nAgCtenCfsFive\%(公表値\nAgCtenPubCFS\%), その kNN ヘッドは\nAgCtenKnnFive\%(公表値\nAgCtenPubCFSkNN\%)である. 組ごとの値が公表されている2つの行では, どの組も0.4ポイント以内で一致する.
+CelebA のモデルで, \method{} は\nAgCelBurst\%であり, DiffPath, GEPC(9組で\nAgCelPubGepcNine\%. 同じ9組で \method{} は\nAgCelBurstNine\%), CFS(\nAgCelPubCfs\%)の公表値を上回り, ここで実行した最も強い行である $\lambda=7$ の CFS-kNN(\nAgCelKnnSeven\%. 差\nAgCelGapKnnSeven{}ポイント, 95\%信頼区間\nAgCelGapKnnSevenLo--\nAgCelGapKnnSevenHi)も上回る.
+CIFAR-10 のモデルで, \method{} は\nAgCtenBurst\%であり, CFS の kNN ヘッドを, $\lambda=5$ で\nAgCtenGapKnnFiveAbs{}ポイント(\nAgCtenGapKnnFiveLo--\nAgCtenGapKnnFiveHi), $\lambda=7$ で\nAgCtenGapKnnSevenAbs{}ポイント上回る. 分布内データセットごとの最悪の組の平均は\nAgCtenBurstWorst\%であり, $\lambda=5$ の CFS の kNN ヘッドでは\nAgCtenKnnFiveWorst\%である.
+CFS がチャンスレベルを下回る(\nAgCtenCelebaCfs\%)CIFAR-10 対 CelebA で, \method{} は\nAgCtenPairCtenCeleba\%である.
+
+\textbf{共有モデルでの基準距離.}
+共有モデルは, 分布内データで学習していない. このとき基準距離が測るのは, 別のデータセットのモデルが, 分布内の画像の転置にどう応答するかであり, \cref{sec:theory}の分析はこれを扱っていない.
+CIFAR-10 のモデルでは, 基準距離は平均を\nAgCtenGapNoUnitAbs{}ポイント(\nAgCtenGapNoUnitLo--\nAgCtenGapNoUnitHi)上げる. そのほとんどは, モデルのデータセットである CIFAR-10 での差である(CelebA に対して\nAgCtenCelebaNoUnit\%から\nAgCtenPairCtenCeleba\%, CIFAR-100 に対して\nAgCtenChundNoUnit\%から\nAgCtenPairCtenChund\%).
+CelebA のモデルでは, \nAgCelGapNoUnitAbs{}ポイント(\nAgCelGapNoUnitLo--\nAgCelGapNoUnitHi)しか上げない. SVHN の3組を\nAgCelUnitGainMin{}から\nAgCelUnitGainMax{}ポイント上げ, CIFAR-10 の3組を\nAgCelUnitLossMin{}から\nAgCelUnitLossMax{}ポイント下げる.
+CelebA のモデルでの CIFAR-10 対 CIFAR-100 では, \method(\nAgCelPairCtenChund\%)は CFS-kNN($\lambda=5$ で\nAgCelChundKnnFive\%)を下回る.
+転置だけによる読み出しの規則(\cref{sec:general})は, 分布内データセットとモデルの6つの組み合わせのうち\nAgRuleDiff{}つで別のブロックを選ぶ. その中には, CelebA とそれ自身のモデルの組み合わせも含まれる. 平均の変化は最大で\nAgRuleMaxDiff{}ポイントである.
+
+\begin{table}[!htb]
+  \caption{\textbf{公表された表のベンチマークでの, 分布内データセットに共通の拡散モデルによる AUROC}(\%. テスト集合の全画像. 3つのノイズの種の平均).
+    $\dagger$：引用した論文が, 同じデータセットと同じ系統の共有モデルについて公表している値(GEPC：9組. その平均を括弧内に示す. CFS の kNN ヘッド：平均だけ).
+    太字：ここで実行した行の中の最良.
+    DTD：Textures.}
+  \label{tab:ag}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{3.4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccccccc@{}}
+      \toprule
+      & \multicolumn{4}{c}{分布内：CIFAR-10} & \multicolumn{4}{c}{分布内：SVHN} & \multicolumn{4}{c}{分布内：CelebA} & \\
+      \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+      手法 & SVHN & CelebA & C-100 & DTD & C-10 & CelebA & C-100 & DTD & C-10 & SVHN & C-100 & DTD & 平均 \\
+      \midrule
+      \inputrows{supp_ag.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+\FloatBarrier

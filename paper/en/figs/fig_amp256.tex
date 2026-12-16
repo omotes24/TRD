@@ -1,0 +1,23 @@
+% data: code/results/main/u256_amp.json (ImageNet-1K at 256x256, ADM: mean over images of the amplitude of every block up to b_2; 1,000 images per set, noise seed 0)
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=17mm}, width=79mm, height=47mm, tick label style={font=\figlab}, title style={font=\scriptsize, yshift=-1.5mm, text height=1.6ex, text depth=0.3ex},
+  xlabel style={font=\figlab}, ylabel style={font=\figlab}, xlabel={Block (input $\rightarrow$ $b_2$)}, every axis plot/.append style={line width=0.7pt},
+  legend style={font=\figlab, draw=none, fill=none, legend columns=4, /tikz/every even column/.append style={column sep=3mm}}]
+\nextgroupplot[title={(a) Amplitude $a_b$}, ylabel={Mean over images}, legend to name=ampleg]
+\draw[black!40, densely dashed, line width=0.6pt] (axis cs:19,\pgfkeysvalueof{/pgfplots/ymin}) -- (axis cs:19,\pgfkeysvalueof{/pgfplots/ymax});
+\draw[black!55, densely dotted, line width=0.6pt] (axis cs:22,\pgfkeysvalueof{/pgfplots/ymin}) -- (axis cs:22,\pgfkeysvalueof{/pgfplots/ymax}) node[pos=0.08, right, inner sep=1pt, font=\figlab, text=black!75] {$b_1$};
+\addplot[black] coordinates {(1,-0.078) (2,1.439) (3,2.305) (4,1.996) (5,2.111) (6,2.604) (7,2.022) (8,2.238) (9,2.589) (10,2.049) (11,2.103) (12,2.319) (13,1.682) (14,1.801) (15,1.996) (16,1.500) (17,1.589) (18,1.616) (19,1.748) (20,1.976) (21,2.073) (22,2.325) (23,2.599) (24,2.596) (25,2.769) (26,3.050) (27,2.952)};
+\addplot[navyc] coordinates {(1,-0.078) (2,1.437) (3,2.305) (4,1.996) (5,2.112) (6,2.604) (7,2.023) (8,2.238) (9,2.589) (10,2.048) (11,2.102) (12,2.318) (13,1.679) (14,1.796) (15,1.991) (16,1.496) (17,1.591) (18,1.618) (19,1.745) (20,1.982) (21,2.087) (22,2.330) (23,2.591) (24,2.581) (25,2.715) (26,3.031) (27,2.940)};
+\addplot[redc] coordinates {(1,-0.273) (2,1.058) (3,2.135) (4,1.901) (5,2.059) (6,2.540) (7,1.992) (8,2.205) (9,2.562) (10,2.006) (11,2.056) (12,2.293) (13,1.659) (14,1.799) (15,2.004) (16,1.490) (17,1.568) (18,1.590) (19,1.724) (20,1.929) (21,2.022) (22,2.270) (23,2.575) (24,2.568) (25,2.685) (26,2.998) (27,2.912)};
+\addplot[redc, densely dashed] coordinates {(1,-0.265) (2,1.133) (3,2.162) (4,1.916) (5,2.063) (6,2.572) (7,1.997) (8,2.212) (9,2.561) (10,1.992) (11,2.050) (12,2.283) (13,1.619) (14,1.776) (15,2.017) (16,1.480) (17,1.583) (18,1.599) (19,1.706) (20,1.924) (21,2.041) (22,2.275) (23,2.595) (24,2.590) (25,2.695) (26,2.990) (27,2.911)};
+\legend{ID (test images), the same images transposed, OOD (mean of near), OOD (mean of far)}
+\nextgroupplot[title={(b) Standardized amplitude $(a_b-\bar{a}_b)/\mathrm{sd}_b$}]
+\draw[black!40, densely dashed, line width=0.6pt] (axis cs:19,\pgfkeysvalueof{/pgfplots/ymin}) -- (axis cs:19,\pgfkeysvalueof{/pgfplots/ymax});
+\draw[black!55, densely dotted, line width=0.6pt] (axis cs:22,\pgfkeysvalueof{/pgfplots/ymin}) -- (axis cs:22,\pgfkeysvalueof{/pgfplots/ymax}) node[pos=0.08, right, inner sep=1pt, font=\figlab, text=black!75] {$b_1$};
+\addplot[black] coordinates {(1,0.038) (2,0.086) (3,0.077) (4,0.021) (5,-0.001) (6,-0.020) (7,-0.057) (8,-0.060) (9,-0.079) (10,-0.033) (11,-0.007) (12,-0.062) (13,-0.060) (14,-0.235) (15,-0.232) (16,-0.094) (17,-0.044) (18,-0.036) (19,0.003) (20,0.026) (21,0.088) (22,0.072) (23,-0.170) (24,-0.224) (25,-0.064) (26,-0.018) (27,-0.061)};
+\addplot[navyc] coordinates {(1,0.039) (2,0.081) (3,0.080) (4,0.023) (5,0.007) (6,-0.015) (7,-0.052) (8,-0.059) (9,-0.086) (10,-0.042) (11,-0.025) (12,-0.083) (13,-0.114) (14,-0.330) (15,-0.307) (16,-0.164) (17,-0.017) (18,-0.011) (19,-0.059) (20,0.099) (21,0.233) (22,0.113) (23,-0.256) (24,-0.403) (25,-0.582) (26,-0.354) (27,-0.315)};
+\addplot[redc] coordinates {(1,-0.884) (2,-1.264) (3,-1.293) (4,-0.854) (5,-0.615) (6,-1.015) (7,-0.489) (8,-0.576) (9,-0.606) (10,-0.771) (11,-0.942) (12,-0.664) (13,-0.497) (14,-0.269) (15,-0.109) (16,-0.273) (17,-0.371) (18,-0.473) (19,-0.424) (20,-0.573) (21,-0.420) (22,-0.368) (23,-0.434) (24,-0.541) (25,-0.878) (26,-0.937) (27,-0.887)};
+\addplot[redc, densely dashed] coordinates {(1,-0.844) (2,-0.996) (3,-1.077) (4,-0.719) (5,-0.569) (6,-0.514) (7,-0.417) (8,-0.470) (9,-0.628) (10,-1.011) (11,-1.066) (12,-0.894) (13,-1.242) (14,-0.727) (15,0.097) (16,-0.431) (17,-0.141) (18,-0.332) (19,-0.724) (20,-0.642) (21,-0.238) (22,-0.334) (23,-0.216) (24,-0.300) (25,-0.777) (26,-1.074) (27,-0.918)};
+\end{groupplot}
+\end{tikzpicture}\\[-0.5mm]
+\pgfplotslegendfromname{ampleg}

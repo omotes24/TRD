@@ -1,0 +1,54 @@
+% fig_teaser.tex -- Figure 1 (one column, 82 mm wide): the idea of TRD.
+%   (a) a nearest-neighbor distance has no reference: two inputs at the same distance r from their nearest training images
+%   (b) one transposition gives the reference distance: a training image and its transpose; the distance tau between their descriptors; r measured relative to tau (same geometry as in (a))
+% Colors: navy = training images (kept at inference), white square = the transposed copy (used once), red = the input.
+\begingroup
+\tikzset{tz/.style={font=\figlab, line cap=round, line join=round}, lab/.style={font=\figlab, inner sep=1pt, align=center},
+  ttl/.style={font=\fontsize{7.4}{9}\selectfont\bfseries, anchor=south west, inner sep=0pt},
+  tr/.style={circle, fill=navyc, inner sep=0, minimum size=4.2pt}, cp/.style={rectangle, draw=navyc, fill=white, line width=0.6pt, inner sep=0, minimum size=4.0pt},
+  inp/.style={star, star points=5, star point ratio=2.2, fill=redc, inner sep=1.2pt}}%
+\begin{tikzpicture}[tz, >={Stealth[length=1.5mm, width=1.2mm]}]
+\useasboundingbox (0,-0.60) rectangle (8.2,4.12);
+%% ---------------------------------------------------------------- (a)
+\node[ttl] at (0,3.82) {(a) 距離だけでは, 近いのか遠いのかが分からない};
+\coordinate (A) at (0.85,3.12); \coordinate (B) at (2.65,3.12);
+\node[tr] at (A) {}; \node[tr] at (B) {};
+\draw[black, line width=0.6pt] (A) -- node[pos=0.5, above left, inner sep=0.6pt, lab] {$r$} ($(A)+(40:0.55)$);
+\draw[black, line width=0.6pt] (B) -- node[pos=0.5, above left, inner sep=0.6pt, lab] {$r$} ($(B)+(40:0.55)$);
+\node[inp] at ($(A)+(40:0.55)$) {}; \node[inp] at ($(B)+(40:0.55)$) {};
+\node[lab, text=navyc] at ($(A)+(0,-0.3)$) {$x_i$}; \node[lab, text=navyc] at ($(B)+(0,-0.3)$) {$x_j$};
+\node[lab, anchor=west, align=left] at (3.95,3.36) {最も近い train 画像まで同じ距離 $r$.\\近いのか, 遠いのか?};
+\node[tr] at (4.08,2.84) {}; \node[lab, anchor=west] at (4.2,2.84) {train 画像};
+\node[inp, inner sep=0.95pt] at (6.35,2.84) {}; \node[lab, anchor=west] at (6.47,2.84) {入力};
+\draw[black!30, line width=0.4pt] (0,2.58) -- (8.2,2.58);
+%% ---------------------------------------------------------------- (b)
+\node[ttl] at (0,2.22) {(b) \method：転置した画像が基準距離 $\boldsymbol{\tau}$ を与える};
+% the training image and its transpose
+\node[inner sep=0, anchor=south west, draw=navyc, line width=1pt] (im0) at (0.12,0.82) {\includegraphics[width=1.0cm]{figs/o0.png}};
+\node[inner sep=0, anchor=south west, draw=black!55, line width=0.5pt] (im1) at (2.12,0.82) {\includegraphics[width=1.0cm]{figs/o5.png}};
+\draw[black!45, densely dashed, line width=0.4pt] (im0.north west) -- (im0.south east);
+\draw[->, black, line width=0.6pt] (im0.east) -- node[above, lab, inner sep=1.5pt] {転置} (im1.west);
+\node[lab, text=navyc] at (0.62,0.6) {$x_i$}; \node[lab] at (2.62,0.6) {$\mathbf{T}x_i$};
+\node[lab] at (1.62,0.08) {行と列を入れ替える.\\記述子が $\tau$ だけ動く.};
+% left: a large transposition distance, the input closer than tau
+\coordinate (C) at (4.75,1.32);
+\draw[navyc!55, densely dashed, line width=0.5pt] (C) circle (0.9);
+\draw[navyc, line width=0.7pt] (C) -- node[pos=0.5, below, inner sep=1.8pt, lab, text=navyc] {$\tau$} ($(C)+(200:0.9)$);
+\node[cp] at ($(C)+(200:0.9)$) {}; \node[tr] at (C) {};
+\draw[black, line width=0.6pt] (C) -- node[pos=0.5, above left, inner sep=0.6pt, lab] {$r$} ($(C)+(40:0.55)$);
+\node[inp] at ($(C)+(40:0.55)$) {};
+\node[lab] at (4.75,0.08) {$r/\tau<1$：\\近い(分布内らしい)};
+% right: a small transposition distance, the input farther than tau
+\coordinate (D) at (7.05,1.32);
+\draw[navyc!55, densely dashed, line width=0.5pt] (D) circle (0.27);
+\draw[navyc, line width=0.7pt] (D) -- ($(D)+(200:0.27)$);
+\node[cp] at ($(D)+(200:0.27)$) {}; \node[tr] at (D) {};
+\draw[black, line width=0.6pt] (D) -- ($(D)+(40:0.55)$);
+\node[lab] at ($(D)+(64:0.66)$) {$r$};
+\node[inp] at ($(D)+(40:0.55)$) {};
+\node[lab, text=navyc] at ($(D)+(-0.42,-0.38)$) {$\tau$};
+\node[lab] at (7.05,0.08) {$r/\tau>1$：\\遠い(分布外らしい)};
+\node[cp] at (3.72,-0.45) {}; \node[lab, anchor=west] at (3.84,-0.45) {転置した画像 $\mathbf{T}x_i$};
+\draw[navyc!55, densely dashed, line width=0.5pt] (6.62,-0.45) -- (6.88,-0.45); \node[lab, anchor=west] at (6.92,-0.45) {半径 $\tau$};
+\end{tikzpicture}%
+\endgroup

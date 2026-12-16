@@ -1,0 +1,96 @@
+%%%%%%%% TRD: Transposition-Relative Distance for Out-of-Distribution Detection with Diffusion Models.  Preprint.
+% Built with the official style files (icml2027.sty, icml2027.bst), unmodified.
+% build:  ./build.sh        (pdflatex, bibtex, pdflatex twice; the figures are included as PDF files from figs/pdf/)
+%   body.tex: main text (8 pages), Impact Statement, AI Disclosure Statement.   appendix.tex: appendix (A-L).
+%   numbers.tex, tab_*.tex, supp_*.tex: the numbers and the table bodies, written by scripts from the stored result files (code/results); do not edit by hand.
+%   numbers_rv.tex, supp_rv_*.tex: written by gen/mk_rv.py from data/rv/ (do not edit by hand).
+%   figs/*.tex: TikZ / pgfplots sources of the figures; gen/mkfigs.py typesets them into figs/pdf/*.pdf.
+
+\documentclass{article}
+% no creation date, time zone or trailer identifier in the PDF (the same file from the same sources); the same lines are in the figure driver of gen/mkfigs.py
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1
+\year=2026 \month=12 \day=16   % the date of this version (printed in the notice on the first page)
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs} % for professional tables
+
+% hyperref makes hyperlinks in the resulting PDF.
+\usepackage{hyperref}
+
+% Attempt to make hyperref and algorithmic work together better:
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% preprint: the notice reads ``Preprint''; the author block below stays anonymous
+\usepackage[preprint]{icml2027}
+\hypersetup{pdftitle={TRD: Transposition-Relative Distance for Out-of-Distribution Detection with Diffusion Models}, pdfauthor={Anonymous Author}, pdfsubject={}}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\usepackage[capitalize,noabbrev]{cleveref}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures, tables and notation of this paper
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{figpreamble}
+\usepackage{placeins}   % \FloatBarrier: the floats of an appendix section stay in that section
+\newcommand{\fig}[1]{\includegraphics{figs/pdf/#1.pdf}}   % a figure typeset by gen/mkfigs.py from figs/#1.tex
+\hyphenation{Fashion-MNIST Image-Net Eigen-Score Diff-Path}
+
+% The \icmltitle you define below is probably too long as a header.
+% Therefore, a short form for the running title is supplied here:
+\icmltitlerunning{TRD: Transposition-Relative Distance for OOD Detection with Diffusion Models}
+
+\begin{document}
+
+\twocolumn[
+  % \texorpdfstring: a line break in the title, a single space in the PDF title
+  \icmltitle{TRD: Transposition-Relative Distance for\texorpdfstring{\\}{ }Out-of-Distribution Detection with Diffusion Models}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution, City, Country}
+
+  \icmlcorrespondingauthor{Anonymous Author}{anonymous@example.com}
+
+  \icmlkeywords{out-of-distribution detection, diffusion models, symmetry, equivariance, nearest neighbors}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}  % no special notice (required even if empty)
+
+\input{body}
+
+\bibliography{refs}
+\bibliographystyle{icml2027}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\appendix
+\onecolumn
+\input{appendix}
+
+\end{document}

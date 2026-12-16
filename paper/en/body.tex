@@ -1,0 +1,491 @@
+% body.tex -- main text (Sections 1-8 must end on page 8; Related Work is Section 2), Impact Statement, AI Disclosure Statement.
+% Every number is a macro of numbers.tex or of numbers_rv.tex (the latter written by gen/mk_rv.py); both are written by scripts from the result files.
+
+\begin{abstract}
+Single-pass diffusion-based out-of-distribution (OOD) detectors compare intermediate features of the denoiser with those of training images by a distance, but a distance alone does not tell near from far: the same value is small in one region of feature space and large in another.
+We give every training image a \emph{reference distance}: the distance, as the denoiser sees it, between the image and its own transposed copy, which is made of in-distribution content and yet lies outside the distribution when the distribution breaks the transposition symmetry.
+Our method, the transposition-relative distance (\method), scores an input by its distances to the training images relative to their reference distances; it trains nothing, chooses no neighborhood size, and needs a single truncated forward pass.
+On images drawn after the method was fixed and evaluated once, \method{} attains \nOursD\% AUROC on average over five in-distribution (ID) datasets, against \nPriorD\% for the strongest of ten prior detectors on the same diffusion models and \nNoUnitD\% without the reference distance; a variant with trained orientation heads remains better on vertically flipped ID images.
+In the shared-model setting of published tables, which our runs reproduce, it attains \nAgCelBurst{} and \nAgCtenBurst\%, against \nAgCelKnnSeven{} and \nAgCtenKnnSeven\% for the best prior detector.
+The reference distance must come from a symmetry of the pixel grid that the distribution breaks and be measured with the trained denoiser; it improves detection on eight of ten further denoisers, which span resolutions up to 512, latent spaces, and transformers, and a bank of 500 training images costs \rBkLoss{} points.
+For an ideal denoiser, we prove that its responses to an input and to the transposed input differ exactly when the distribution breaks the symmetry.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Detecting inputs unlike those seen during training, i.e., out-of-distribution (OOD) detection, is a prerequisite for using machine-learning models in open environments.
+Where no suitable pretrained encoder \citep{radford2021clip,oquab2024dinov2} exists for a domain, it is attractive to let a generative model trained on the domain's own unlabeled images perform the detection as well; diffusion models \citep{song2021score,karras2022edm} are natural candidates.
+
+\begin{figure}[t]
+  \centering
+  \begin{adjustbox}{max width=\columnwidth}\fig{fig_teaser}\end{adjustbox}
+  \caption{\textbf{The idea of \method.}
+    (a) Two inputs (stars) lie at the same distance $r$ from their nearest training images (dots): the distance alone cannot tell near from far.
+    (b) \method{} stores, per training image, the distance $\tau$ between its descriptor and that of its transposed copy (square) and judges $r$ relative to $\tau$.}
+  \label{fig:teaser}
+  \vskip -0.1in
+\end{figure}
+
+Existing detectors fall short in two ways.
+Detectors based on likelihoods, generation trajectories, or score statistics \citep{nalisnick2019deep,serra2020input,mahmood2021msma,heng2024diffpath,alexis2026gepc,shoushtari2026eigenscore} cost ten to several hundred network evaluations per image and break down on some in-distribution (ID) datasets.
+Single-pass detectors compare intermediate features of the denoiser \citep{xiang2023ddae} with those of the training images \citep{rouzoumka2026cfs}, but a distance alone does not tell near from far: whether a value is small or large depends on where in feature space it is measured (\cref{fig:teaser}a).
+Dividing by a local scale taken from distances among training images \citep{breunig2000lof,zelnik2004self} does not help: such a scale is itself determined by the density of the features, so only the density relative to the neighbors remains (\cref{sec:mass}).
+We therefore ask:
+\textit{Can every training image be given a reference distance that is not determined by the neighbor distances, from in-distribution images alone and without training?}
+
+We answer yes, and the key is a \textbf{symmetry that the distribution breaks}.
+We call \emph{symmetries} the eight transformations that map the square pixel grid onto itself (rotations by multiples of $90^{\circ}$ and reflections), and we say that a distribution of images \emph{keeps} a symmetry if transforming its images leaves it unchanged and \emph{breaks} it otherwise; the \emph{transposed distribution} is the distribution of transposed ID images (\cref{def:sym}).
+
+Transposing an image (swapping its rows and columns) only permutes its pixels: it changes neither the pixel values, nor which pixels are adjacent, nor the distribution of independent noise.
+Natural images, however, distinguish vertical from horizontal, so their distribution breaks the transposition, and a transposed training image is made of in-distribution content and yet is not a typical image of the distribution.
+Every training image $x_i$ thus comes with a free out-of-distribution example at a known place: its own transposed copy $\Tm x_i$.
+We measure distances as the denoiser sees them, between descriptors (summaries of its intermediate features; \cref{sec:desc}).
+The distance $\tau$ from $x_i$ to $\Tm x_i$ is the reference distance of $x_i$, and an input at distance $r$ from $x_i$ is judged by the \emph{relative distance} $r/\tau$: it is near if it is much closer to $x_i$ than the transposed copy is, and far if it is as far or farther (\cref{fig:teaser}b).
+
+Theory explains why a denoiser separates an image from its transposed copy: \textbf{an ideal denoiser breaks exactly the symmetries that the distribution breaks}.
+Transposing its input and its output turns it into the ideal denoiser of the transposed distribution, and the two differ by the gradient of the log-density ratio of the two distributions, scaled by the noise variance (\cref{thm:defect}).
+Whether the descriptors of trained networks carry the broken symmetry is an empirical question, which we answer on training images (\cref{sec:cause}).
+
+\method{} implements the relative distance.
+For each training image, it stores the \emph{transposition distance} of each of two descriptors, divides the distance from the input to that image by it, and averages the logarithms over the training images with weights inversely proportional to the neighbor rank.
+No detector is trained, the score has no free weight and no neighborhood size, and the pass is truncated.
+
+On images drawn after the method was fixed and evaluated once, \method{} attains a mean AUROC of \nOursD\% on the natural OOD sets of five ID datasets, \nGapPriorD{} points above the strongest prior method on the same diffusion models (the kNN head of CFS, \nPriorD\%).
+The reference distance accounts for \nGapNoUnitD{} of these points (\nNoUnitD\% without it), mostly on ImageNet-64 and CIFAR-10.
+Across ten further denoisers, which include resolutions of 256 and 512, latent spaces, and transformers, it improves detection on eight (\cref{sec:general}).
+Controlled experiments isolate what is needed: symmetries that the distribution keeps, color symmetries, non-symmetries, and rotations by other angles fall short of the transposition (\cref{sec:cause}), and so do pixel distances and shuffled weights, whereas one descriptor at one block or a bank of 500 training images loses little (\cref{sec:simple}).
+
+\begin{figure*}[t]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_method}\end{adjustbox}
+  \caption{\textbf{Overview of \method.}
+    (a) At test time, one forward pass of the frozen denoiser stops at the exit block $b_2$; $f_1$ is read at the readout block $b_1$, and $f_2$ collects one number per block up to $b_2$.
+    (b) Beforehand, every training image is passed upright and transposed, which gives its transposition distance $\tau$.
+    (c) For each descriptor, the distance $r$ from the input to a training image is divided by that image's $\tau$.}
+  \label{fig:method}
+  \vskip -0.1in
+\end{figure*}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{OOD detection with generative models.}
+Deep generative models can assign higher likelihoods to OOD images than to ID images \citep{nalisnick2019deep}, which prompted corrections of the likelihood \citep{nalisnick2019typ,ren2019lr,serra2020input,kamkari2024geometric}.
+With diffusion models, detectors use the magnitude \citep{mahmood2021msma} or curvature \citep{barkley2026scoped} of the score, reconstruction errors \citep{graham2023ddpmood,liu2023lmd}, generation trajectories \citep{heng2024diffpath}, or the posterior covariance \citep{shoushtari2026eigenscore}, mostly with many network evaluations per image; CFS \citep{rouzoumka2026cfs} scores the intermediate features of one low-noise pass with a diagonal Gaussian or kNN \citep{sun2022knn}, and the concurrent DUO \citep{javid2026duo}, which like our readout rule (\cref{sec:blocks}) selects its feature layer with transformed ID images, adds an input-sensitivity term at about 200 evaluations.
+
+\textbf{Using image transformations.}
+Classifiers that predict rotations or other transformations \citep{golan2018geometric,hendrycks2019ss,bergman2020goad} and contrastive learning with rotated images as negatives \citep{tack2020csi} train on transformed images.
+Methods that measure, per input, the deviation from equivariance \citep{kaur2022idecode} or the consistency of the score under transformations \citep{alexis2026gepc} pass many transformed copies of the input and presuppose an approximately symmetric ID distribution.
+We do the opposite: we use a symmetry that the distribution breaks, train nothing, and do not transform the input.
+The score of an invariant distribution is equivariant, and conversely \citep{hoogeboom2022e3,lu2025group,alexis2026gepc}; the equivariance of trained networks can be measured layer by layer \citep{gruver2023lie}; and two-sample tests against transformed copies quantify how strongly a symmetry is broken \citep{lawrence2026augment}.
+\Cref{thm:defect} links these: the deviation of the ideal denoiser from equivariance is the gradient of the optimal test statistic, a likelihood ratio \citep{ren2019lr} against the transformed distribution.
+
+\textbf{Scaling distances.}
+A Mahalanobis distance \citep{lee2018mahalanobis} rescales a distance globally, and dividing it by a local scale \citep{breunig2000lof,zelnik2004self} measures the density relative to the neighbors (\cref{sec:local}); to our knowledge, the displacement of features under a transformation has not been used as such a reference.
+
+\section{Preliminaries}
+\label{sec:prep}
+
+\textbf{Intermediate features.}
+The denoiser of a diffusion model estimates a clean image from a noisy one; most denoisers are U-Nets \citep{ronneberger2015unet}, whose encoder lowers the resolution and whose decoder restores it.
+We add a small noise $\sigma_1\varepsilon$ to the image ($\sigma_1=0.01$ for pixel values in $[-1,1]$; $\varepsilon$ is shared by all images), pass it through the denoiser once, and write $h^{b}_{c,i,j}$ for the output of block $b$ (e.g., a residual block; \cref{app:models}) at channel $c$, position $(i,j)$.
+
+\textbf{Nearest-neighbor distance and density.}
+Let $x_1,\ldots,x_N$ be training images drawn from the ID distribution, and let $r_{(k)}(x)$ be the distance from the descriptor of an input $x$ to the $k$-th nearest of the $N$ training descriptors.
+If the descriptors spread over $d$ dimensions, the ball of radius $r_{(k)}(x)$ has volume $V r_{(k)}(x)^{d}$, where $V$ is the volume of the unit ball.
+If the density $q$ of the descriptors is constant within the ball, then
+\begin{equation}
+  k=N\,q(x)\,V\,r_{(k)}(x)^{d}
+  \label{eq:knn}
+\end{equation}
+\citep{loftsgaarden1965knn}.
+
+\textbf{Symmetries, kept and broken.}
+An image is a vector $x$ of pixel values on a square grid, and $|v|$ is the Euclidean norm.
+
+\begin{definition}[Symmetry; kept and broken]
+  \label{def:sym}
+  A \emph{symmetry} is a permutation of the pixels that maps every pair of horizontally or vertically adjacent pixels to a pair of adjacent pixels; it acts on images as a permutation matrix $\Hm$.
+  Let $p$ be the density of the ID distribution.
+  The \emph{transformed distribution} is the distribution of $\Hm x$ for $x$ drawn from $p$; its density is $p(\Hm^{-1}x)$.
+  The distribution \emph{keeps} $\Hm$ (is invariant under $\Hm$) if $p(\Hm^{-1}x)=p(x)$ for all $x$, and \emph{breaks} $\Hm$ otherwise.
+\end{definition}
+
+There are exactly eight symmetries, those of the square (\cref{thm:perm}).
+The \emph{transposition} moves the pixel at row $i$, column $j$ to row $j$, column $i$; its matrix $\Tm$ satisfies $\Tm\Tm x=x$, so the \emph{transposed distribution} has density $p(\Tm x)$, and $\Tm x_i$ is the \emph{transposed copy} of $x_i$.
+
+\section{Method: \method}
+\label{sec:method}
+
+\subsection{The Denoiser Supplies the Distance}
+\label{sec:desc}
+
+\method{} trains nothing; it assigns a score $s(x)$, high for ID inputs.
+It compares images through two descriptors, $f_1$ and $f_2$, read in one forward pass (\cref{fig:method}a): the distance between two images $x$ and $x'$ is the Euclidean distance $|f_j(x)-f_j(x')|$ between their descriptors, and the computations below are the same for $j\in\{1,2\}$.
+The first descriptor, $f_1(x)$, is the vector of per-channel spatial means and standard deviations of the output of the readout block $b_1$ (\cref{sec:blocks}), normalized to unit length.
+
+The second descriptor reads a single number per block.
+With $\mu^{b}_{c}$ the spatial mean of channel $c$ of block $b$ and $C_b$ the number of its channels, we call
+\begin{equation}
+  a_b(x)=\frac{1}{C_b}\sum_{c=1}^{C_b}\log\max_{i,j}\,\bigl|h^{b}_{c,i,j}-\mu^{b}_{c}\bigr|
+  \label{eq:amp}
+\end{equation}
+the \emph{amplitude} of the block.
+The descriptor $f_2(x)$ collects the amplitudes of the blocks from the first up to the exit block $b_2$ (\cref{sec:blocks}), each standardized with its mean $\bar{a}_b$ and standard deviation $\mathrm{sd}_b$ over the upright training images: its components are $\{a_b(x)-\bar{a}_b\}/\mathrm{sd}_b$.
+
+\subsection{The Transposition Supplies the Reference}
+\label{sec:tau}
+
+Beforehand, each training image $x_i$ and its transposed copy $\Tm x_i$ are passed through the denoiser with the same noise and the same truncation as at test time (\cref{fig:method}b); the noise is not transposed.
+We call the distance between the two,
+\begin{equation}
+  \tau_j(i)=\bigl|f_j(x_i)-f_j(\Tm x_i)\bigr|,
+  \label{eq:tau}
+\end{equation}
+the \emph{transposition distance} of $x_i$.
+It is the \emph{reference distance} of $x_i$: where the denoiser places an image with the content of $x_i$ but an orientation that the distribution lacks.
+
+\subsection{Score}
+\label{sec:score}
+
+Let $r_j(x,i)=|f_j(x)-f_j(x_i)|$ be the distance from the input $x$ to the training image $x_i$, and let $i_1,i_2,\ldots,i_N$ index the training images in order of increasing distance.
+The \emph{relative distance} from $x$ to $x_i$ is $r_j(x,i)/\tau_j(i)$; it equals 1 for an input as far from $x_i$ as the transposed copy of $x_i$.
+We average the logarithms of the inverse relative distances,
+\begin{equation}
+  B_j(x)=\sum_{k=1}^{N}w_k\log\frac{\tau_j(i_k)}{r_j(x,i_k)},
+  \label{eq:B}
+\end{equation}
+with weights inversely proportional to the rank and summing to one, $w_k=(1/k)/(1+\frac{1}{2}+\cdots+\frac{1}{N})$.
+No neighborhood size is chosen: all training images are used, the nearer ones (ranked by $r$ itself) with more weight.
+The score is the sum over the two descriptors,
+\begin{equation}
+  s(x)=d_1\,B_1(x)+d_2\,B_2(x),
+  \label{eq:score}
+\end{equation}
+and a higher score means more in-distribution (\cref{fig:method}c).
+The untuned factors $d_j$ are the dimensions of the descriptors, obtained from the growth of the neighbor distances of training images with the rank (\cref{eq:knn}; \cref{app:models}); they convert a ratio of lengths into a ratio of volumes.
+With $\tau_j(i)=1$ for all $i$, the same formula scores absolute distances; we call it the \emph{no-reference score}.
+
+\subsection{Readout and Exit Blocks}
+\label{sec:blocks}
+
+The blocks are chosen once, from training images only.
+For a transformation and a block, we read $f_1$ at that block for 5,000 training images and for their transformed copies and score each by its nearest-neighbor distance to the upright training images; the \emph{discriminability} of the transformation at the block is the AUROC with which this score separates the copies from the originals (50\%: indistinguishable).
+The readout block $b_1$ maximizes the discriminability averaged over the seven non-identity symmetries (\cref{sec:which}; \cref{app:models}).
+Orientation also shows in later decoder blocks, so $f_2$ reads up to the last decoder block at twice the resolution of $b_1$, the exit block $b_2$, where the pass stops.
+
+
+\section{Theory: Why a Broken Symmetry}
+\label{sec:theory}
+
+\subsection{The Ideal Denoiser and the Transposed Distribution}
+\label{sec:defect}
+
+Fix a noise level $\sigma>0$, let $y=x+\sigma\varepsilon$ be an ID image with noise added, where the components of $\varepsilon$ are independent standard normal, and let $p_\sigma$ be the density of $y$.
+The estimate of $x$ from $y$ with the smallest squared error is the posterior mean $D(y)=\mathrm{E}[x\mid y]$, which we call the ideal denoiser; training a diffusion model moves the network toward $D$.
+It moves its input in the direction in which the density $p_\sigma$ increases \citep{efron2011tweedie,vincent2011dsm}:
+\begin{equation}
+  D(y)-y=\sigma^{2}\,\nabla_{y}\log p_\sigma(y).
+  \label{eq:tweedie}
+\end{equation}
+We compare $D(y)$ with $\Tm D(\Tm y)$, obtained by transposing $y$, denoising, and transposing the output back (\cref{fig:defect}b in \cref{app:theory}).
+We call their difference, the equivariance residual of \citet{alexis2026gepc} for the ideal denoiser, the \emph{equivariance defect},
+\begin{equation}
+  \Delta(y)=\Tm D(\Tm y)-D(y).
+  \label{eq:defect}
+\end{equation}
+
+\begin{proposition}[The defect is the broken symmetry]
+  \label{thm:defect}
+  For all $y$:
+  (i) $\Tm D(\Tm y)$ is the output at $y$ of the ideal denoiser of the transposed distribution;
+  (ii) with $\ell(y)=\log\{p_\sigma(y)/p_\sigma(\Tm y)\}$,
+  \begin{equation}
+    \Delta(y)=-\sigma^{2}\,\nabla_{y}\,\ell(y);
+    \label{eq:thm1}
+  \end{equation}
+  (iii) $\Delta$ vanishes everywhere if and only if the distribution keeps the transposition.
+\end{proposition}
+
+Part (i) holds because transposing a noisy transposed image gives a noisy ID image, (ii) is \cref{eq:tweedie} for both distributions, and (iii) follows since Gaussian convolution is injective (\cref{app:theory}).
+
+Thus $D$ pulls $y$ toward the distribution, $\Tm D(\Tm\,\cdot\,)$ toward the transposed distribution, and the defect is the difference of the two pulls (\cref{fig:defect}c,d).
+Since $\ell$ is the log-likelihood ratio of the two distributions, the ideal denoiser, although defined by noise removal alone, carries as its defect the gradient of the statistic of the optimal test between them.
+For the score of a positive density, (iii) is known \citep[Lemma~B.1]{alexis2026gepc}; (i) and (ii) give the defect when the symmetry is broken, for every symmetry (\cref{app:theory}).
+
+\subsection{Descriptors and Trained Networks}
+\label{sec:evenodd}
+
+\method{} does not compute with \cref{thm:defect}: it reads intermediate blocks of a trained denoiser $D_\theta$, which differs from $D$.
+Still, wherever $\sigma^{2}\,|\nabla_y\,\ell(y)|$ exceeds the sum of the errors of $D_\theta$ at $y$ and at $\Tm y$, the features up to a cut or the layers after it fail to be equivariant, at whichever block $D_\theta$ is cut (\cref{prop:cut} in \cref{app:theory}).
+The two descriptors differ in what can move them: if transposing the input transposes the feature map of a block in position and permutes its channels, the amplitude \eqref{eq:amp} is unchanged, whereas the per-channel statistics are permuted (\cref{lem:desc} in \cref{app:theory}).
+Which block shows the breaking, and whether the descriptors reflect it, is measured (\cref{sec:cause}).
+
+\subsection{The Transposition among the Eight Symmetries}
+\label{sec:which}
+
+As design criteria (tested in \cref{sec:cause}), the transformation that gives the reference distance should only permute pixels, which leaves the pixel values and the distribution of independent noise unchanged, and should keep adjacent pixels adjacent, which preserves the neighborhoods that convolutions see: it should be a symmetry (\cref{def:sym}).
+
+\begin{theorem}[The symmetries are those of the square]
+  \label{thm:perm}
+  For an $n\times n$ image ($n\geq 2$), there are exactly eight symmetries: the four rotations by multiples of $90^{\circ}$, the two flips, the transposition, and the anti-transposition.
+\end{theorem}
+
+The proof is in \cref{app:theory}.
+If the distribution keeps the horizontal flip, a symmetry followed by the flip has the same defect, so the eight fall into four pairs (\cref{tab:unit}; \cref{fig:sym}).
+The four symmetries that swap the axes are broken in all five ID datasets and give the same accuracy (\cref{sec:cause}); we use the transposition.
+
+\subsection{What the Score Measures}
+\label{sec:mass}
+
+Fix one descriptor and idealize \cref{eq:knn} as exact for every $k$, although the weights $w_k$ also reach far neighbors.
+Then $-\log r_{(k)}(x)=\{\log q(x)+\log(NV)-\log k\}/d$, and with $\log\bar{\tau}(x)=\sum_k w_k\log\tau(i_k)$, the weighted mean of the log transposition distances of the neighbors, \cref{eq:B} becomes
+\begin{equation}
+  d\,B_j(x)=\log\bigl\{q(x)\,V\,\bar{\tau}(x)^{d}\bigr\}+c_1,
+  \label{eq:mass}
+\end{equation}
+where $c_1$ does not depend on the input.
+In this heuristic reading, the score is the logarithm of a density times a volume, i.e., of a probability mass \citep[cf.][]{kamkari2024geometric}: the probability that a training image falls into the ball around the input whose radius is the transposition distance of its neighbors (\cref{fig:score}a).
+
+\label{sec:local}
+\textbf{A neighbor distance cannot be the reference.}
+If the reference distance were instead $\lambda(i)$, the distance from $x_i$ to its $K$-th nearest training image, then \cref{eq:knn} gives $V\lambda(i)^{d}=K/\{N\,q(x_i)\}$, and hence $q(x)V\lambda(i)^{d}=(K/N)\,q(x)/q(x_i)$.
+What remains is the ratio of the densities at the input and at the neighboring training image, the relative density that LOF \citep{breunig2000lof} measures; the absolute density cancels.
+A length determined by the neighbors carries the same information as the density and cannot serve as a reference independent of it.
+
+\textbf{When the reference helps.}\label{sec:two}
+The score \eqref{eq:score} is the sum of a distance part, $s_r(x)=-\sum_{j}d_j\sum_{k}w_k\log r_j(x,i_k)$, and a reference part, $s_\tau(x)=\sum_{j}d_j\sum_{k}w_k\log\tau_j(i_k)$.
+Let $m_r$ and $m_\tau$ be their ID means minus their OOD means, $v_r$ and $v_\tau$ the sums of their ID and OOD variances, and $c$ the sum of the two covariances.
+If $(s_r,s_\tau)$ is bivariate normal on ID and on OOD images, the probability that an ID image scores higher than an OOD image is
+\begin{equation}
+  \mathrm{AUROC}(s_r+s_\tau)=\Phi\Bigl(\frac{m_r+m_\tau}{\sqrt{v_r+v_\tau+2c}}\Bigr),
+  \label{eq:two}
+\end{equation}
+where $\Phi$ is the standard normal distribution function; for $m_r>0$, the reference part thus raises the AUROC if and only if $m_\tau/m_r>\sqrt{(v_r+v_\tau+2c)/v_r}-1$ (\cref{prop:unit}; \cref{fig:score}b).
+Unless the reference part reduces the variance, it helps only if $m_\tau>0$: OOD images must lie near training images with small $\tau$ (\cref{sec:ctrl}).
+
+
+\begin{table*}[t]
+  \caption{\textbf{Comparison with prior methods on five ID datasets.}
+    AUROC (\%), 500 images per set.
+    First five columns: mean over the natural OOD sets of each ID dataset; Mean, V-flip (vertically flipped ID images), and FPR95 (natural OOD sets; lower is better): means over the five ID datasets.
+    $\dagger$: best prior value in the column, across the two splits; \colorbox{firstblue}{\textbf{shaded bold}}: \method{} matches or exceeds it.
+    Passes: network evaluations per image ($+$: backward passes; $\ddagger$: time relative to a full pass); s/img: seconds per image (\cref{app:models}).}
+  \label{tab:main}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{0.93}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}lcccccccccc@{}}
+        \toprule
+        & \multicolumn{5}{c}{ID dataset (mean over its natural OOD sets)} & & & & & \\
+        \cmidrule(lr){2-6}
+        Method & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & Mean & V-flip & FPR95 & Passes & s/img \\
+        \midrule
+        \inputrows{tab_main.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+  \vskip -0.1in
+\end{table*}
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Setup}
+\label{sec:setup}
+
+\textbf{Data and models.}
+The ID datasets are CIFAR-10 \citep{krizhevsky2009cifar}, SVHN \citep{netzer2011svhn}, CelebA \citep{liu2015celeba}, ImageNet-64 \citep{russakovsky2015imagenet}, and FashionMNIST \citep{xiao2017fmnist}.
+We use public pretrained diffusion models unchanged \citep{karras2022edm,kamkari2024geometric,nichol2021improved,karras2024edm2}, except for FashionMNIST, for which we trained one.
+The OOD sets are images of other datasets (\emph{natural OOD sets}; 9, 9, 9, 7, and 4 per ID dataset), vertically flipped ID images, and synthetic images (uniform noise, constant images; not for ImageNet-64): 51 pairs (\cref{app:models}).
+
+\textbf{Splits.}
+The training images (50,000; 10,000 for ImageNet-64) form the bank and serve to choose the blocks and to compute $d_j$ and the transposition distances.
+The descriptors, the form of the score, and the noise level $\sigma_1$ were fixed on OOD datasets not used for evaluation (val1) and on held-out images of the evaluation OOD sets (val2); val1 alone would choose other candidates, within \xVoGapMax{} points of the adopted ones (\cref{app:models}).
+Experiments that vary the reference distance (\cref{sec:cause,sec:ctrl,sec:simple}) use val1 and val2 with a bank of 5,000 training images.
+The test split (500 images per set) served to evaluate the ten prior detectors and to compare the symmetries as reference distances (\cref{tab:unit}), so we report \method{} on the \emph{confirmation split}: 500 images per set drawn after the method was fixed, on which \method, the no-reference score (\cref{sec:score}), and CFS were evaluated once.
+For \nConfReusedPairs{} of the 51 pairs, some of these images had served before to evaluate earlier detectors; on \nAfPairs{} further pairs with OOD datasets never paired with these models, evaluated once at the end, \method{} attains \nAfBurst\%, the no-reference score \nAfNoUnit\%, and CFS-kNN \nAfKnn\% (\cref{app:models}).
+
+\textbf{Baselines and evaluation.}
+We compare with ten detectors of eight prior methods on the same diffusion models: NLL \citep{song2021score}, IC with two codecs \citep{serra2020input}, TT \citep{nalisnick2019typ}, an MSMA-style detector \citep{mahmood2021msma}, DiffPath \citep{heng2024diffpath}, GEPC \citep{alexis2026gepc}, EigenScore \citep{shoushtari2026eigenscore}, and CFS \citep{rouzoumka2026cfs} with its diagonal-Gaussian head (CFS) and its kNN head (CFS-kNN), all fitted to ID training images only (\cref{app:models}).
+The AUROC is computed per pair and averaged over the natural OOD sets of each ID dataset.
+\method, CFS, GEPC, and EigenScore are averaged over three draws of the noise (seeds); the others are single runs.
+Per pair, a bootstrap \citep[2,000 resamples;][]{efron1979bootstrap} gives the 95\% confidence interval (CI) of an AUROC difference; a win or a loss is a difference of at least 0.05 points whose CI excludes zero.
+
+\subsection{Comparison with Prior Methods}
+\label{sec:main}
+
+On the confirmation split, \method{} attains a mean AUROC of \nOursD\% over the natural OOD sets (95\% CI \nOursLoD--\nOursHiD), \nGapPriorD{} points (\nGapPriorLoD--\nGapPriorHiD) above CFS-kNN (\nPriorD\%); CFS reaches \nDiagD\% (\cref{tab:main}).
+Of the 51 pairs, it wins \nPriorWinD{} against CFS-kNN, ties \nPriorTieD, and loses none.
+Its FPR95 is \nFprD\%, against \nPriorFprD\% for CFS-kNN, and on vertically flipped ID images it reaches \nUdD\% against \nPriorUdD\%.
+Of the \nGapPriorD{} points, \nGapNoUnitD{} are due to the reference distance: the no-reference score reaches \nNoUnitD\% (95\% CI of the difference \nGapNoUnitLoD--\nGapNoUnitHiD), and the reference distance wins \nNoUnitWinD{} of the 51 pairs, ties \nNoUnitTieD, and loses none (all pairs in \cref{app:all}).
+Its gain is largest on ImageNet-64 and CIFAR-10; CelebA and FashionMNIST are saturated.
+The rest comes from the no-reference score: on the test split, the steps from CFS-kNN to it change the mean by \nChRank{} (rank weights), \nChNoise{} (noise), \nChNorm{} (unit-length descriptor), \nChBlock{} (readout block), and \nChZ{} points ($f_2$; \cref{app:models}).
+
+\textbf{Test split.}
+The other eight detectors were evaluated on the test split only, where CFS-kNN is again the strongest of the ten (\nPriorT\%; best of the other eight, \nOtherBestT\%) and \method{} attains \nOursT\%.
+On SVHN, methods based on likelihoods or generation trajectories are close to saturation (DiffPath, \nDiffPathSvhnT\%) and exceed \method{} (\nOursSvhnT\%): \nNLossPlainSvhn{} of the \nNLossPlain{} pairs on which a prior detector is at least 0.05 points higher have SVHN as the ID dataset; these methods break down elsewhere (\cref{tab:main}).
+
+\textbf{The setting of published tables.}
+DiffPath, GEPC, and CFS were evaluated by their authors with one diffusion model shared across the ID datasets, on twelve pairs among five datasets.
+In this setting (\cref{app:pub}; evaluated once), our runs reproduce the published means of DiffPath on its CelebA model and of the two heads of CFS on an EDM model of CIFAR-10; \method{} attains \nAgCelBurst{} and \nAgCtenBurst\% on the two models, \nAgCelGapKnnSevenAbs{} and \nAgCtenGapKnnSevenAbs{} points above the best prior detector, and the reference distance adds \nAgCelGapNoUnitAbs{} and \nAgCtenGapNoUnitAbs{} points.
+
+\textbf{A trained variant.}
+A variant with two MLPs trained to predict rotations and reflections in place of the reference distance (\cref{app:models}) is the best on vertically flipped ID images (\nTrainedUdT\% against \nUdT\%) but lower on the mean of the test split (\nTrainedT\% against \nOursT\%).
+
+\subsection{Other Denoisers and Resolutions}
+\label{sec:general}
+
+\begin{table}[t]
+  \caption{\textbf{Other denoisers.}
+    AUROC (\%); the number after each model is its resolution; bold: row best.
+    OOD: near and far sets of OpenOOD v1.5 \citep{zhang2023openood} or other LSUN categories (cat.).
+    $\ast$: \method{} is not significantly higher (95\% CI).
+    $\star$: transposition-only readout rule.
+    Transformers are read up to the last block; ADM and DiT on ImageNet-1K: all images.}
+  \label{tab:gen}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{0.93}
+    \begin{adjustbox}{max width=\columnwidth}
+      \begin{tabular}{@{}lllcccc@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{CFS} & & \\
+        \cmidrule(lr){4-5}
+        Model & ID & OOD & diag. & kNN & No ref. & \method \\
+        \midrule
+        \inputrows{tab_gen.tex}
+        \bottomrule
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+  \vskip -0.1in
+\end{table}
+
+The models so far are pixel-space U-Nets at resolutions up to 64.
+With the configuration rules unchanged, we applied \method{} to seven further denoisers, ADM \citep{dhariwal2021adm} and U-ViT \citep{bao2023uvit} in pixel space and EDM2 and DiT \citep{peebles2023dit} in latent space, and compared it with CFS on the same images (\cref{tab:gen}; \cref{app:res,app:tf}; corrupted images in \cref{app:shift}).
+The reference distance raises the AUROC on six of the seven, and \method{} is above both heads of CFS on four of the six models to which CFS was applied: the three ImageNet-1K models and LSUN bedroom (\cref{app:res}).
+On horse, \method{} and CFS-kNN do not differ; on cat, the reference distance adds nothing and \method{} is \xAbCatKnnDiff{} points lower: its readout block discriminates transposed images at only \xAbCatTranspU\%.
+
+\textbf{A transposition-only readout rule.}
+This failure suggests choosing the block that discriminates the transposition best, rather than the seven symmetries on average; we fixed this rule and evaluated it on models and images not used before: DDPM \citep{ho2020ddpm} on LSUN church, bedroom, and cat ($\star$ in \cref{tab:gen}).
+On church and bedroom, \method{} is above the no-reference score and both heads of CFS; on cat, where no block discriminates it above \xAcCatTU\%, the reference distance adds nothing and \method{} (\xAcCatBurst\%) is below CFS-kNN (\xAcCatCfsKnn\%).
+With this rule, three earlier models for which it selects another block stay at \nAgCelOwnT\% (CelebA) or rise from \nAhUvitMain{} to \nAhUvitBurst\% (U-ViT) and from \nAhCatMain{} to \nAhCatBurst\% (ADM on cat; \cref{app:res}).
+
+\textbf{Near-OOD sets and transformers.}
+On the near set SSB-hard, \method{} is weak: on the two latent-space models it reaches only \xSsbEdmB\% and \xSsbDitB\%, below the no-reference score and CFS-kNN (\xSsbEdmK\%, \xSsbDitK\%; \cref{app:res}).
+Transformers have no resolution stages, so we read them up to the last block (\cref{app:tf}).
+
+\begin{table*}[t]
+  \caption{\textbf{Discriminability and mean AUROC (\%) of each symmetry used as the reference distance.}
+    Pair: symmetries with the same letter have the same defect when the distribution keeps the horizontal flip (rotations are counterclockwise).
+    Discriminability: at the readout block (\cref{sec:blocks}).
+    Right: mean AUROC over the natural OOD sets with that symmetry alone as the reference (val1, val2: bank of 5,000 training images; test: full bank; --: not evaluated); $m_\tau/\!\sqrt{v_r}$: separation added by the reference part on val2 (\cref{prop:unit}).
+    Bold: \method.}
+  \label{tab:unit}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.93}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccccccc@{}}
+        \toprule
+        & & \multicolumn{5}{c}{Discriminability (training images)} & \multicolumn{4}{c}{As the reference distance} \\
+        \cmidrule(lr){3-7}\cmidrule(lr){8-11}
+        Symmetry & Pair & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & val1 & val2 & $m_\tau/\!\sqrt{v_r}$ & test \\
+        \midrule
+        \inputrows{tab_unit.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+  \vskip -0.1in
+\end{table*}
+\subsection{Which Transformation Gives a Reference}
+\label{sec:cause}
+
+\textbf{The transposition is broken in all five ID datasets.}
+Transposed training images are discriminated from upright ones in all five (discriminability \nAucTrMin--\nAucTrMax\%; \cref{tab:unit}), and so are the copies under the other three symmetries that swap the axes.
+Horizontal flips are hardly discriminable on CIFAR-10, CelebA, and ImageNet-64 (\nAucHfCten, \nAucHfCeleb, and \nAucHfIn\%), nor are the rotation by $180^{\circ}$ and the flips on SVHN.
+
+\textbf{Symmetries that the distribution breaks make the best references, and one transposition suffices.}
+With a single symmetry as the reference (\cref{tab:unit}, right), the transposition raises the mean from \nValNoneOne{} to \nValTrOne\% on val1 and from \nValNoneTwo{} to \nValTrTwo\% on val2, whereas the horizontal flip, which the distribution keeps, is worse than the no-reference score (\nValHfOne{} and \nValHfTwo\%).
+On SVHN, taking the vertical flip, which is hard to discriminate there, as the reference lowers the test AUROC from \nNoUnitSvhnT\% to \nUVfSvhnT\%.
+The geometric mean over all seven gives \nSevenT\% on the test split, \nGapSevenT{} points (95\% CI \nGapSevenLoT--\nGapSevenHiT) below the transposition alone.
+
+\label{sec:rot}
+\textbf{Rotations by other angles fall short.}
+Rotations by angles that are not multiples of $90^{\circ}$ are not symmetries (\cref{app:rot}).
+With bilinear interpolation, only the rotations by $90^{\circ}$ and $270^{\circ}$ match the transposition; at $45^{\circ}$ the val2 mean drops to \xRbFf\% (transposition \xTrFive\%, no-reference score \xNoneFive\%): the reference then measures the interpolation blur.
+Exact rotations of band-limited images cropped to a disk \citep{unser1995rotation,larkin1997rotation,karras2021aliasfree} by $45^{\circ}$, $60^{\circ}$, and $120^{\circ}$ are still \xExGapInMin--\xExGapInMax{} points below the equally processed transposition on ImageNet-64 and \xExGapCMin--\xExGapCMax{} points on CIFAR-10 (no difference on the other three datasets), although the exact rotation by $45^{\circ}$ is the more discriminable (\xDiscExFf\% against \xDiscExTr\% on ImageNet-64).
+For such rotations, the assumption of \cref{lem:desc} fails \citep{cohen2016group}, so the descriptors presumably also register the asymmetry of the network.
+Conversely, in a model retrained with half of its training images transposed, whose distribution keeps the transposition, the transposition distances of $f_2$ and $f_1$ shrink to \xIvZRatio\% and \xIvFRatio\% of their values at a share of 10\% (\cref{app:interv}).
+
+\textbf{Non-symmetries make weaker references, and color symmetries none.}
+Among other transformations that are not symmetries (\cref{tab:ctrl} in \cref{app:checks}), the swap of diagonally opposite quadrants, the cyclic shift by half the width, and the sign flip of the pixel values exceed the no-reference score on val2 (\nValQswapTwo, \nValHshiftTwo, and \nValNegTwo\%) but not the transposition (\nValTrTwo\%), and fall below the no-reference score on val1.
+Non-permutations ($2{\times}2$ averaging, central zoom, grayscale conversion), another noise draw, and channel permutations are below it on both.
+
+\subsection{What the Reference Distance Carries}
+\label{sec:ctrl}
+
+\textbf{Each reference belongs to its training image.}
+Shuffling the transposition distances among the training images (\nValShufOne{} and \nValShufTwo\% on val1 and val2) or taking the distance to the tenth nearest training image as the reference (\nValNnOne{} and \nValNnTwo\%) is worse than the no-reference score.
+A length determined by the neighbors cancels the distance part (\cref{sec:local}): its correlation with $s_r$ on ID images is $\nCorrNn$, against $\nCorrTr$ for the transposition distance.
+
+\textbf{The reference part separates ID from OOD.}
+On val2, averaged over the pairs, the distance part separates ID from OOD by $m_r/\sqrt{v_r}=\nZA$ (\cref{prop:unit}), and the reference part adds \nZtTr{} on the same scale (\cref{tab:unit}) while it doubles the variance of the score (\cref{tab:ctrl}): OOD images fall near training images around which the denoiser distinguishes vertical from horizontal only weakly.
+The horizontal flip adds no separation ($\nZtHf$), nor does the shuffled assignment ($\nZtShuf$).
+With the measured means and variances, \cref{eq:two} gives the sign of the gain in \xPropAgree{} of the \xPropNsig{} cases in which the reference distance changes the AUROC significantly (\cref{app:prop}), and that of the losses on val1 (\cref{app:models}).
+
+\subsection{Simpler Forms and Robustness}
+\label{sec:simple}
+
+We varied the parts of the fixed method (\cref{app:simple}).
+
+\textbf{The distance must come from the trained denoiser.}
+With the Euclidean distance between pixels in place of $|f_j(x)-f_j(x')|$, dividing by $|x_i-\Tm x_i|$ raises the val2 mean from \rDvPixNoTwo{} to \rDvPixTrTwo\%, but dividing by the contrast of $x_i$ does about as well (\rDvConTwo\%), and detection stays near chance on CIFAR-10 and ImageNet-64 (\rDvPixCtenTwo{} and \rDvPixInTwo\%): there, the transposition distance normalizes contrast.
+Between denoiser outputs, with the output defect of \cref{thm:defect} as the reference, the mean is \rDvOutTrTwo\%; with the entries of every weight tensor shuffled, \method{} gives \rDvRndTrTwo\%, and the reference adds \rDvRndGainTwo{} points (\rDvTrdGainTwo{} with the trained weights).
+
+\textbf{One descriptor and one block give most of the gain.}
+On the test split, $f_1$ alone, for which the pass stops at $b_1$, attains \rTfFone\% and $f_2$ alone \rTfFtwo\%, against \rTfTrd\% for \method; both read up to $b_1$ give \rTfBoth\%, and omitting the factors $d_j$ \rTfNoD\%.
+In each form, the reference distance adds \rTfGainMin--\rTfGainMax{} points.
+
+\textbf{Bank size, readout block, and redraws.}
+With 500 training images in the bank, \method{} attains \rBkFiveH\%, and with 50 images \rBkFifty\%, above the no-reference score with the full bank (\rBkFullNo\%).
+Moving the readout block by up to three blocks lowers the val2 mean by at most \rBlkUpLoss{} points toward the output and \rBlkDnLoss{} toward the input (\rBlkNoLoss{} without the reference).
+Over five redraws of the evaluation images, \method{} attains $\rAiTrd\pm\rAiTrdSd$\%, the no-reference score $\rAiNo\pm\rAiNoSd$\%, and CFS-kNN $\rAiKnn\pm\rAiKnnSd$\%.
+
+\section{Discussion}
+\label{sec:limits}
+
+\textbf{Limitations.}
+\Cref{thm:defect} concerns the output of the ideal denoiser; that the descriptors of trained networks reflect the broken symmetry, and that OOD images fall where the transposition distance is small, are empirical observations.
+The design was fixed while looking at val2, which holds images of the evaluation OOD datasets; the confirmation split removes the dependence on the evaluated images, not on the datasets, and on the unrelated OOD sets of val1 the reference distance gains only \nValGainOne{}~points on average: on three sets that show classes of the ID data, it lowers the AUROC by up to \nVpWorst{} points, as \cref{eq:cond} indicates (\cref{app:models}).
+Like other low-noise features, the descriptors also register traces of resizing and compression (\cref{app:res,app:shift}).
+The reference distance needs square inputs and a broken transposition: it adds nothing significant on the two cat models and little with a diffusion model not trained on the ID data (\cref{app:pub}).
+At $256{\times}256$, one descriptor alone often beats their sum, and for DiT the score is below chance against Places365 (\cref{app:res,app:tf}).
+\method{} trails likelihood-based methods on SVHN, \mbox{CFS-kNN} on SSB-hard, and a trained variant on vertical flips; detectors that use externally pretrained encoders lie outside our setting.
+
+\textbf{What is essential.}
+Three things are needed together: a distance from the trained denoiser (\cref{sec:simple}), a reference from a symmetry that the distribution breaks (\cref{sec:cause}), and its pairing with the training image (\cref{sec:ctrl}).
+The rest can be simplified at a cost of \rTfLossMin--\rTfLossMax{} points: a single descriptor, a single block, no dimension factors, or a bank of 500 images (\cref{sec:simple}).
+
+\section{Conclusion}
+\label{sec:concl}
+
+A distance alone does not tell near from far; a symmetry that the distribution breaks does.
+Dividing the distance from an input to each training image by the distance from that image to its own transposed copy, \method{} surpasses the strongest prior detectors on the same diffusion models without training, in a single truncated forward pass, and the reference distance improves detection on eight of ten further denoisers.
+A broken symmetry provides a reference distance that carries information the neighbor distances lack.
+
+\section*{Impact Statement}
+
+This paper presents work whose goal is to advance the field of machine learning.
+Out-of-distribution detection is meant to keep a model from returning outputs on inputs that it was not trained for, and its societal impact is expected to be mainly positive, through safer use of models.
+A detector should nonetheless not be over-trusted: its verdict does not replace human review where errors are costly.
+We see no other consequence that must be specifically highlighted here.
+
+\section*{AI Disclosure Statement}
+
+Generative AI tools (a large-language-model assistant) were used under the direction of the authors to assist with writing experimental and plotting code, and with translating and polishing the English text of the manuscript.
+All AI-assisted code and edited text were reviewed and verified by the authors.
+All reported numbers are written into the paper by scripts from stored result files.
+The authors take full responsibility for the content of the paper, including all claims, proofs, results, code, figures, and references.

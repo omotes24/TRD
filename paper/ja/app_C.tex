@@ -1,0 +1,89 @@
+% app_C.tex -- 付録C train 画像での確認.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{train 画像での確認}
+\label{app:checks}
+
+\textbf{ブロックごとの見分けやすさ.}
+\cref{fig:blk}に, 変換した train 画像の見分けやすさを, ブロックごとに示す.
+転置は, どの分布内データセットでも, 途中のブロックで見分けられる.
+左右反転は, CIFAR-10, CelebA, ImageNet-64 で50\%付近にとどまり, 180度の回転は, SVHN で見分けにくい.
+
+\textbf{振幅の並び.}
+\cref{fig:prof}に, 分布内の test 画像, 転置した train 画像, 自然画像の分布外集合の振幅を, 打ち切りブロック $b_2$ までのブロックごとに示す.
+入力に最も近い3つのブロックでは, 転置した train 画像の振幅は, 正立の train 画像の振幅とほとんど変わらない(差は標準偏差の\nProfTrEarlyMax{}倍以下).
+5つのモデルのすべてで, 最も大きくずれるのはデコーダのブロックであり, そのブロックで, 分布外の画像の振幅も, 同じ, 小さい側へずれる.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_blk}\end{adjustbox}
+  \caption{\textbf{変換した train 画像の, ブロックごとの見分けやすさ}(5つの分布内データセット).
+    横軸：入力側から数えたブロック. 縦軸：見分けやすさ(\cref{eq:A}の1つの項の, $R$ についての最大値. train 画像5000枚, ノイズの種0).
+    点線：読み出しブロック $b_1$.}
+  \label{fig:blk}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_prof5}\end{adjustbox}
+  \caption{\textbf{各ブロックの振幅の平均}(5つの分布内データセットのモデル, ノイズの種0).
+    振幅の定義は\cref{eq:amp}.
+    上：そのままの値. 下：正立の train 画像での平均 $\bar{a}_b$ と標準偏差 $\mathrm{sd}_b$ で標準化した値($f_2$ の成分).
+    分布内の test 画像500枚, 転置した train 画像5万枚(ImageNet-64 は1万枚), 各分布外集合の500枚での平均.
+    横軸の右端が打ち切りブロック $b_2$ である.
+    灰色の破線：エンコーダとデコーダの境界(中間ブロックがあるモデルでは中間ブロック). 点線：読み出しブロック $b_1$.
+    SVHN の解像度 $1{\times}1$ の3つのブロック(5番目から7番目)では, 振幅がどの画像でも同じなので, 点を描かず, 両隣の点を直線で結ぶ.}
+  \label{fig:prof}
+\end{figure}
+
+\textbf{対称変換でない変換で作った基準距離.}
+\cref{tab:ctrl}に, \cref{thm:perm}の条件を破る変換で作った基準距離(\cref{sec:cause})を, \cref{tab:unitgeo}に, 対称変換の部分集合での幾何平均で作った基準距離を示す.
+
+\begin{table}[!htb]
+  \caption{\textbf{基準距離を定める変換を, 正方形の対称変換でない変換に替えたときの平均 AUROC(\%).}
+    値は, 自然画像の分布外集合での平均である(val1, val2. train 画像5000枚のバンク).
+    並べ替え：変換が画素の並べ替えである. 隣接：隣り合いを保つ.
+    \cref{eq:two}：組ごとの平均と分散を入れた値の, val2 の組での平均.
+    $m_\tau/\!\sqrt{v_r}$：\cref{tab:unit}と同じ.
+    分散：$s_r+s_\tau$ と $s_r$ の分散の比 $(v_r+v_\tau+2c)/v_r$ の, 組での平均. 右の2列は組にわたる平均であり, 組み合わせても1つの組の AUROC にはならない.
+    色の3行では, 右の3列を測っていない.}
+  \label{tab:ctrl}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccc@{}}
+      \toprule
+      基準距離のもと & 並べ替え & 隣接 & val1 & val2 & 式\,\eqref{eq:two} & $m_\tau/\!\sqrt{v_r}$ & 分散 \\
+      \midrule
+      \inputrows{tab_ctrl.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{対称変換の部分集合での幾何平均で作った基準距離.}
+    列は\cref{tab:unit}の右側と同じであり, この2行はその続きである.}
+  \label{tab:unitgeo}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccc@{}}
+      \toprule
+      基準距離 & val1 & val2 & $m_\tau/\!\sqrt{v_r}$ & test \\
+      \midrule
+      \inputrows{supp_unit_geo.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{入力は転置しない.}
+入力を転置してもう一度通し, 入力自身の転置距離を基準距離にすると, AUROC は val1 と val2 で\nValOwnOne\%と\nValOwnTwo\%であり, 同じ条件の \method(\nValFullTrOne\%と\nValFullTrTwo\%)を下回る.
+この比較だけは, バンクを主結果と同じ大きさ(train 画像5万枚. ImageNet-64 は1万枚)にしているので, \method{} の値は, 5000枚のバンクで得た\cref{tab:unit}の値(\nValTrOne\%と\nValTrTwo\%)とわずかに異なる.
+転置距離は, 分布内の分布の性質である. 分布外の入力で測った変位は, それを表さない.
+
+
+\FloatBarrier

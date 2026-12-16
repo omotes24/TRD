@@ -1,0 +1,92 @@
+% app_H.tex -- 付録H 90度の倍数でない角度の回転.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{90度の倍数でない角度の回転}
+\label{app:rot}
+
+\textbf{回転の作り方.}
+画像を, 中心のまわりに15度刻みで回す.
+(i) \textbf{双線形}：双線形補間. 画像の外側は鏡映で埋める.
+(ii) \textbf{最近傍}：出力の各画素は, 最も近い入力の画素の値を取る.
+(iii) \textbf{フーリエ}：画像を鏡映で2倍の大きさに拡張し, 回転を, 最も近い90度の倍数(画素の並べ替え)と, 残りの45度以下の回転に分ける. 後者は3つのせん断に分解し~\citep{paeth1986rotation}, それぞれを, 行または列ごとのフーリエ領域での位相のずらし(sinc 補間)として実行する~\citep{unser1995rotation,larkin1997rotation}.
+切り出したあと, 値を画素値の範囲に切り詰め, 8ビットに丸める.
+(iv) \textbf{フーリエ＋円板}：(iii) のあと, 内接する円板の外側を0(中間の灰色)にする. 円板は正方形の8つの対称変換で不変であり, 画素の79\%を残す.
+(v) \textbf{厳密}：(iii) の回転の前に, 鏡映で拡張した画像に等方的な低域通過フィルタ(1画素あたり0.40周期まで通し, 0.46より上は0)を掛け, そのあと (iv) の円板を掛ける. 丸めは行わない.
+この帯域では, 3つのせん断のどれでも折り返しが起きない. 45度の回転を2回行ったものは, 90度の回転(画素の並べ替え)と, 画素値の幅2に対して平均誤差\xExactErr{}で一致する(ImageNet-64. 帯域の制限がないと\xExactErrNo).
+(iv) と (v) では, 転置と90度の倍数にも同じ処理を施し, 基準距離は, 処理をして回した画像の記述子と, 同じ処理をした正立の画像の記述子の距離とする.
+入力から train 画像までの距離 $r$ と係数 $d_j$ は, どの場合も \method{} のものである.
+評価の条件は\cref{tab:unit}と同じである(val1 と val2, train 画像5000枚のバンク, ノイズの種0).
+
+\begin{table}[!htb]
+  \caption{\textbf{回転で作った基準距離での, 角度ごとの平均 AUROC}(\%. val2, 自然画像の分布外集合での平均).
+    方法ごとに, 左の列は5つの分布内データセットでの平均, 右の列は ImageNet-64 である.
+    太字の行は90度の倍数であり, 双線形とフーリエの列では画素の並べ替えである.
+    フーリエ＋円板と厳密の列では, 転置と90度の倍数にも同じ処理を施す.}
+  \label{tab:rot}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.88}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccccc@{}}
+      \toprule
+      & \multicolumn{2}{c}{双線形} & \multicolumn{2}{c}{フーリエ} & \multicolumn{2}{c}{フーリエ＋円板} & \multicolumn{2}{c}{厳密} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+      角度($^{\circ}$) & 平均 & ImageNet-64 & 平均 & ImageNet-64 & 平均 & ImageNet-64 & 平均 & ImageNet-64 \\
+      \midrule
+      \inputrows{supp_rot.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+\cref{tab:rot}に, 角度ごとの値を示す. \cref{fig:rot}は, ImageNet-64 での値である.
+どの方法でも, 90度の倍数でない角度の回転で作った基準距離は, val1 でも val2 でも, 同じ処理をした転置で作った基準距離を下回る.
+ぼけを除く(フーリエ)と, ImageNet-64 で, 45度, 60度, 120度の回転が\xFouGainInMin{}から\xFouGainInMax{}ポイント回復するが, 転置との差は残り, 隅を除いても(フーリエ＋円板)差は縮まらない.
+厳密な回転では, 5つの分布内データセットでの平均の, 転置との差は, 45度, 60度, 120度で\xExGapMin{}から\xExGapMax{}ポイントであり(丸める前の値の差), ImageNet-64 では, どの角度も基準距離を除いたスコア(\xNoneIn\%)に届かない.
+
+\begin{figure}[!htb]
+  \centering
+  \scalebox{1.25}{\fig{fig_rot}}
+  \caption{\textbf{回転で作った基準距離での AUROC と回転角}(val2. 効果が最も大きい ImageNet-64).
+    厳密：帯域を制限し, 円板に切り抜く(90度の倍数でも同じ処理).
+    破線：この処理をしない転置. 点線：基準距離なし.}
+  \label{fig:rot}
+\end{figure}
+
+\begin{table}[!htb]
+  \caption{\textbf{回転の方法ごとの, ぼけの量と, 複数の回転から作った基準距離の平均 AUROC}(\%. val2, 5つの分布内データセットでの平均).
+    ぼけ：回した画像のラプラシアンのエネルギーの, 正立の画像に対する比(画像の中央の4分の1. train 画像での幾何平均)の, 5つの分布内データセットと20の角度での最小と最大. 1より小さい値はぼけを表す.
+    90度, 45度, 30度, 15度刻み：その刻みのすべての回転について, train 画像とそれを回した画像の記述子の距離を幾何平均したものを基準距離とする.
+    往復：15度刻みの20の往復での幾何平均を基準距離とする.
+    --：測っていない.}
+  \label{tab:rotgrp}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      回転の方法 & ぼけ & 90度刻み & 45度刻み & 30度刻み & 15度刻み & 往復 \\
+      \midrule
+      \inputrows{supp_rotgrp.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{対照.}
+往復から作った基準距離は, どの補間でも, 基準距離を除いたスコア(\xNoneFive\%)を下回る(\cref{tab:rotgrp}).
+画像の外側を鏡映でなく0で埋めると, 双線形補間の45度の回転は\xRbFf\%から\xZeroFf\%に下がる.
+双線形補間で回した画像を8ビットに丸めても, 値の変化は0.05ポイント以下である.
+最近傍補間は, ぼかさないが, 斜めの線を階段状にし, 双線形補間を下回る(45度で\xNearFf\%).
+縦, 横, 対角線以外の軸についての鏡映(フーリエ補間. 軸の角度は15度刻み)で作った基準距離は\xFmMin\%から\xFmMax\%であり, 対角線についての鏡映である転置(\xTrFive\%)に届かない.
+複数の回転から作った基準距離は, どの方法でも, 刻みが細かいほど低い.
+
+\textbf{見分けやすさ.}
+ImageNet-64 の読み出しブロックで, この付録の設定での見分けやすさは, 双線形補間の45度の回転が\xDiscBFfIn\%, 転置が\xDiscTrIn\%であり, 厳密な45度の回転が\xDiscExFf\%, 同じ処理をした転置が\xDiscExTr\%である.
+どちらの場合も, 回転のほうが見分けやすいが, 基準距離としては悪い.
+したがって, 格子の対称変換でない変換を, \cref{eq:A}の読み出しの規則に加えるべきではない.
+
+

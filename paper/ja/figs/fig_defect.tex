@@ -1,0 +1,74 @@
+% fig_defect.tex -- written by gen/mk_fig_defect.py (schematic; the arrows are the exact pulls of the ideal denoiser of a Gaussian distribution).  Do not edit by hand.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\figlab, line cap=round, line join=round, >={Stealth[length=1.6mm, width=1.3mm]}]
+\begin{scope}[shift={(0,0)}]
+\draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (36.5,0); \draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (0,36.5);
+\node[anchor=north, inner sep=1.2pt, text=black!70] at (18.0,-0.4) {画素 $(i,j)$ の値}; \node[anchor=south, inner sep=1.2pt, rotate=90, text=black!70] at (-0.4,18.0) {画素 $(j,i)$ の値};
+\draw[black!45, densely dashed, line width=0.4pt] (0.8,0.8) -- (35.2,35.2);
+\draw[navyc,  line width=0.45pt, opacity=1.0, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (3.30 and 1.26);
+\draw[navyc,  line width=0.45pt, opacity=1.0, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (6.30 and 2.42);
+\draw[navyc,  line width=0.45pt, opacity=1.0, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (9.30 and 3.56);
+\draw[redc, densely dashed, line width=0.45pt, opacity=1.0, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (3.30 and 1.26);
+\draw[redc, densely dashed, line width=0.45pt, opacity=1.0, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (6.30 and 2.42);
+\draw[redc, densely dashed, line width=0.45pt, opacity=1.0, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (9.30 and 3.56);
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-3.2,37.8) {\textbf{(a)}\ 分布と, それを転置した分布};
+\draw[black!60, line width=0.35pt] (22.42,8.00) -- (8.00,22.42);
+\draw[black!60, line width=0.3pt] (15.99,15.99) -- (15.21,16.77) -- (14.43,15.99);
+\fill[navyc] (22.42,8.00) circle (0.7); \draw[redc, fill=white, line width=0.6pt] (7.25,21.67) rectangle (8.75,23.17);
+\node[anchor=north west, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=navyc] at (23.62,6.60) {$x_i$};
+\node[anchor=south east, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=redc] at (6.70,23.62) {$\Tm x_i$};
+\node[anchor=center, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=navyc] at (26.00,1.60) {分布内の分布: 密度 $p(x)$};
+\node[anchor=center, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=redc] at (10.50,35.40) {転置した分布: $p(\Tm x)$};
+\node[anchor=south, inner sep=1.0pt, rotate=45, text=black!70] at (27.6,28.4) {鏡: $\Tm x=x$};
+\end{scope}
+\begin{scope}[shift={(42.4,0)}]
+\draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (36.5,0); \draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (0,36.5);
+\node[anchor=north, inner sep=1.2pt, text=black!70] at (18.0,-0.4) {画素 $(i,j)$ の値}; \node[anchor=south, inner sep=1.2pt, rotate=90, text=black!70] at (-0.4,18.0) {画素 $(j,i)$ の値};
+\draw[black!45, densely dashed, line width=0.4pt] (0.8,0.8) -- (35.2,35.2);
+\draw[navyc,  line width=0.4pt, opacity=0.55, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (3.30 and 1.26);
+\draw[navyc,  line width=0.4pt, opacity=0.55, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (6.30 and 2.42);
+\draw[navyc,  line width=0.4pt, opacity=0.55, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (9.30 and 3.56);
+\draw[redc, densely dashed, line width=0.4pt, opacity=0.55, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (3.30 and 1.26);
+\draw[redc, densely dashed, line width=0.4pt, opacity=0.55, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (6.30 and 2.42);
+\draw[redc, densely dashed, line width=0.4pt, opacity=0.55, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (9.30 and 3.56);
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-3.2,37.8) {\textbf{(b)}\ $\Tm D(\Tm y)$ の作り方};
+\draw[->, black!65, densely dotted, line width=0.55pt] (33.00,21.00) -- (21.00,33.00); \draw[->, navyc, line width=0.8pt] (21.00,33.00) -- (26.68,14.24); \draw[->, black!65, densely dotted, line width=0.55pt] (26.68,14.24) -- (14.24,26.68);
+\draw[->, redc, line width=0.8pt] (33.00,21.00) -- (14.24,26.68);
+\fill[black] (33.00,21.00) circle (0.6); \draw[black, fill=white, line width=0.5pt] (21.00,33.00) circle (0.6);
+\node[anchor=west, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=black] at (34.00,21.20) {$y$};
+\node[anchor=south, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=black] at (21.00,34.00) {$\Tm y$};
+\node[anchor=center, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=black] at (28.06,28.06) {\textcircled{\raisebox{-0.5pt}{1}}};
+\node[anchor=center, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=navyc] at (24.59,28.05) {\textcircled{\raisebox{-0.5pt}{2}}};
+\node[anchor=center, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=black] at (16.42,21.69) {\textcircled{\raisebox{-0.5pt}{3}}};
+\node[anchor=north east, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=navyc] at (25.78,13.64) {$D(\Tm y)$};
+\node[anchor=north, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=redc] at (14.24,25.58) {$\Tm D(\Tm y)$};
+\end{scope}
+\begin{scope}[shift={(84.8,0)}]
+\draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (36.5,0); \draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (0,36.5);
+\node[anchor=north, inner sep=1.2pt, text=black!70] at (18.0,-0.4) {画素 $(i,j)$ の値}; \node[anchor=south, inner sep=1.2pt, rotate=90, text=black!70] at (-0.4,18.0) {画素 $(j,i)$ の値};
+\draw[black!45, densely dashed, line width=0.4pt] (0.8,0.8) -- (35.2,35.2);
+\draw[navyc,  line width=0.4pt, opacity=0.55, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (3.30 and 1.26);
+\draw[navyc,  line width=0.4pt, opacity=0.55, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (6.30 and 2.42);
+\draw[navyc,  line width=0.4pt, opacity=0.55, rotate around={24.0:(25.00,8.60)}] (25.00,8.60) ellipse (9.30 and 3.56);
+\draw[redc, densely dashed, line width=0.4pt, opacity=0.55, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (3.30 and 1.26);
+\draw[redc, densely dashed, line width=0.4pt, opacity=0.55, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (6.30 and 2.42);
+\draw[redc, densely dashed, line width=0.4pt, opacity=0.55, rotate around={66.0:(8.60,25.00)}] (8.60,25.00) ellipse (9.30 and 3.56);
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-3.2,37.8) {\textbf{(c)}\ 転置が破れている: ずれ $\Delta(y)$};
+\draw[->, navyc, line width=0.8pt] (33.00,21.00) -- (31.27,13.04); \draw[->, redc, line width=0.8pt] (33.00,21.00) -- (14.24,26.68); \draw[->, black, line width=1.0pt] (31.27,13.04) -- (14.24,26.68); \fill[black] (33.00,21.00) circle (0.6);
+\node[anchor=west, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=black] at (34.00,21.20) {$y$};
+\node[anchor=north west, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=navyc] at (32.17,12.54) {$D(y)$};
+\node[anchor=south, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=redc] at (14.24,27.78) {$\Tm D(\Tm y)$};
+\node[anchor=north east, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=black] at (21.75,18.86) {$\Delta(y)$};
+\end{scope}
+\begin{scope}[shift={(127.19999999999999,0)}]
+\draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (36.5,0); \draw[black!55, line width=0.3pt, ->, >={Stealth[length=1.1mm, width=0.9mm]}] (0,0) -- (0,36.5);
+\node[anchor=north, inner sep=1.2pt, text=black!70] at (18.0,-0.4) {画素 $(i,j)$ の値}; \node[anchor=south, inner sep=1.2pt, rotate=90, text=black!70] at (-0.4,18.0) {画素 $(j,i)$ の値};
+\draw[black!45, densely dashed, line width=0.4pt] (0.8,0.8) -- (35.2,35.2);
+\draw[navyc,  line width=0.45pt, opacity=1.0, rotate around={45.0:(12.50,12.50)}] (12.50,12.50) ellipse (3.30 and 1.26);
+\draw[navyc,  line width=0.45pt, opacity=1.0, rotate around={45.0:(12.50,12.50)}] (12.50,12.50) ellipse (6.30 and 2.42);
+\draw[navyc,  line width=0.45pt, opacity=1.0, rotate around={45.0:(12.50,12.50)}] (12.50,12.50) ellipse (9.30 and 3.56);
+\node[anchor=south west, font=\scriptsize, inner sep=0pt] at (-3.2,37.8) {\textbf{(d)}\ 転置が保たれている: ずれなし};
+\draw[->, navyc, line width=0.8pt] (29.00,21.00) -- (20.87,19.38); \draw[->, redc, dash pattern=on 1.2mm off 1.2mm, line width=0.8pt] (29.00,21.00) -- (20.87,19.38); \fill[black] (29.00,21.00) circle (0.6);
+\node[anchor=west, inner sep=0.9pt, fill=white, fill opacity=0.88, text opacity=1, rounded corners=0.4pt, text=black] at (30.00,21.20) {$y$};
+\node[anchor=north west, inner sep=1pt, align=left] at (15.0,9.6) {$p(\Tm x)=p(x)$\\[1pt]$D(y)=\Tm D(\Tm y)$};
+\end{scope}
+\end{tikzpicture}

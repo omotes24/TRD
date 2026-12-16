@@ -1,0 +1,1592 @@
+% appendix.tex -- the appendix (one column).
+%   A theory (definitions, general form of the defect proposition, a trained denoiser, proofs); B configuration of each ID dataset, computation time, design choices; C checks on training images;
+%   D all 51 pairs; E the benchmark and the shared models of published tables; F ImageNet-1K and LSUN at 256x256; G latent-space models and transformers; H rotations that are not multiples of 90 degrees;
+%   I symmetrizing the training distribution; J covariate shift; K the proposition on the reference distance as a predictor; L the space of the distance, simpler forms, robustness.
+% The table bodies (tab_*.tex, supp_*.tex) and all numbers are written by scripts from the result files (for Appendix L: gen/mk_rv.py).
+
+\raggedbottom
+The appendix is organized as follows.
+\Cref{app:theory} supplements the theory;
+\cref{app:models} gives the configuration for each ID dataset, the computation time, and the design choices;
+\cref{app:checks} details the checks on training images;
+\cref{app:all} lists all 51 pairs;
+\cref{app:pub} evaluates on the benchmark and with the shared models of published tables;
+\cref{app:res} evaluates ImageNet-1K and LSUN at $256{\times}256$;
+\cref{app:tf} treats latent-space models and transformers;
+\cref{app:rot} details the rotations by angles that are not multiples of $90^{\circ}$;
+\cref{app:interv} symmetrizes the training distribution;
+\cref{app:shift} examines covariate shift;
+\cref{app:prop} uses \cref{prop:unit} as a predictor; and
+\cref{app:simple} measures the distance elsewhere, simplifies the method, and varies the bank, the readout block, and the evaluation images.
+
+
+\section{Supplement to the Theory}
+\label{app:theory}
+
+\subsection{Symmetries of the Grid and of a Distribution}
+\label{app:defs}
+
+We collect the terms of \cref{def:sym} and what follows from them.
+
+\textbf{Symmetries.}
+A symmetry is a permutation of the pixels that maps adjacent pixels to adjacent pixels.
+By \cref{thm:perm}, there are eight, and they form the symmetry group of the square: the identity, the rotations by $90^{\circ}$, $180^{\circ}$, and $270^{\circ}$, the horizontal and the vertical flip, the transposition, and the anti-transposition (\cref{fig:sym}).
+A symmetry permutes the components of the image vector, in the same way in every color channel, so its matrix $\Hm$ is orthogonal, $\Hm^{-1}=\Hm^{\top}$; for the identity, the rotation by $180^{\circ}$, and the four reflections, $\Hm^{-1}=\Hm$.
+
+\textbf{Kept and broken.}
+If $x$ has density $p$, then $\Hm x$ has density $p(\Hm^{-1}x)$, because a permutation preserves volume.
+The distribution keeps $\Hm$ if $p(\Hm^{-1}x)=p(x)$ for all $x$; it then also keeps $\Hm^{-1}$, and the symmetries that a distribution keeps form a subgroup of the eight.
+``The distribution keeps $\Hm$'', ``the distribution is invariant under $\Hm$'', and ``$\Hm$ is a symmetry of the distribution'' mean the same.
+A symmetry that the distribution breaks is thus a symmetry of the pixel grid, and of independent noise, that is not a symmetry of the distribution; this is what ``broken symmetry'' means throughout.
+Keeping and breaking are properties of the distribution, not of single images: an image with $\Tm x=x$ is its own transposed copy whatever the distribution.
+
+\textbf{The transposed distribution.}
+For the transposition, $\Tm^{-1}=\Tm$, so the transposed distribution, the distribution of the transposed copies $\Tm x$ of ID images $x$, has density $p(\Tm x)$.
+In the space of images, $\Tm$ is the reflection in the subspace of the images with $\Tm x=x$, so the transposed distribution is the mirror image of the ID distribution in this subspace (\cref{fig:defect}a).
+The distribution keeps the transposition exactly if it is its own mirror image.
+
+\textbf{How strongly a symmetry is broken.}
+\Cref{def:sym} is all-or-none.
+We measure the degree by how well samples of the distribution and of the transformed distribution can be told apart: the discriminability of \cref{sec:blocks} is the AUROC with which a nearest-neighbor score, computed with the descriptor $f_1$, separates transformed from upright training images.
+It is close to 50\% for a symmetry that the distribution keeps, as long as the network treats the two orientations alike (\cref{tab:unit}).
+
+\subsection{Proof of \cref{thm:defect}}
+
+(i) Let $x'=\Tm x$ be a transposed ID image and $y=x'+\sigma\varepsilon$.
+Then $\Tm y=x+\sigma\Tm\varepsilon$, and $\Tm\varepsilon$ is distributed as $\varepsilon$ and independent of $x$, so $\Tm y$ is a noisy ID image and $\mathrm{E}[x\mid\Tm y]=D(\Tm y)$.
+Conditioning on $y$ is conditioning on $\Tm y$; hence the ideal denoiser of the transposed distribution is $\mathrm{E}[x'\mid y]=\Tm\,\mathrm{E}[x\mid\Tm y]=\Tm D(\Tm y)$.
+
+(ii) The noisy transposed images $y$ have density $p_\sigma(\Tm y)$, because $\Tm y$ has density $p_\sigma$ and $\Tm$ preserves volume.
+\Cref{eq:tweedie} for the transposed distribution therefore reads $\Tm D(\Tm y)-y=\sigma^{2}\,\nabla_y\log p_\sigma(\Tm y)$, and subtracting \cref{eq:tweedie} gives \cref{eq:thm1}.
+
+(iii) If the distribution keeps the transposition, the two distributions, and hence their ideal denoisers, coincide.
+Conversely, if $\Delta(y)=0$ for all $y$, then $\ell$ is constant by (ii), and the constant is zero because $p_\sigma(y)$ and $p_\sigma(\Tm y)$ both integrate to one.
+The densities of the noisy images of the two distributions thus agree; they are the convolutions of $p(x)$ and of $p(\Tm x)$ with the same Gaussian, and convolution with a Gaussian is injective because its Fourier transform has no zero, so $p(\Tm x)=p(x)$ for all $x$. \qed
+
+\subsection{General Form of \cref{thm:defect}}
+
+\Cref{thm:defect} uses only \cref{eq:tweedie} and the fact that the transformation is an orthogonal matrix.
+Let $\Qm$ be orthogonal ($\Qm^{\top}\Qm=\Idm$), and consider the distribution of $\Qm^{\top}x$ for ID images $x$.
+A noisy image of this distribution is $y=\Qm^{\top}x+\sigma\varepsilon$, and $\Qm y=x+\sigma\Qm\varepsilon$ is a noisy ID image, because the distribution of noise with independent normal components is unchanged by $\Qm$.
+Conditioning on $y$ is conditioning on $\Qm y$, so the ideal denoiser of the transformed distribution is
+\begin{equation}
+  \mathrm{E}\bigl[\Qm^{\top}x\mid y\bigr]=\Qm^{\top}D(\Qm y),
+  \label{eq:gendq}
+\end{equation}
+and its noisy images have density $p_\sigma(\Qm y)$.
+\Cref{eq:tweedie} for this distribution reads
+\begin{equation}
+  \Qm^{\top}D(\Qm y)-y=\sigma^{2}\,\nabla_{y}\log p_\sigma(\Qm y);
+  \label{eq:genq}
+\end{equation}
+the same equation follows from \cref{eq:tweedie} at the point $\Qm y$, multiplied by $\Qm^{\top}$ from the left, because the gradient of a function $y\mapsto\varphi(\Qm y)$ is $\Qm^{\top}(\nabla\varphi)(\Qm y)$.
+Subtracting \cref{eq:tweedie} from \cref{eq:genq} gives
+\begin{equation}
+  \Qm^{\top}D(\Qm y)-D(y)=-\sigma^{2}\,\nabla_{y}\log\frac{p_\sigma(y)}{p_\sigma(\Qm y)}.
+  \label{eq:genthm}
+\end{equation}
+The left-hand side vanishes for all $y$ if and only if $p(\Qm x)=p(x)$ for all $x$, by the argument of \cref{thm:defect}(iii).
+The transposition is the case $\Qm=\Qm^{\top}=\Tm$.
+The eight symmetries permute the pixels and are therefore orthogonal matrices.
+A rotation of the image also obeys \cref{eq:genthm} insofar as it can be carried out as an orthogonal transformation of the space of pixel values (the ``exact'' rotation of \cref{app:rot} approximates this on band-limited images).
+\Cref{fig:defect} illustrates the proposition for a Gaussian distribution in the plane of two pixels that the transposition swaps: there $D(y)=y-\sigma^{2}(\mathbf{\Sigma}+\sigma^{2}\Idm)^{-1}(y-\mu)$ for mean $\mu$ and covariance $\mathbf{\Sigma}$, and every arrow of the figure is computed from this formula.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_defect}\end{adjustbox}
+  \caption{\textbf{A broken symmetry and the equivariance defect of the ideal denoiser} (schematic; the arrows are exact for a Gaussian distribution).
+    The axes are the values of two pixels that the transposition swaps, so the transposition is the reflection in the dashed line, on which the images with $\Tm x=x$ lie.
+    (a) The transposed distribution (red) is the mirror image of the ID distribution (navy); $\Tm x_i$ is the transposed copy of a training image $x_i$.
+    (b) $\Tm D(\Tm y)$ in three steps: transpose $y$ (1), denoise (2), transpose back (3); the result is where the ideal denoiser of the transposed distribution sends $y$.
+    (c) The distribution breaks the transposition: $D$ pulls $y$ toward the ID distribution, $\Tm D(\Tm\,\cdot\,)$ toward the transposed one, and their difference is the defect $\Delta(y)$ (\cref{thm:defect}).
+    (d) The distribution keeps the transposition: the two pulls coincide.}
+  \label{fig:defect}
+\end{figure}
+
+\textbf{Symmetries with the same defect.}
+For a symmetry $\Hm$, write $\Delta_{\Hm}(y)=\Hm^{\top}D(\Hm y)-D(y)$.
+If the distribution keeps the horizontal flip $\Sm$, then $p_\sigma(\Sm y')=p_\sigma(y')$ for all $y'$, hence $p_\sigma(\Sm\Hm y)=p_\sigma(\Hm y)$, and \cref{eq:genthm} gives $\Delta_{\Sm\Hm}(y)=\Delta_{\Hm}(y)$: a symmetry followed by the flip has the same defect.
+The eight symmetries thus fall into the four pairs of \cref{fig:sym}.
+
+\subsection{A Trained Denoiser}
+\label{app:trained}
+
+\begin{lemma}[Descriptors under transposition]
+  \label{lem:desc}
+  Suppose that, when the input is transposed, the feature map of a block is transposed in position and permuted in channels.
+  Then the amplitude \eqref{eq:amp} of the block is unchanged, and its per-channel means and standard deviations are only permuted; they are unchanged if no channel is permuted.
+\end{lemma}
+
+Indeed, the spatial mean, standard deviation, and maximum do not depend on the order of the positions.
+Hence, in a network whose blocks all satisfy this assumption, $f_2(x)$ and $f_2(\Tm x)$ differ only through the noise draws ($\varepsilon$ against $\Tm\varepsilon$), whereas $f_1$ can still differ through a permutation of channels.
+A distribution that keeps the transposition makes the ideal denoiser equivariant (\cref{thm:defect}); it does not by itself make the blocks of a trained network so, and these blocks need not satisfy the assumption of the lemma.
+
+Cut a trained denoiser $D_\theta$ right after some block, and write $F$ for the computation up to the cut (including the skip connections that cross it) and $\Psi$ for the layers after it, so that $D_\theta(y)=\Psi\{F(y)\}$.
+The transposition acts on features by swapping the two spatial axes.
+
+\begin{proposition}[The defect resides in the features or in the layers after them]
+  \label{prop:cut}
+  Let $\epsilon(y)=|D_\theta(y)-D(y)|$ be the error of the trained denoiser.
+  Then
+  \begin{equation}
+    \bigl|\Tm D_\theta(\Tm y)-D_\theta(y)\bigr|\geq\sigma^{2}\,|\nabla_y\,\ell(y)|-\epsilon(y)-\epsilon(\Tm y).
+    \label{eq:cut}
+  \end{equation}
+  If the left-hand side is nonzero, then the features up to the cut are not equivariant, $F(\Tm y)\neq\Tm F(y)$, or the layers after it are not, $\Psi(\Tm u)\neq\Tm\Psi(u)$ for $u=F(\Tm y)$.
+\end{proposition}
+
+\begin{proof}
+By the triangle inequality,
+\begin{equation}
+  \bigl|\Tm D_\theta(\Tm y)-D_\theta(y)\bigr|\geq\bigl|\Tm D(\Tm y)-D(y)\bigr|-\bigl|\Tm\{D_\theta(\Tm y)-D(\Tm y)\}\bigr|-\bigl|D_\theta(y)-D(y)\bigr|.
+\end{equation}
+The transposition does not change the norm of a vector, so the second term on the right is $\epsilon(\Tm y)$ and the third is $\epsilon(y)$; the first is $\sigma^{2}\,|\nabla_y\,\ell(y)|$ by \cref{thm:defect}.
+For the second claim, suppose that both the features up to the cut and the layers after it are equivariant.
+With $u=F(\Tm y)$ we have $\Tm u=F(y)$, so $\Tm D_\theta(\Tm y)=\Tm\Psi(u)=\Psi(\Tm u)=D_\theta(y)$, and the left-hand side of \cref{eq:cut} is zero.
+\end{proof}
+
+Hence, wherever the distribution breaks the transposition by more than the denoiser errs at $y$ and at $\Tm y$, the breaking shows in the features or in the later layers, wherever the network is cut.
+Two caveats apply.
+First, when the distribution breaks the transposition, $\Tm y$ lies outside the training distribution, where training does not control the error $\epsilon(\Tm y)$; the bound is informative only where this error is small.
+Second, equivariance is meant strictly here: features that are transposed in position and permuted in channels are not equivariant in this sense, although the amplitudes, and hence $f_2$, do not change under such a permutation (\cref{lem:desc}).
+The proposition thus locates the breaking in the network, not in the descriptors; that the descriptors move under transposition is measured (\cref{tab:unit}).
+
+A descriptor $f_j$ splits into $e(x)=\{f_j(x)+f_j(\Tm x)\}/2$, which transposing $x$ leaves unchanged, and $o(x)=\{f_j(x)-f_j(\Tm x)\}/2$, which changes sign; the transposition distance $\tau_j(i)=2\,|o(x_i)|$ is the size of the component that depends on the orientation.
+\Cref{fig:desc} illustrates the two components and the proposition.
+
+\textbf{Outputs of the trained denoisers.}
+\Cref{thm:defect} concerns the output of the denoiser, so we measured the defect of the outputs of the five trained denoisers.
+For 2,000 training images $x$ of each ID dataset and each non-identity symmetry $\Hm$ of the square, with $y=x+\sigma\varepsilon$ and one noise draw $\varepsilon$ for all images, we computed the relative defect $|\Hm^{\top}D_\theta(\Hm y)-D_\theta(y)|/|D_\theta(y)-y|$, whose denominator is the length of the denoising step (\cref{tab:eq}).
+For the ideal denoiser, this ratio vanishes under a symmetry that the distribution keeps (\cref{eq:genthm}).
+At $\sigma=0.25$, the defect under the transposition is \nEqTrMin{} to \nEqTrMax{} of the denoising step and \nEqTrHfMin{} to \nEqTrHfMax{} times the defect under the horizontal flip.
+In every dataset, the symmetries that are hardest to discriminate (\cref{tab:unit}) have the smallest output defects: the horizontal flip in four datasets, and the rotation by $180^{\circ}$ and the two flips on SVHN.
+The defect under the horizontal flip is not zero, however (\nEqHfLo{} to \nEqHfHi): the trained networks are themselves not exactly equivariant, so the measured defects mix the asymmetry of the distribution with that of the network.
+At $\sigma=0.01$, the noise level at which \method{} reads the features, the denoising step is short and the relative defects are larger (\nEqLowTrMin{} to \nEqLowTrMax{} under the transposition, \nEqLowTrHfMin{} to \nEqLowTrHfMax{} times those under the horizontal flip).
+Per image, the output defect under the transposition is only weakly related to the transposition distances of the descriptors (rank correlations of \nEqRhoFMin{} to \nEqRhoFMax{} with $\tau_1$ and of \nEqRhoZMin{} to \nEqRhoZMax{} with $\tau_2$): the descriptors are not a readout of the output defect, and their use as a reference distance rests on the experiments of \cref{sec:cause,sec:ctrl}.
+
+\begin{table}[!htb]
+  \caption{\textbf{Relative equivariance defect of the outputs of the trained denoisers.}
+    Median over 2,000 training images of $|\Hm^{\top}D_\theta(\Hm y)-D_\theta(y)|/|D_\theta(y)-y|$ with $y=x+\sigma\varepsilon$, for the seven non-identity symmetries $\Hm$ of the square.
+    Pairs as in \cref{tab:unit}.
+    Last two columns: rank correlation over the images between the logarithm of the defect under the transposition and the transposition distances $\tau_1$ and $\tau_2$.}
+  \label{tab:eq}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccccccc@{}}
+      \toprule
+      & & \multicolumn{2}{c}{Pair D} & \multicolumn{2}{c}{Pair C} & \multicolumn{2}{c}{Pair B} & Pair A & \multicolumn{2}{c}{Correlation with} \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-9}\cmidrule(lr){10-11}
+      ID dataset & $\sigma$ & Transp. & Rot.\ $270^{\circ}$ & Anti-transp. & Rot.\ $90^{\circ}$ & Rot.\ $180^{\circ}$ & V-flip & H-flip & $\tau_1$ & $\tau_2$ \\
+      \midrule
+      \inputrows{supp_eq.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \scalebox{1.3}{\fig{fig_desc}}
+  \caption{\textbf{Two components of a descriptor, and where the defect resides in a trained denoiser.}
+    (a) A descriptor $f_j$ splits into a component $e$ that is unchanged by transposition and a component $o$ that changes sign; the transposition distance is twice the norm of $o$.
+    (b) \Cref{prop:cut}: when the network is cut after a block, a defect of the output shows in the features $F$ up to the cut or in the layers $\Psi$ after it.}
+  \label{fig:desc}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    \scalebox{1.12}{\fig{fig_sym}}
+    \caption{\textbf{The eight symmetries of the square.}
+      The two symmetries in a column (pairs A to D of \cref{tab:unit}) have the same defect when the distribution is invariant under the horizontal flip.
+      The numbers are the lowest discriminability (\%) over the five ID datasets (transformed against upright training images).}
+    \label{fig:sym}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \fig{fig_score}
+    \caption{\textbf{What the score of \method{} measures, and the effect of the reference part.}
+      (a) The score is the logarithm of the probability that a training image (dot) falls into the ball centered at the input (star) whose radius is the transposition distance $\bar{\tau}$ around it (\cref{sec:mass}).
+      (b) \Cref{prop:unit}: the distributions of the scores of ID and OOD images when the reference part $s_\tau$ is added to the distance part $s_r$ (\cref{sec:two}).}
+    \label{fig:score}
+  \end{minipage}
+\end{figure}
+
+\subsection{Proof of \cref{thm:perm}}
+
+Consider the graph whose vertices are the pixels and whose edges join horizontally or vertically adjacent pixels, and write $(i,j)$ for the pixel at row $i$, column $j$ ($0\leq i,j\leq n-1$).
+A permutation $\pi$ that satisfies the condition maps edges to edges.
+The number of edges is finite and $\pi$ is injective on the vertices, so it is bijective on the edges, and the inverse permutation also maps edges to edges.
+Therefore $\pi$ preserves the number of neighbors of each vertex and the distance between two vertices (the number of edges of a shortest path).
+For $n=2$, the graph is a cycle of four vertices, and the permutations that preserve it are the eight symmetries of the square.
+Let $n\geq 3$.
+The only vertices with two neighbors are the four corners, so $\pi$ maps corners to corners.
+Composing $\pi$ with a symmetry of the square, we may assume that it fixes the corner $(0,0)$.
+Then the two neighbors $(1,0)$ and $(0,1)$ of $(0,0)$ are either fixed or swapped; in the latter case we compose with the transposition, so we may assume that $\pi$ fixes $(1,0)$ and $(0,1)$ as well.
+The corner $(n-1,0)$ is at distance $n-1$ from $(0,0)$ and $n-2$ from $(1,0)$.
+No other corner satisfies both: $(0,n-1)$ is at distance $n$ from $(1,0)$, and $(n-1,n-1)$ at distance $2n-2$ from $(0,0)$.
+Hence $\pi$ fixes $(n-1,0)$, and for the same reason $(0,n-1)$.
+The distances from a vertex $(i,j)$ to the three corners $(0,0)$, $(n-1,0)$, and $(0,n-1)$ are $i+j$, $(n-1-i)+j$, and $i+(n-1-j)$, and these three numbers determine $i$ and $j$.
+Since $\pi$ fixes the three corners and preserves distances, it fixes every vertex.
+Hence the original $\pi$ is a symmetry of the square.
+Conversely, the eight symmetries of the square preserve adjacency. \qed
+
+\subsection{When the Reference Distance Improves Detection}
+
+\begin{proposition}[When the reference distance helps]
+  \label{prop:unit}
+  Suppose that the distance part and the reference part of the score, $(s_r,s_\tau)$, are bivariate normal on ID images and on OOD images.
+  Let $m_r$ and $m_\tau$ be the ID means minus the OOD means, $v_r$ and $v_\tau$ the sums of the ID and OOD variances, and $c$ the sum of the two covariances (\cref{sec:mass}).
+  Then \cref{eq:two} holds, and if $m_r>0$, adding the reference part raises the AUROC if and only if
+  \begin{equation}
+    \frac{m_\tau}{m_r}>\sqrt{\frac{v_r+v_\tau+2c}{v_r}}-1.
+    \label{eq:cond}
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+Take an ID image and an OOD image independently.
+The difference between their scores $s_r+s_\tau$ is normal with mean $m_r+m_\tau$ and variance $v_r+v_\tau+2c$, and the AUROC is the probability that this difference is positive, which gives \cref{eq:two}.
+Without the reference part, the AUROC is $\Phi(m_r/\sqrt{v_r})$.
+Since $\Phi$ is increasing, the reference part raises the AUROC if and only if $(m_r+m_\tau)/\sqrt{v_r+v_\tau+2c}>m_r/\sqrt{v_r}$, which for $m_r>0$ is \cref{eq:cond}.
+\end{proof}
+
+Adding the reference part changes both the mean and the variance of the difference between an ID and an OOD score; \cref{eq:cond} states when the gain in the mean outweighs the added variance (\cref{fig:score}b).
+
+
+\section{Configuration for Each ID Dataset, Computation Time, and Design Choices}
+\label{app:models}
+
+\Cref{alg:burst} summarizes the method, and \cref{tab:models} lists the diffusion model and the selected blocks for each ID dataset.
+
+\begin{algorithm}[H]
+  \caption{\method{} ($f_j$ ranges over the two descriptors $f_1$ and $f_2$)}
+  \label{alg:burst}
+  \begin{algorithmic}[1]
+    \STATE {\bfseries Input:} frozen denoiser; training images $x_1,\ldots,x_N$; one noise draw $\varepsilon$ for all images; blocks $b_1$ and $b_2$; test image $x$
+    \STATE {\bfseries Precomputation, once:}
+    \FOR{$i=1$ {\bfseries to} $N$}
+      \STATE pass $x_i+\sigma_1\varepsilon$ and $\Tm x_i+\sigma_1\varepsilon$ through the denoiser up to block $b_2$ and read $f_j(x_i)$ and $f_j(\Tm x_i)$
+      \STATE $\tau_j(i)\leftarrow|f_j(x_i)-f_j(\Tm x_i)|$ \hfill $\triangleright$ transposition distance; keep $f_j(x_i)$ and $\tau_j(i)$
+    \ENDFOR
+    \STATE $d_j\leftarrow$ dimension estimated from the neighbor distances among the training descriptors
+    \STATE {\bfseries Score of the test image:}
+    \STATE pass $x+\sigma_1\varepsilon$ through the denoiser up to block $b_2$ and read $f_j(x)$
+    \STATE $r_j(x,i)\leftarrow|f_j(x)-f_j(x_i)|$ for $i=1,\ldots,N$, sorted as $r_j(x,i_1)\leq\cdots\leq r_j(x,i_N)$
+    \STATE $B_j(x)\leftarrow\sum_{k=1}^{N}w_k\log\{\tau_j(i_k)/r_j(x,i_k)\}$ with $w_k=(1/k)/\sum_{j=1}^{N}(1/j)$
+    \STATE {\bfseries return} $s(x)=d_1\,B_1(x)+d_2\,B_2(x)$ \hfill $\triangleright$ high: in-distribution
+  \end{algorithmic}
+\end{algorithm}
+
+\textbf{Denoisers, blocks, and noise.}
+Pixel values are scaled to $[-1,1]$, and every model is used as a denoiser of $y=x+\sigma\varepsilon$; for a model trained with a variance-preserving schedule $\bar{\alpha}_t$, the network receives $\sqrt{\bar{\alpha}_t}\,y$ at the timestep $t$ whose noise level $\sqrt{(1-\bar{\alpha}_t)/\bar{\alpha}_t}$ is nearest to $\sigma$.
+A block is one element of the lists of modules that make up the encoder and the decoder of an implementation, and the middle block if there is one: in the EDM, EDM2, and ADM implementations, the input convolution, each residual block with its attention layer, and each resampling block; in the implementations of the SVHN model and of the DDPM models (\cref{app:res}), each resolution level; in transformers, each transformer block.
+Blocks are numbered in forward order.
+The noise $\varepsilon$ is one standard normal draw of the shape of the network input, added unchanged to every image (training images, their transposed copies, and test images); the three noise seeds over which values are averaged are three such draws.
+Rotations are counterclockwise.
+Before a logarithm is taken, squared distances are bounded below by $10^{-12}$ and the maxima in \cref{eq:amp} by $10^{-20}$.
+
+\textbf{Dimension.}
+For 5,000 training images, each excluded from its own neighbors, we compute the mean of $-\log r_{(k)}$ and fit a line to the five points $k=1,2,5,10,20$ against $\log k$; $d_j$ is the negative reciprocal of its slope (the slope is $-1/d$; cf.\ \citealp{levina2004mle}).
+
+\textbf{Readout rule.}
+With the per-channel mean and standard deviation of the output of block $b$ as the descriptor, let $\eta_{b,R}(x)$ be the negative logarithm of the distance from $x$ to its $R$-th nearest upright training image, the image itself excluded.
+For 5,000 training images $x'_1,\ldots,x'_M$, the AUROC with which $\eta_{b,R}$ separates the untransformed images from the transformed ones is averaged over the seven non-identity symmetries of the square (the set $G^{*}$):
+\begin{equation}
+  A_{b,R}=\frac{1}{7}\sum_{\Hm\in G^{*}}\mathrm{AUROC}\bigl[\{\eta_{b,R}(x'_j)\}_{j},\ \{\eta_{b,R}(\Hm x'_j)\}_{j}\bigr].
+  \label{eq:A}
+\end{equation}
+The readout block $b_1$ is the block with the largest $\max_R A_{b,R}$ over $R\in\{1,2,5,10,20,50,100,200,500,1000\}$, and one term of the sum in \cref{eq:A}, maximized over $R$, is the discriminability of the symmetry $\Hm$.
+The selection used a bank of 10,000 training images and noise seed 0; the dimensions $d_j$ and the transposition distances $\tau_j(i)$ were computed for each noise seed.
+In the SVHN model, three of the blocks have resolution $1{\times}1$; there the amplitude \eqref{eq:amp} takes the same value for every image and does not contribute to the distances.
+
+If the sum in \cref{eq:A} is restricted to the transposition, i.e., if the block with the highest discriminability of the transposition is chosen (the transposition-only rule of \cref{sec:general}), the same block is selected for CIFAR-10, SVHN, ImageNet-64, and FashionMNIST.
+For CelebA, the next block, at the same resolution, is selected; the discriminability of the transposition there is \nCelebTrBest\%, against \nCelebTrAtU\% at the block used, a difference of less than 0.02 points.
+All results of \cref{sec:main,sec:cause,sec:ctrl} use the blocks of \cref{tab:models}.
+
+\begin{table}[!htb]
+  \caption{\textbf{Model and blocks for each ID dataset.}
+    The public checkpoints, used unchanged, are the VP model of EDM for CIFAR-10 \citep{karras2022edm}, the VP-SDE model of \citet{kamkari2024geometric} for SVHN, the iDDPM model \citep{nichol2021improved} released with DiffPath \citep{heng2024diffpath} for CelebA, and the unconditional EDM2-XS network for ImageNet-64 distributed with the EDM2 code \citep{karras2024edm2}; the FashionMNIST model was trained by us.
+    Bank: number of training images.
+    Blocks: number of candidate blocks.
+    $b_1$: readout block (index from the input, and its location).
+    Transp.: discriminability of the transposition at the readout block (\%).
+    $b_2$: exit block (index; equal to the length of $f_2$).
+    $d_1$, $d_2$: dimensions of the descriptors (noise seed 0).}
+  \label{tab:models}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lclccccccc@{}}
+      \toprule
+      ID dataset & Resolution & Diffusion model & Bank & Blocks & $b_1$ & Transp. & $b_2$ & $d_1$ & $d_2$ \\
+      \midrule
+      \inputrows{supp_models.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Datasets, preprocessing, and splits.}
+The ID datasets are CIFAR-10 \citep{krizhevsky2009cifar}, SVHN \citep{netzer2011svhn}, CelebA \citep{liu2015celeba}, ImageNet \citep{russakovsky2015imagenet} at $64{\times}64$, and FashionMNIST \citep{xiao2017fmnist}.
+For each of the three $32{\times}32$ color datasets, the natural OOD sets are the other nine of the following ten: CIFAR-10, CIFAR-100, SVHN, CelebA, Textures \citep{cimpoi2014dtd}, Tiny ImageNet \citep{le2015tiny}, the LSUN and ImageNet sets of \citet{tack2020csi}, ImageNet at $32{\times}32$ \citep{chrabaszcz2017imagenet64}, and Places365 \citep{zhou2018places}.
+For ImageNet-64, they are SSB-hard \citep{vaze2022openset}, NINCO \citep{bitterwolf2023ninco}, iNaturalist \citep{huang2021mos}, Textures, and OpenImage-O \citep{wang2022vim}, with the image lists of OpenOOD v1.5 \citep{zhang2023openood}, as well as Places365 and CelebA.
+For FashionMNIST, they are MNIST \citep{lecun1998gradient}, KMNIST \citep{clanuwat2018kmnist}, Omniglot \citep{lake2015omniglot}, and notMNIST.
+Images that do not have the resolution of the model are resized to a shorter side of 32 pixels (bilinear interpolation with antialiasing) and center-cropped; CelebA images are first center-cropped to $140{\times}140$.
+For ImageNet-64, all images receive the preprocessing of EDM2 and ADM (repeated halving with a box filter, bicubic resizing, and a center crop).
+The datasets of val1, none of which is an evaluation set of the same ID dataset, are STL-10 \citep{coates2011stl}, GTSRB \citep{stallkamp2012gtsrb}, Flowers-102 \citep{nilsback2008flowers}, EuroSAT \citep{helber2019eurosat}, MNIST (replicated to three channels), Oxford-IIIT Pets \citep{parkhi2012pets}, Caltech-101 \citep{feifei2004caltech}, Food-101 \citep{bossard2014food}, FGVC-Aircraft \citep{maji2013aircraft}, Imagenette, and Rendered SST2 \citep{radford2021clip} for the three $32{\times}32$ color datasets; the same without Imagenette for ImageNet-64; and EMNIST Letters \citep{cohen2017emnist}, Kuzushiji-49 \citep{clanuwat2018kmnist}, Semeion, and grayscale versions of CIFAR-10, SVHN, and GTSRB for FashionMNIST.
+\Cref{tab:splits} summarizes the use of the splits.
+
+\begin{table}[!htb]
+  \caption{\textbf{Splits and their use.}}
+  \label{tab:splits}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      Split & Images & Used for \\
+      \midrule
+      train & 50,000 ID training images (10,000 for ImageNet-64) & bank; choice of the blocks; $d_j$; transposition distances \\
+      val1 & OOD datasets other than the evaluation sets & design choices; experiments that vary the reference distance (\cref{sec:cause,sec:ctrl}) \\
+      val2 & held-out images of the evaluation OOD sets & design choices; experiments that vary the reference distance \\
+      test & 500 images per set & the ten prior detectors; comparison of the symmetries as reference distances; the trained variant \\
+      confirmation & 500 images per set, drawn after the method was fixed & \method, the no-reference score, CFS, and CFS-kNN, evaluated once \\
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Prior methods.}
+All ten prior detectors use the same five diffusion models as \method, and their heads are fitted to ID training images only; no setting was chosen on the test or confirmation images.
+NLL is the log-likelihood of the probability-flow ODE \citep{song2021score}, integrated with 64 Heun steps on a logarithmic grid of noise levels, the divergence being estimated with one Rademacher probe (128 forward and 128 backward passes).
+IC subtracts from the NLL in bits the length of the lossless PNG or JPEG2000 code of the image \citep{serra2020input}, and TT compares the NLL with its mean over ID images \citep[the typicality test for single images;][]{nalisnick2019typ}.
+The MSMA-style detector follows \citet{mahmood2021msma} with the denoiser in place of a noise-conditional score network: the norms of the score estimates $\{x-D_\theta(x,\sigma)\}/\sigma$ at 20 geometrically spaced noise levels ($\sigma=0.004$ to $10$) are scored by a Gaussian mixture.
+DiffPath \citep{heng2024diffpath} uses its six statistics of a deterministic ten-step DDIM encoding, scored by a Gaussian mixture as in the official code.
+GEPC \citep{alexis2026gepc} uses its official transformations (flips, rotations by $90^{\circ}$ and $180^{\circ}$, and one-pixel shifts) at the two noise levels that its ID-only selection keeps; our implementation needs 14 passes per image, the official one 16, because it also evaluates the identity.
+EigenScore \citep{shoushtari2026eigenscore} estimates the three leading eigenvalues of the posterior covariance at its five noise levels by Jacobian-free subspace iteration, with three iterations and two repetitions (180 passes; the paper uses 20 repetitions for its main results and reports that five suffice).
+CFS \citep{rouzoumka2026cfs} follows its official procedure: one encoder and one decoder block selected by its ID-only criterion, the per-channel means and standard deviations of their outputs at a single noise level, and its diagonal-Gaussian head, fitted to the same bank as \method; CFS-kNN replaces the head by the kNN variant that the CFS paper describes in its appendix (ten neighbors on standardized descriptors).
+The noise level of both is a log signal-to-noise ratio of 7; we chose it over the value 5 of the paper on the development split because it is more favorable to CFS.
+Our implementations of DiffPath and GEPC on the common denoiser interface were checked against the official code: with the same model, images, and noise, the noise predictions of DiffPath agree at every step to a relative difference of $2\times10^{-4}$, and the GEPC features to $10^{-3}$.
+DiffPath, GEPC, and CFS were evaluated by their authors with one diffusion model shared across ID datasets; here every method uses the model trained on the ID dataset, as \method{} does, so their values are not those of the published tables.
+The two repetitions of EigenScore, in place of the 20 of its paper, do not affect its values: on the three CIFAR-10 pairs evaluated in that paper (SVHN, CIFAR-100, and CelebA as OOD sets; images of the test split), two repetitions give \nAdTwoSvhn, \nAdTwoChund, and \nAdTwoCeleb\% (mean of three noise seeds) and 20 repetitions, at 1,800 passes per image, \nAdTwentySvhn, \nAdTwentyChund, and \nAdTwentyCeleb\%.
+The values of the paper for these pairs (\nAdPubSvhn, \nAdPubChund, and \nAdPubCeleb\%) were obtained with another diffusion model of CIFAR-10 and are not reached with the model used here.
+
+
+\textbf{Confidence intervals.}
+For each ID dataset, the ID images and, separately, the images of each OOD set are resampled with replacement 2,000 times.
+The same resamples are used for all methods, all noise seeds, and all pairs of the ID dataset, so the comparisons are paired and the interval of a mean over pairs accounts for the ID images that the pairs share.
+Differences are computed before rounding and can therefore deviate by 0.1 from the differences of the rounded values in the tables.
+Over the three noise seeds, the mean AUROC of \method{} on the natural OOD sets of the confirmation split is \nOursD\% each time.
+
+\textbf{The trained variant.}
+The variant of \cref{sec:main} keeps a nearest-neighbor term and replaces the reference distance by two classifiers trained on ID images only:
+\begin{equation}
+  s_{\mathrm{trained}}(x)=-d\log r_{(R)}(x)+\log q_{\mathrm{rot}}(\text{unrotated}\mid x)+\log q_{\mathrm{mir}}(\text{unmirrored}\mid x).
+\end{equation}
+The first term is the distance to the $R$-th nearest training image in pooled decoder features, with the dimension $d$ estimated as in \cref{sec:score}; $q_{\mathrm{rot}}$ predicts which of the four rotations by multiples of $90^{\circ}$ was applied to an image, and $q_{\mathrm{mir}}$ whether it was mirrored.
+Both are MLPs with one hidden layer of 512 units on the pooled outputs of the last decoder blocks at full, half, and quarter resolution (global and $2{\times}2$-grid means and standard deviations per channel), trained on rotated and mirrored copies of the bank images (AdamW, learning rate $10^{-3}$, weight decay $10^{-4}$, one-cycle schedule, eight epochs), with a temperature fitted on 5,000 held-out bank images.
+The three terms are added without weights, and the full forward pass is needed.
+On the test split, \method{} wins \nTrainedWinT{} and loses \nTrainedLossT{} of the 51 pairs against this variant; its higher mean (\nOursT\% against \nTrainedT\%) comes from ImageNet-64 (\nOursInT\% against \nTrainedInT\%), whereas the variant is higher on vertically flipped ID images (\nTrainedUdT\% against \nUdT\%).
+
+\textbf{Computation time.}
+The seconds per image in \cref{tab:main} are measured from the preprocessed image to the score (including the nearest-neighbor search and heads such as Gaussian mixtures), on one RTX 2080 Ti, with every network in fp32, and are averaged over the five ID datasets.
+At least 64 training images (a whole number of batches) were passed.
+The prior methods were timed with the batch size of their evaluation and the number of passes given in \cref{tab:main}.
+For NLL, IC, and TT, this is the time of the probability-flow ODE used in the evaluation (Heun's method with 64 steps, i.e., 128 forward and 128 backward passes); for IC, the time of the PNG or JPEG2000 compression is added.
+\method{} and CFS were timed three times with the batch size of the CFS evaluation, and the median is reported.
+\method{} stops the forward pass at $b_2$, whereas CFS runs the full forward pass, as proposed.
+\method{} was evaluated in fp16 but timed in fp32, like the other methods.
+Including the nearest-neighbor search, the inference of \method{} takes the time of \nAllX{} full forward passes (same measurement).
+
+\textbf{Parts of the score.}
+\Cref{tab:parts} separates the contributions of the two descriptors and of the reference distance (bank of 5,000 training images).
+Without the reference distance, each descriptor alone gives about 90\% and their sum \nValNoneOne{} and \nValNoneTwo\% on val1 and val2.
+On val2, the reference distance raises each of the three by 2.9 to 4.6 points.
+On val1, whose OOD datasets are unrelated to the evaluation sets, it raises them by 0.2 to 2.2 points.
+Per ID dataset (\cref{tab:perid}), the reference distance raises CIFAR-10 and ImageNet-64 by 4.2 and 8.5 points on val2, but on val1 it lowers CIFAR-10 by 0.8 points and raises ImageNet-64 by only 0.2; SVHN gains 1.6 and 1.9 points, and CelebA and FashionMNIST are saturated.
+The benefit of the reference distance thus depends on the OOD datasets, as \cref{prop:unit} describes.
+The reference part $s_\tau$ alone, without any distance from the input, separates ID from OOD images with \nValUnitOnlyOne{} and \nValUnitOnlyTwo\%.
+With the reference distance, using only the nearest training image gives \nValRoneTwo\% on val2, uniform averages over the nearest 10, 100, and 1,000 training images give \nValRtenTwo, \nValRhundTwo, and \nValRthouTwo\%, and the sum without the factors $d_j$ gives \nValNoDTwo\% (\cref{tab:val1}).
+
+\begin{table}[!htb]
+  \caption{\textbf{Contributions of the descriptors and of the reference distance.}
+    Mean AUROC (\%) over the natural OOD sets of the five ID datasets (bank of 5,000 training images, noise seed 0).}
+  \label{tab:parts}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{@{}lcccc@{}}
+      \toprule
+      & \multicolumn{2}{c}{Without the reference distance} & \multicolumn{2}{c}{With the reference distance} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+      Descriptors & val1 & val2 & val1 & val2 \\
+      \midrule
+      $f_1$ only & \nValNoneFOne & \nValNoneFTwo & \nValFonlyOne & \nValFonlyTwo \\
+      $f_2$ only & \nValNoneZOne & \nValNoneZTwo & \nValZonlyOne & \nValZonlyTwo \\
+      $f_1$ and $f_2$ (\method) & \nValNoneOne & \nValNoneTwo & \nValTrOne & \nValTrTwo \\
+      \midrule
+      Reference part $s_\tau$ alone & -- & -- & \nValUnitOnlyOne & \nValUnitOnlyTwo \\
+      \bottomrule
+    \end{tabular}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{Effect of the reference distance per ID dataset on val1 and val2.}
+    Mean AUROC (\%) over the natural OOD sets (bank of 5,000 training images, noise seed 0); gain: \method{} minus the no-reference score.}
+  \label{tab:perid}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      & \multicolumn{3}{c}{val1} & \multicolumn{3}{c}{val2} \\
+      \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+      ID dataset & No reference & \method & Gain & No reference & \method & Gain \\
+      \midrule
+      \inputrows{supp_perid.tex}
+    \end{tabular}
+  \end{small}
+\end{table}
+
+\textbf{From CFS-kNN to \method.}
+The no-reference score differs from CFS-kNN in the aggregation (the average of the log-distances to all training images with weights $1/k$ in place of the mean distance to the ten nearest), in the noise ($\sigma_1=0.01$ with one shared draw instead of a log signal-to-noise ratio of 7 with a draw per image), in the descriptor (the block chosen by the readout rule, normalized to unit length, instead of the two blocks of CFS, standardized per dimension), and in the second descriptor $f_2$.
+\Cref{tab:chain} introduces these differences one at a time on the test split; the order of the steps was fixed before the evaluation, and the contribution of a step depends on it.
+Of the \nChRest{} points between CFS-kNN and the no-reference score, the normalization to unit length and the amplitude profile account for \nChNorm{} and \nChZ{} points and the noise for \nChNoise; the aggregation (\nChRank) and the readout block (\nChBlock) do not raise the mean by themselves.
+The block of the rule gains \nChBlockCten{} points on CIFAR-10 and loses \nChBlockIn{} on ImageNet-64, where $f_2$ then adds \nChZIn.
+The reference distance adds the last \nChUnit{} points.
+The precomputation of \method{} takes two forward passes truncated at $b_2$ per training image.
+
+\begin{table}[!htb]
+  \caption{\textbf{From CFS-kNN to \method{} in single steps} (AUROC, \%; test split; mean over the natural OOD sets of each ID dataset and over three noise seeds).
+    Each row changes one element of the row above.
+    $\Delta$: change of the mean.}
+  \label{tab:chain}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccc@{}}
+      \toprule
+      Score & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & Mean & $\Delta$ \\
+      \midrule
+      \inputrows{supp_chain.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Choosing on val1 alone.}
+The descriptors, the form of the score, and $\sigma_1$ were fixed with both val1 and val2 in view.
+The images of val2 are held out from the OOD datasets used for evaluation, so the choices may lean toward the evaluation sets.
+We therefore examined what would have been chosen on val1 alone, which consists only of OOD datasets that are not used for evaluation (\cref{tab:val1}).
+For the reference distance and for the factors $d_j$, the adopted candidate is the best on val1 as well.
+For the descriptors, the neighbor weights, and $\sigma_1$, val1 alone would select another candidate (adding to $f_1$ and $f_2$ the distance at the first encoder block of the same resolution as $b_1$; a uniform average over the nearest 100; $\sigma_1=0.002$).
+The differences from these candidates are \xVoGapMin{} to \xVoGapMax{} points on val1, and on val2 the adopted candidates are higher by \xVoLossMin{} to \xVoLossMax{} points.
+Choosing on val1 alone thus does not yield the same design, but the differences are small.
+We did not evaluate the design chosen on val1 alone on unused images.
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC of the design candidates on val1 and val2} (\%; mean over the five ID datasets; bank of 5,000 training images, noise seed 0).
+    Bold: best within the choice.}
+  \label{tab:val1}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{6pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcc@{}}
+      \toprule
+      Choice & Candidate & val1 & val2 \\
+      \midrule
+      \inputrows{supp_val1.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{The reference distance on val1.}
+On val1, the mean gain from the reference distance is only \nValGainOne{} points (\cref{tab:perid}).
+Per pair (\cref{tab:valpairs}), the reference distance lowers the AUROC on three OOD sets, FGVC-Aircraft, Oxford-IIIT Pets, and STL-10, for CIFAR-10 (by \nVpCAir, \nVpCPets, and \nVpCStl{} points) and for ImageNet-64 (by \nVpIAir, \nVpIPets, and \nVpIStl{} points); on the other \nVpOther{} pairs of val1, it changes the AUROC by $-$\nVpOtherMin{} to $+$\nVpOtherMax{} points.
+The three sets are photographs of classes of CIFAR-10 and ImageNet-1K (airplanes, cats, and dogs; STL-10 is drawn from ImageNet); with SVHN as the ID dataset, the reference distance raises the AUROC on the same three sets (by \nVpSAir, \nVpSPets, and \nVpSStl{} points).
+\Cref{eq:two}, evaluated with the means and variances of $s_r$ and $s_\tau$ on these images, gives the sign of the gain on all \nVpSignOne{} pairs of val1 and all \nVpSignTwo{} pairs of val2 on which the gain exceeds 0.5 points in absolute value.
+On the six pairs, condition \eqref{eq:cond} fails: for ImageNet-64, $m_\tau$ is negative, i.e., these images lie near training images with a larger $\tau$ than the ID images do, and for CIFAR-10, $m_\tau$ is positive but too small to outweigh the variance that the reference part adds.
+The reference distance thus separates images whose content differs from the ID data; on photographs of ID classes it can lower the AUROC.
+
+\begin{table}[!htb]
+  \caption{\textbf{The reference distance on the OOD sets of val1} (bank of 5,000 training images, noise seed 0).
+    No reference: AUROC of the no-reference score (\%).
+    Gain: \method{} minus the no-reference score (points).
+    Eq.: the gain given by \cref{eq:two} from the means and variances of $s_r$ and $s_\tau$.
+    $m_\tau$: difference between the ID and OOD means of the reference part, relative to $\sqrt{v_r}$.
+    Imagenette is a subset of the ID data of ImageNet-64.}
+  \label{tab:valpairs}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccccccccc@{}}
+      \toprule
+      & \multicolumn{4}{c}{CIFAR-10} & \multicolumn{4}{c}{SVHN} & \multicolumn{4}{c}{ImageNet-64} \\
+      \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+      OOD set & No reference & Gain & Eq. & $m_\tau$ & No reference & Gain & Eq. & $m_\tau$ & No reference & Gain & Eq. & $m_\tau$ \\
+      \midrule
+      \inputrows{supp_valpairs.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Confirmation split.}
+The confirmation split consists of 500 images per set, drawn after the method was fixed from images not used before in this study.
+For some sets, however, no unused images remained, and images that had served earlier as test images of other detectors were substituted: the CIFAR-10 test images, the $32{\times}32$ Textures images, the synthetic images, and \nConfReuseChund{} of the 500 CIFAR-100 images.
+These images occur in \nConfReusedPairs{} of the 51 pairs (\nConfReusedNat{} of the 38 natural pairs: all nine with CIFAR-10 as the ID dataset, and CIFAR-10, CIFAR-100, and Textures as OOD sets of SVHN and CelebA).
+On the \nConfFreshPairs{} natural pairs without such images, the mean AUROC, averaged per ID dataset over the four remaining ID datasets, is \nConfFreshOurs\% for \method, \nConfFreshNoUnit\% for the no-reference score, and \nConfFreshPrior\% for CFS-kNN.
+The images of the seven ImageNet-64 pairs, which are among the \nConfFreshPairs, had been scored once before by another detector.
+The evaluations of \cref{app:tf,app:res} on U-ViT, of \cref{app:interv}, and of \cref{app:prop} use confirmation images again, after the evaluation of \cref{sec:main}, and so does the evaluation below, for the ID images.
+
+\textbf{Pairs not used before.}
+After all other evaluations, we evaluated the frozen method once on OOD datasets that had never been paired with the four unsaturated models (\cref{tab:af}): for CIFAR-10, SVHN, and CelebA, the sets iNaturalist, OpenImage-O, NINCO, SSB-hard, SUN \citep{huang2021mos}, and ImageNet-O \citep{hendrycks2021nae} at $32{\times}32$, and for ImageNet-64, SUN and ImageNet-O; the last two had not been used anywhere in this study.
+Each set holds 500 randomly drawn images, preprocessed like the other sets of its resolution; the ID images are those of the confirmation split, and FashionMNIST, on which every row is saturated, is omitted.
+On the \nAfPairs{} pairs, \method{} attains \nAfBurst\% (mean over the four ID datasets), \nAfKnnGap{} points (\nAfKnnGapLo--\nAfKnnGapHi) above CFS-kNN (\nAfKnn\%; CFS \nAfCfs\%): it wins \nAfKnnWin{} pairs and ties two saturated CelebA pairs.
+The reference distance gains \nAfGain{} points (\nAfGainLo--\nAfGainHi): it wins \nAfUnitWin{} pairs, ties the six CelebA pairs, and loses one, ImageNet-64 against SUN (\nAfSunBurst\% against \nAfSunNoUnit\% without the reference distance).
+For ImageNet-64, all four detectors are weak on these two sets (\method{} \nAfInBurst\%, CFS-kNN \nAfInKnn\%).
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC on 20 pairs not used before} (\%; 500 ID and 500 OOD images per pair; mean of three noise seeds).
+    Gain: \method{} minus the no-reference score, with its 95\% CI.
+    Bold: row best.}
+  \label{tab:af}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llccccrl@{}}
+      \toprule
+      ID & OOD & CFS & CFS-kNN & No reference & \method & Gain & 95\% CI \\
+      \midrule
+      \inputrows{supp_af.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+
+\section{Checks on Training Images}
+\label{app:checks}
+
+\textbf{Discriminability by block.}
+\Cref{fig:blk} shows the discriminability of transformed training images block by block.
+The transposition is discriminated at intermediate blocks for every ID dataset.
+The horizontal flip stays near 50\% on CIFAR-10, CelebA, and ImageNet-64, and the rotation by $180^{\circ}$ is hard to discriminate on SVHN.
+
+\textbf{Amplitude profiles.}
+\Cref{fig:prof} shows the amplitudes of ID test images, of transposed training images, and of the natural OOD sets, block by block up to the exit block $b_2$.
+At the three blocks nearest to the input, the amplitudes of transposed training images hardly differ from those of upright training images (by at most \nProfTrEarlyMax{} standard deviations).
+For all five models, the largest deviation occurs at a decoder block, and at that block the amplitudes of OOD images deviate to the same, smaller side.
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_blk}\end{adjustbox}
+  \caption{\textbf{Discriminability of transformed training images, by block} (five ID datasets).
+    Horizontal axis: block, counted from the input; vertical axis: discriminability (one term of \cref{eq:A}, maximum over $R$; 5,000 training images, noise seed 0).
+    Dotted line: readout block $b_1$.}
+  \label{fig:blk}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_prof5}\end{adjustbox}
+  \caption{\textbf{Mean amplitude of each block} (models of the five ID datasets, noise seed 0).
+    The amplitude is defined in \cref{eq:amp}.
+    Top: raw values. Bottom: values standardized with the mean $\bar{a}_b$ and standard deviation $\mathrm{sd}_b$ over the upright training images (the components of $f_2$).
+    Means over 500 ID test images, over the 50,000 transposed training images (10,000 for ImageNet-64), and over 500 images of each OOD set.
+    The right end of the horizontal axis is the exit block $b_2$.
+    Gray dashed line: boundary between encoder and decoder (the middle block where the model has one); dotted line: readout block $b_1$.
+    For the three blocks of SVHN at resolution $1{\times}1$ (the fifth to the seventh), where the amplitude is the same for every image, no point is drawn and the neighboring points are joined by a straight line.}
+  \label{fig:prof}
+\end{figure}
+
+\textbf{Reference distances made by non-symmetries.}
+\Cref{tab:ctrl} lists the reference distances made by transformations that violate the conditions of \cref{thm:perm} (\cref{sec:cause}), and \cref{tab:unitgeo} the reference distances made by geometric means over subsets of the symmetries.
+
+\begin{table}[!htb]
+  \caption{\textbf{Mean AUROC (\%) when the transformation that defines the reference distance is replaced} by transformations that are not symmetries of the square.
+    Values are means over the natural OOD sets (val1, val2; bank of 5,000 training images).
+    Perm.: the transformation is a pixel permutation. Adj.: it preserves adjacency.
+    Eq.\,\eqref{eq:two}: its value with the per-pair means and variances, averaged over the pairs of val2.
+    $m_\tau/\!\sqrt{v_r}$: as in \cref{tab:unit}.
+    Var.: ratio $(v_r+v_\tau+2c)/v_r$ of the variances of $s_r+s_\tau$ and $s_r$, averaged over the pairs; the last two columns are means over pairs and do not combine into the AUROC of a single pair.
+    For the three color rows the last three columns were not measured.}
+  \label{tab:ctrl}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccc@{}}
+      \toprule
+      Source of the reference distance & Perm. & Adj. & val1 & val2 & Eq.\,\eqref{eq:two} & $m_\tau/\!\sqrt{v_r}$ & Var. \\
+      \midrule
+      \inputrows{tab_ctrl.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{Reference distances made by geometric means over subsets of the symmetries.}
+    Columns as on the right of \cref{tab:unit}, of which these two rows are a continuation.}
+  \label{tab:unitgeo}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccc@{}}
+      \toprule
+      Reference distance & val1 & val2 & $m_\tau/\!\sqrt{v_r}$ & test \\
+      \midrule
+      \inputrows{supp_unit_geo.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{The input is not transposed.}
+If the input is transposed and passed a second time, and its own transposition distance is used as the reference distance, the AUROC is \nValOwnOne{} and \nValOwnTwo\% on val1 and val2, below \method{} under the same conditions (\nValFullTrOne{} and \nValFullTrTwo\%).
+For this comparison alone, the bank has the size used for the main results (50,000 training images; 10,000 for ImageNet-64), so the values of \method{} differ slightly from those of \cref{tab:unit}, obtained with a bank of 5,000 images (\nValTrOne{} and \nValTrTwo\%).
+The transposition distance is a property of the ID distribution; a displacement measured on an OOD input does not express it.
+
+
+\FloatBarrier
+\section{All Results}
+\label{app:all}
+
+We list the values for all 51 pairs.
+\Cref{tab:pairsc} gives the AUROC and FPR95 on the confirmation split.
+\Cref{tab:pairst,tab:pairsf} give the AUROC and FPR95 on the test split, including the ten prior detectors and the trained variant.
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC and FPR95 for all 51 pairs on the confirmation split} (\%; mean of three noise seeds).
+    \colorbox{firstblue}{Blue}: \method{} exceeds the value by at least 0.05 points and the 95\% CI of the difference excludes zero.
+    \colorbox{lossred}{Red}: \method{} is below the value by the same criterion (no such pair among the 51).
+    $\S$: the horizontal flip is not counted among the 51 pairs.}
+  \label{tab:pairsc}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.84}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccp{2mm}cccc@{}}
+        \toprule
+        & & \multicolumn{4}{c}{AUROC} & & \multicolumn{4}{c}{FPR95} \\
+        \cmidrule(lr){3-6}\cmidrule(l){8-11}
+        ID & OOD & \method{} & No reference & CFS & CFS-kNN & & \method{} & No reference & CFS & CFS-kNN \\
+        \midrule
+        \inputrows{supp_pairs_conf.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC for all 51 pairs on the test split} (\%).
+    \method, no reference, GEPC, EigenScore, CFS, CFS-kNN, and Trained are means of three noise seeds; the others are single runs.
+    $\dagger$: best of the ten prior methods for the pair.
+    Bold: highest among \method{} and the ten prior methods.
+    \colorbox{lossred}{Red}: the prior method exceeds \method{} by at least 0.05 points (without a confidence interval).
+    Trained: the variant that trains two MLPs to predict rotations and reflections (not counted among the prior methods).}
+  \label{tab:pairst}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{0.84}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccccccccccc@{}}
+        \toprule
+        & & & & \multicolumn{10}{c}{Prior methods on the same diffusion models} & \\
+        \cmidrule(lr){5-14}
+        ID & OOD & \method{} & No reference & \nPriorHead & Trained \\
+        \midrule
+        \inputrows{supp_pairs_test.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{FPR95 for all 51 pairs on the test split} (\%; lower is better).
+    Columns as in \cref{tab:pairst}.}
+  \label{tab:pairsf}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{3.6pt}\renewcommand{\arraystretch}{0.84}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}llccccccccccccc@{}}
+        \toprule
+        & & & & \multicolumn{10}{c}{Prior methods on the same diffusion models} & \\
+        \cmidrule(lr){5-14}
+        ID & OOD & \method{} & No reference & \nPriorHead & Trained \\
+        \midrule
+        \inputrows{supp_pairs_testf.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+
+\FloatBarrier
+\section{The Benchmark and the Shared Models of Published Tables}
+\label{app:pub}
+
+DiffPath, GEPC, and CFS were evaluated by their authors with one diffusion model shared across the ID datasets, on a common benchmark: CIFAR-10, SVHN, and CelebA as ID datasets and, for each, the other two, CIFAR-100, and Textures as OOD sets (twelve pairs; GEPC reports the nine without Textures).
+To compare on this footing, we ran \method{} on this benchmark with two shared models: the CelebA model released with DiffPath \citep[an improved DDPM;][]{nichol2021improved}, for which DiffPath, GEPC, and CFS report results, and the EDM model of CIFAR-10 of the main text; the CFS paper reports results for an EDM model of CIFAR-10.
+\method{} is unchanged: for each ID dataset, the bank holds 50,000 of its training images passed through the shared model, and the blocks follow from these images by the rules of \cref{sec:blocks}.
+We use the full test sets (10,000 CIFAR-10, 26,032 SVHN, 19,962 CelebA, 10,000 CIFAR-100, and 5,640 Textures images); the published tables do not state their sizes.
+On the same images, we ran DiffPath with its six statistics, and CFS with both heads at the noise level of its paper (a log signal-to-noise ratio $\lambda=5$) and at that of the main text ($\lambda=7$).
+The evaluation was run once, after the configuration and the published values had been recorded.
+
+\textbf{Results.}
+Our runs of the prior methods agree with the published rows (\cref{tab:ag}): DiffPath attains \nAgCelDp\% on its CelebA model (published \nAgCelPubDiffPathSix\%), and CFS at $\lambda=5$ attains \nAgCtenCfsFive\% on the CIFAR-10 model (published \nAgCtenPubCFS\%) and \nAgCtenKnnFive\% with its kNN head (published \nAgCtenPubCFSkNN\%); every pair of the two rows published per pair is within 0.4 points.
+With the CelebA model, \method{} attains \nAgCelBurst\%, above the published values of DiffPath, GEPC (\nAgCelPubGepcNine\% on nine pairs, on which \method{} attains \nAgCelBurstNine\%), and CFS (\nAgCelPubCfs\%), and above the strongest row run here, CFS-kNN at $\lambda=7$ (\nAgCelKnnSeven\%; difference \nAgCelGapKnnSeven{} points, 95\% CI \nAgCelGapKnnSevenLo--\nAgCelGapKnnSevenHi).
+With the CIFAR-10 model, \method{} attains \nAgCtenBurst\%, \nAgCtenGapKnnFiveAbs{} points (\nAgCtenGapKnnFiveLo--\nAgCtenGapKnnFiveHi) above the kNN head of CFS at $\lambda=5$ and \nAgCtenGapKnnSevenAbs{} points above it at $\lambda=7$; the mean over the ID datasets of the worst pair is \nAgCtenBurstWorst\%, against \nAgCtenKnnFiveWorst\%.
+On CIFAR-10 against CelebA, where CFS is below chance (\nAgCtenCelebaCfs\%), \method{} attains \nAgCtenPairCtenCeleba\%.
+
+\textbf{The reference distance with a shared model.}
+A shared model is not trained on the ID data; the reference distance then measures how the model of another dataset responds to the transposition of the ID images, which the analysis of \cref{sec:theory} does not cover.
+With the CIFAR-10 model, the reference distance adds \nAgCtenGapNoUnitAbs{} points on the mean (\nAgCtenGapNoUnitLo--\nAgCtenGapNoUnitHi), nearly all of it on CIFAR-10, the dataset of the model (against CelebA from \nAgCtenCelebaNoUnit{} to \nAgCtenPairCtenCeleba\%, and against CIFAR-100 from \nAgCtenChundNoUnit{} to \nAgCtenPairCtenChund\%).
+With the CelebA model, it adds only \nAgCelGapNoUnitAbs{} points (\nAgCelGapNoUnitLo--\nAgCelGapNoUnitHi): it raises three SVHN pairs by \nAgCelUnitGainMin{} to \nAgCelUnitGainMax{} points and lowers three CIFAR-10 pairs by \nAgCelUnitLossMin{} to \nAgCelUnitLossMax.
+On CIFAR-10 against CIFAR-100 with the CelebA model, \method{} (\nAgCelPairCtenChund\%) is below CFS-kNN (\nAgCelChundKnnFive\% at $\lambda=5$).
+The transposition-only readout rule (\cref{sec:general}) selects another block for \nAgRuleDiff{} of the six combinations of ID dataset and model, among them CelebA with its own model; the mean changes by at most \nAgRuleMaxDiff{} points.
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC on the benchmark of published tables, with a diffusion model shared across the ID datasets} (\%; full test sets; mean of three noise seeds).
+    $\dagger$: values published in the cited paper for a shared model of the same dataset and family (GEPC: nine pairs, their mean in parentheses; the kNN head of CFS: mean only).
+    Bold: best of the rows run here.
+    DTD: Textures.}
+  \label{tab:ag}
+  \centering
+  \begin{scriptsize}
+    \setlength{\tabcolsep}{3.4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccccccc@{}}
+      \toprule
+      & \multicolumn{4}{c}{ID: CIFAR-10} & \multicolumn{4}{c}{ID: SVHN} & \multicolumn{4}{c}{ID: CelebA} & \\
+      \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+      Method & SVHN & CelebA & C-100 & DTD & C-10 & CelebA & C-100 & DTD & C-10 & SVHN & C-100 & DTD & Mean \\
+      \midrule
+      \inputrows{supp_ag.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{scriptsize}
+\end{table}
+
+\FloatBarrier
+\section{ImageNet-1K and LSUN at $256{\times}256$}
+\label{app:res}
+
+\subsection{ImageNet-1K with ADM}
+
+The five ID datasets of the main text have resolutions of at most $64{\times}64$.
+Here the ID dataset is ImageNet-1K at $256{\times}256$, with the unconditional ADM model \citep{dhariwal2021adm}, used with its public weights in fp16.
+The configuration of \method{} was chosen by the rules of the main text (\cref{sec:blocks}, \cref{app:models}) from training images only and was fixed before the evaluation.
+$b_1$ is block \nUtU{} of \nUtNb, counted from the input (decoder, $\nUtResU{\times}\nUtResU$), and $b_2$ is block \nUtX; the bank holds 10,000 training images, and $d_1=\nUtDf$, $d_2=\nUtDz$.
+The discriminability of the transposition at $b_1$ is \nUtTrU\%, far below that of the five models of the main text (\nAucTrMin--\nAucTrMax\%).
+The OOD sets are the near sets (SSB-hard, NINCO) and far sets (iNaturalist, Textures, OpenImage-O) of OpenOOD v1.5 \citep{zhang2023openood}; images are resized to a shorter side of 256 pixels and center-cropped.
+
+\textbf{Baselines.}
+Five of the prior detectors of the main text were run on the same model.
+Their settings are those of \cref{app:models} transferred to this model; none was tuned on OOD images.
+CFS \citep{rouzoumka2026cfs} follows the same procedure as in the main text, with its hooks re-selected on this model (fp32).
+The MSMA-style detector \citep{mahmood2021msma} uses the denoising residuals at ten geometrically spaced noise levels ($\sigma=2$ to $0.02$, instead of the twenty levels of \cref{app:models}), and DiffPath \citep{heng2024diffpath} six statistics at ten DDIM steps ($t=0,100,\ldots,900$); both are scored by a Gaussian mixture fitted to 2,500 training images (the official grid search selected 50 components).
+GEPC \citep{alexis2026gepc} was fitted to 128 training images with its official $256{\times}256$ setting; its four SNR levels correspond to $t=\nUtGepcT$ in the 1,000-step schedule of this model, of which its ID-only selection kept $t=\nUtGepcKept$.
+We drew 1,000 images at random from each set and evaluated all methods on the same images.
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC and FPR95 on ImageNet-1K at $256{\times}256$} (\%; FPR95: lower is better).
+    1,000 images per set, the same for all methods.
+    \method, no reference, and CFS are means of three noise seeds; the others are single runs.
+    $\dagger$: best prior value in the column; \colorbox{firstblue}{\textbf{shaded bold}}: \method{} matches or exceeds it.
+    Passes: network evaluations per image ($\ddagger$: time of the pass truncated at $b_2$ relative to one full pass).
+    s/img: seconds per image from the preprocessed image to the score (including the nearest-neighbor search and the Gaussian mixtures), timed on one RTX 2080 Ti with every network in fp16 (the AUROC of CFS was computed in fp32), batch size 8 (1 for GEPC), on 64 training images.}
+  \label{tab:u256}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{3.6pt}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}lccccccccccc@{}}
+        \toprule
+        & \multicolumn{3}{c}{near} & \multicolumn{4}{c}{far} & \multicolumn{2}{c}{FPR95} & & \\
+        \cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}
+        Method & SSB-hard & NINCO & Mean & iNaturalist & Textures & OpenImage-O & Mean & near & far & Passes & s/img \\
+        \midrule
+        \inputrows{supp_u256.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+\method{} exceeds the five prior methods on the near and far averages and on FPR95; the only column in which a prior method is higher is OpenImage-O (CFS; \cref{tab:u256}).
+The 95\% CIs of the differences from the closest prior method (paired bootstrap over images) are [\nUtCiKnnNearLo, \nUtCiKnnNearHi] points on the near sets, against CFS-kNN, and [\nUtCiDiagFarLo, \nUtCiDiagFarHi] points on the far sets, against CFS; both exclude zero.
+The time per image is \nUtSecBurst{} seconds, about one third of that of CFS, which runs the full forward pass, and \nUtRatioMin{} to \nUtRatioMax{} times shorter than that of the three methods that need ten or more network evaluations.
+
+On all images (\nUtFullNid{} ID images and \nUtFullNoodMin{} to \nUtFullNoodMax{} images per OOD set; three noise seeds), \method{} reaches \nUtFullNear\% on the near sets and \nUtFullFar\% on the far sets (no reference: \nUtFullNuNear\% and \nUtFullNuFar\%); the 95\% CIs of the gain from the reference distance are [\nUtFullGainNearLo, \nUtFullGainNearHi] and [\nUtFullGainFarLo, \nUtFullGainFarHi] points.
+Even on this model, where the transposition is hardly discriminable, the reference distance improves on the no-reference score; the values of CFS and CFS-kNN on the same images are those of \cref{tab:gen}.
+Excluding the images used earlier at this resolution leaves the values unchanged (\nUtFreshNear\% and \nUtFreshFar\%), and varying the bank from 1,000 to 100,000 images keeps the near average within \nUtBankNearMin--\nUtBankNearMax\% and the far average within \nUtBankFarMin--\nUtBankFarMax\% (noise seed 0; without the reference distance, the far average falls from \nUtBankNuFarFirst\% to \nUtBankNuFarLast\%).
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_amp256}\end{adjustbox}
+  \caption{\textbf{Mean amplitude of each block for the ImageNet-1K model at $256{\times}256$} (1,000 images per set, noise seed 0).
+    The amplitude is defined in \cref{eq:amp}.
+    (a) Raw values. (b) Values standardized with the mean $\bar{a}_b$ and standard deviation $\mathrm{sd}_b$ over 10,000 upright training images (the components of $f_2$).
+    The right end of the horizontal axis is the exit block $b_2$.
+    Gray dashed line: middle block (block \nUtAmpMid; encoder to its left, decoder to its right); dotted line: readout block $b_1$.
+    Near: mean of SSB-hard and NINCO; far: mean of iNaturalist, Textures, and OpenImage-O.}
+  \label{fig:amp256}
+\end{figure}
+
+\Cref{fig:amp256} shows the amplitude of each block.
+Transposed ID images almost coincide with ID images in the encoder (the standardized values differ by at most \nUtAmpTrEnc) and deviate in the second half of the decoder (by up to \nUtAmpTrDec).
+OOD images have smaller amplitudes than ID images at almost every block.
+
+\textbf{On SSB-hard.}
+The images of SSB-hard all have a shorter side of at most \nUtSsbShortMax{} pixels and are enlarged by the preprocessing (\nUtInShortGe\% of the ID images have at least 256 pixels).
+A logistic regression on nine file attributes (shorter side, longer side, JPEG quality, etc.; five-fold cross-validation) alone separates SSB-hard from the ID images with an AUROC of \nUtProbeSsb\% (\nUtProbeMin--\nUtProbeMax\% for the other four sets).
+When all images, including the bank, are first reduced to $128{\times}128$ and enlarged again, the AUROC of \method{} on SSB-hard drops from \nUtHalfSsbNone\% to \nUtHalfSsb\%, whereas on NINCO it hardly changes (\nUtHalfNincoNone\% to \nUtHalfNinco\%; 5,000 images per set).
+Part of the value on SSB-hard thus reflects traces of the enlargement rather than content.
+
+\subsection{LSUN Bedroom with Matched Provenance}
+
+The OOD sets of ImageNet-1K differ from the ID images in size and compression, and a detector may pick up these differences (SSB-hard above).
+We therefore also compare on pairs in which ID and OOD images come from the same source in the same format.
+The ID dataset is LSUN bedroom \citep{yu2015lsun}, with the public ADM model.
+The bank holds 10,000 training images, the ID test images are the 300 validation images, and the OOD sets are the 300 validation images of each of six other indoor categories of LSUN (classroom, conference room, dining room, kitchen, living room, restaurant).
+All images are JPEG files with a shorter side of 256 pixels and the same quantization tables (quality \xLbQual) and chroma subsampling; a logistic regression on the file attributes alone (shorter side, longer side, quality, etc.) separates the OOD sets from the ID images with AUROCs of \xLbProvMin{} to \xLbProvMax\%.
+The readout and exit blocks were chosen from training images by the rules of the main text (decoder blocks at $8{\times}8$ and $16{\times}16$).
+For CFS, the hooks were re-selected on this model.
+As controls, all images, including the bank, were reduced to 128 or 64 pixels and enlarged back to 256, or converted to grayscale, for all methods.
+These test images had been used earlier to evaluate other detectors; the reference distance made by the transposition was applied to them for the first time in this evaluation.
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC and FPR95 on LSUN bedroom} ($256{\times}256$, ADM; \%; mean of three noise seeds).
+    OOD: six other indoor categories of LSUN (300 images each).
+    Images: processing applied to all images (bank, ID, and OOD).
+    V-flip: AUROC against vertically flipped ID images.
+    Last column: \method{} minus the row, on the mean over the six sets (95\% CI).}
+  \label{tab:lsun}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccl@{}}
+      \toprule
+      Images & Method & Mean of six & V-flip & FPR95 & \method{} $-$ row \\
+      \midrule
+      \inputrows{supp_lsun.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+On the original images, \method{} reaches \xLbBurst\%, \xLbGap{} points (95\% CI \xLbGapLo--\xLbGapHi) above the no-reference score (\xLbNounit\%), \xLbGapCfs{} points above CFS (\xLbCfs\%), and \xLbGapCfsKnn{} points above CFS-kNN (\xLbCfsKnn\%; \cref{tab:lsun}).
+Under every control, \method{} does not decrease (\xLbCtlMin--\xLbCtlMax\%) and the order of the three is unchanged; the two heads of CFS reach \xLbCfsCtlMin--\xLbCfsCtlMax\% under the controls.
+The descriptor $f_1$ alone gives \xLbFonly\% on the original images, higher than the sum (difference \xLbGapFonly{} points).
+The six indoor categories are close to bedrooms: the AUROC per pair ranges from \xLbPairMin\% (living room) to \xLbPairMax\% (classroom), and FPR95 is \xLbFpr\%, much higher than for the ID datasets at resolutions of at most 64.
+
+\subsection{LSUN Cat and Horse}
+
+We ran the same comparison with the public ADM models of LSUN cat and LSUN horse.
+The bank holds 10,000 images of the category, the ID test images are another 1,000, and the OOD sets are six other object categories of LSUN (1,000 images each; 958 for sheep).
+The images were taken at equally spaced positions of the public databases and preprocessed as for the training of ADM (resized to a shorter side of 256 pixels and center-cropped); the bank and the ID test images come from different positions of the database.
+The object categories of LSUN have no split that is unused for training, so the ID test images were used to train the ADM (they are not in the bank), unlike for bedroom; the condition is the same for all methods.
+The shorter side of the files alone separates ID from OOD images with AUROCs of \xAbFactShortMin{} to \xAbFactShortMax\%, but their number of bits per pixel does so with up to \xAbFactBppMax\%: the provenance of these sets is not matched as it is for bedroom, and differences in compression may contribute to the values of all methods.
+The readout and exit blocks were chosen per model from the bank images by the rules of the main text (decoder blocks at resolutions \xAbCatUres{} and \xAbCatXres{} for cat, \xAbHorseUres{} and \xAbHorseXres{} for horse).
+For CFS, the hooks were re-selected per model.
+The downscaling and grayscale controls were not run.
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC and FPR95 on LSUN cat} ($256{\times}256$, ADM; \%; mean of three noise seeds).
+    OOD: six other object categories of LSUN.
+    V-flip: AUROC against vertically flipped ID images.
+    Last column: \method{} minus the row, on the mean over the six sets (95\% CI).}
+  \label{tab:abcat}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccc@{\hspace{2mm}}l@{}}
+      \toprule
+      Method & dog & horse & cow & sheep & bird & car & Mean & V-flip & FPR95 & \method{} $-$ row \\
+      \midrule
+      \inputrows{supp_ab_cat.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC and FPR95 on LSUN horse} ($256{\times}256$, ADM; \%; mean of three noise seeds).
+    Columns as in \cref{tab:abcat}.}
+  \label{tab:abhorse}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccc@{\hspace{2mm}}l@{}}
+      \toprule
+      Method & cat & dog & cow & sheep & bird & car & Mean & V-flip & FPR95 & \method{} $-$ row \\
+      \midrule
+      \inputrows{supp_ab_horse.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+On the horse model, \method{} reaches \xAbHorseBurst\%, above the no-reference score (\xAbHorseNounit\%) and CFS (\xAbHorseCfs\%; differences \xAbHorseGapNounit{} and \xAbHorseGapCfs; \cref{tab:abhorse}); it does not differ from CFS-kNN (\xAbHorseCfsKnn\%; \xAbHorseGapCfsKnn).
+On the cat model, \method{} reaches \xAbCatBurst\%, which does not differ from the no-reference score (\xAbCatNounit\%) or from CFS (\xAbCatCfs\%; \xAbCatGapNounit{} and \xAbCatGapCfs), and is below CFS-kNN (\xAbCatCfsKnn\%; \xAbCatGapCfsKnn; \cref{tab:abcat}).
+On both models, $f_2$ alone (\xAbHorseZonly\% and \xAbCatZonly\%) is higher than the sum.
+On vertically flipped ID images, \method{} (\xAbHorseUd\% and \xAbCatUd\%) exceeds both heads of CFS (at most \xAbHorseUdCfs\%) on both models.
+
+\textbf{The readout block of the cat model.}
+The reference distance presumably fails on the cat model because the transposition is not discriminable at the readout block.
+The rule chooses the block with the highest discriminability averaged over the seven symmetries (\cref{sec:blocks}).
+The block chosen for the cat model, a decoder block at resolution 128, has an average of \xAbCatAU\% and discriminates the horizontal flip at \xAbCatHflipU\%, but the transposition, which defines the reference distance, at only \xAbCatTranspU\%.
+The descriptor $f_1$ of this block alone gives \xAbCatFonly\% and hardly separates the OOD sets.
+The exit block becomes the last block, at resolution 256, so the forward pass is not truncated.
+The block chosen for the horse model, at resolution 32, discriminates the transposition at \xAbHorseTranspU\%.
+For bedroom, the AUROC against horizontally flipped ID images is 49 to 50\% for every method.
+The images of the object categories are distributed as WebP files and are reduced by the preprocessing, whereas the bedroom images are JPEG files with a shorter side of 256 pixels and are not reduced; we did not investigate why the horizontal flip is discriminable.
+On the cat model, the discriminability of the transposition is at most \xAbCatTmax\% at every block.
+
+\subsection{A Transposition-Only Readout Rule on Three DDPM Models}
+
+The failure on LSUN cat suggests another readout rule: choose the block with the highest discriminability of the transposition alone, which defines the reference distance, instead of the average over the seven symmetries.
+Like the rule of the main text, it depends on bank images only.
+For four of the five models of the main text, it selects the same block, and for CelebA the adjacent block of the same resolution (\cref{app:models}).
+According to the stored discriminabilities, it also selects the same block for EDM2, DiT, and ADM on LSUN horse, and another block for ADM on ImageNet-1K, LSUN bedroom, and LSUN cat and for U-ViT (of the five earlier models with another block, three are evaluated with this rule at the end of this section).
+We fixed this rule and then evaluated it on three models and on images that had not been used in this study: the public DDPM models \citep{ho2020ddpm} of LSUN church, bedroom, and cat at resolution 256.
+The bank holds 10,000 images and the ID test images are another 1,000; the OOD sets are nine other categories of LSUN for church and bedroom and six other object categories for cat (1,000 images each).
+None of these images had been used in an earlier evaluation or during development.
+The ID test images were used to train the diffusion models (for church, we also evaluated on the 300 validation images, which were not).
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC and FPR95 of three DDPM models with the transposition-only readout rule} ($256{\times}256$; \%; mean of three noise seeds).
+    Mean: over the OOD sets (nine for church and bedroom, six for cat).
+    Range: lowest and highest AUROC over the sets.
+    V-flip: AUROC against vertically flipped ID images.
+    Last column: \method{} minus the row, on the mean (95\% CI).}
+  \label{tab:ac}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llccccl@{}}
+      \toprule
+      ID & Method & Mean & Range & V-flip & FPR95 & \method{} $-$ row \\
+      \midrule
+      \inputrows{supp_ac.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+The discriminability of the transposition at the chosen block is \xAcChurchTU\% for church, \xAcBedroomTU\% for bedroom, and \xAcCatTU\% for cat.
+On church, \method{} reaches \xAcChurchBurst\%, above the no-reference score (\xAcChurchNounit\%), CFS (\xAcChurchCfs\%), and CFS-kNN (\xAcChurchCfsKnn\%); the differences are \xAcChurchGapNounit, \xAcChurchGapCfs, and \xAcChurchGapCfsKnn{} (\cref{tab:ac}).
+On bedroom, too, \method{} (\xAcBedroomBurst\%) is above the three (\xAcBedroomNounit, \xAcBedroomCfs, and \xAcBedroomCfsKnn\%; differences \xAcBedroomGapNounit, \xAcBedroomGapCfs, and \xAcBedroomGapCfsKnn).
+On cat, \method{} reaches \xAcCatBurst\%; its difference from the no-reference score (\xAcCatNounit\%) is \xAcCatGapNounit, from CFS (\xAcCatCfs\%) \xAcCatGapCfs, and from CFS-kNN (\xAcCatCfsKnn\%) \xAcCatGapCfsKnn: the reference distance adds nothing, and \method{} is below both heads of CFS.
+As on the ADM model of cat (at most \xAbCatTmax\%), the transposition is hardly discriminable at any block (at most \xAcCatTU\%).
+A low discriminability does not, however, imply that the reference distance fails: on the ADM model of ImageNet-1K, the reference distance improves on the no-reference score although the discriminability at $b_1$ is only \nUtTrU\%.
+On church, the order is the same when the validation images, which were not used for training, serve as ID images (\method{} \xAcChurchValBurst\%, no reference \xAcChurchValNounit\%, CFS \xAcChurchValCfs\%, CFS-kNN \xAcChurchValCfsKnn\%).
+On church, $f_1$ alone (\xAcChurchFonly\%) is slightly higher than the sum (difference \xAcChurchGapFonly).
+
+
+\textbf{Earlier models under this rule.}
+For three of the five earlier models on which the two rules select different blocks, we afterwards evaluated the transposition-only rule on the images of their first evaluation (\cref{tab:ah}); the images had been used, but the rule depends on bank images only and leaves nothing to choose.
+For CelebA (all test images; \cref{app:pub}), the AUROC stays at \nAgCelOwnT\%.
+For U-ViT, \method{} rises from \nAhUvitMain{} to \nAhUvitBurst\%, with a gain from the reference distance of \nAhUvitGain{} points (\nAhUvitGainLo--\nAhUvitGainHi); when the pass is truncated at the new readout block, which lies in the second half of the network, \method{} attains \nAhUvitTrunc\% and the gain is \nAhUvitTruncGain{} points, whereas at the block of the main rule it was \nAhUvitTruncGainMain{} (\cref{app:tf}).
+For ADM on LSUN cat, the new block discriminates the transposition at \nAhCatT\% instead of \nAhCatTMain\%, and \method{} attains \nAhCatBurst\% instead of \nAhCatMain\%: it is no longer below CFS-kNN (\nAhCatKnn\%; difference \nAhCatKnnGap{} points, 95\% CI \nAhCatKnnGapLo{} to \nAhCatKnnGapHi), but the gain from the reference distance (\nAhCatGain{} points, \nAhCatGainLo{} to \nAhCatGainHi) is not significant, and $f_2$ alone (\nAhCatZ\%) remains above the sum.
+ADM on ImageNet-1K and on LSUN bedroom were not evaluated with this rule.
+
+\begin{table}[!htb]
+  \caption{\textbf{The two readout rules on three earlier models} (AUROC, \%; the images of the first evaluation of each model; mean of three noise seeds).
+    $T_{b_1}$: discriminability of the transposition at the chosen block.
+    Gain: \method{} minus the no-reference score, with its 95\% CI.
+    The CFS-kNN column does not depend on the rule.}
+  \label{tab:ah}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccrlc@{}}
+      \toprule
+      Model & Rule & $T_{b_1}$ & No reference & \method & Gain & 95\% CI & CFS-kNN \\
+      \midrule
+      \inputrows{supp_ah.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\FloatBarrier
+\section{Latent-Space Models and Transformers}
+\label{app:tf}
+
+\textbf{Models.}
+The five models of the main text and the ADM models of \cref{app:res} are pixel-space U-Nets.
+Here we examine the three remaining combinations.
+(i) A latent-space U-Net: EDM2-XS \citep[unconditional, ImageNet-512;][]{karras2024edm2}; images are center-cropped to 512 pixels, and the posterior mean of the VAE \citep{rombach2022ldm} used to train EDM2 is the latent representation ($4{\times}64{\times}64$).
+(ii) A latent-space transformer: DiT-XL/2 \citep[ImageNet-256;][]{peebles2023dit}; as the class condition we give the unconditional side of classifier-free guidance (the null class), and the latent representation is $4{\times}32{\times}32$.
+(iii) A pixel-space transformer: U-ViT-S/2 \citep[unconditional, CIFAR-10;][]{bao2023uvit}.
+All are public weights, used unchanged.
+For the latent-space models, the transposition is applied to the pixels before encoding, and the noise ($\sigma_1=0.01$; one draw shared by all images) is added to the latent representation.
+The score is that of the main text.
+
+\textbf{Configuration.}
+The bank holds the 10,000 training images of \cref{app:res} for EDM2 and DiT and the 50,000 training images of CIFAR-10 for U-ViT.
+The readout block $b_1$ was chosen from training images only by the rule of the main text: block \xEdmU{} of \xEdmNb{} for EDM2 (discriminability of the transposition at $b_1$: \xEdmTrU\%), block \xDitU{} of \xDitNb{} for DiT, and block \xUvitU{} of \xUvitNb{} for U-ViT.
+For EDM2, the rule of the main text gives block \xEdmX{} as the exit block $b_2$.
+Transformers have no resolution stages, so we report two configurations for them: reading up to the last block, and truncating at $b_1$.
+
+\textbf{Evaluation.}
+The three models with ImageNet-1K as the ID dataset are evaluated on the near and far sets of OpenOOD v1.5, as in \cref{app:res}: ADM and DiT on all images (\xDitNid{} ID images and \xDitNoodMin{} to \xDitNoodMax{} images per OOD set), EDM2 on \xEdmN{} images per set.
+U-ViT is evaluated on the CIFAR-10 confirmation split of the main text (500 images per set), after the evaluation of \cref{sec:main}.
+All values are means of three noise seeds, and the 95\% CIs of the differences come from a paired bootstrap over images (2,000 resamples).
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC on latent-space models and transformers} (\%).
+    Exit: last block read by the amplitude profile $f_2$ ($b_2$: rule of the main text; last: the last block; $b_1$: the readout block).
+    Gain: \method{} minus the no-reference score.
+    V-flip: AUROC against vertically flipped ID images.
+    ADM is the model of \cref{app:res} (values on all images).}
+  \label{tab:tf}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccclcc@{}}
+      \toprule
+      & & & & & & & \multicolumn{2}{c}{V-flip} \\
+      \cmidrule(lr){8-9}
+      Model (space, architecture, resolution) & Exit & OOD & No reference & \method & Gain & 95\% CI & No reference & \method \\
+      \midrule
+      \inputrows{supp_tf.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+With the configuration of the main text (U-Nets) and when reading up to the last block (transformers), the reference distance raises the AUROC on both the near and the far sets (\cref{tab:tf}).
+The gain is largest on the far sets of DiT and of EDM2.
+When the pass is truncated at $b_1$, the interval of the gain includes zero on the near sets of DiT and for U-ViT.
+Differences in orientation show in the amplitudes of the blocks after $b_1$ (\cref{sec:blocks}); in transformers, too, the reference distance is effective when these are read.
+
+\textbf{A rule that chooses the exit from training images alone.}
+To decide between the two configurations of the transformers from training images alone, we applied the readout rule of \cref{eq:A} to $f_2$.
+Each block from $b_1$ onward is a candidate exit, and the candidate is chosen that maximizes the AUROC with which the amplitude profile up to it separates transformed training images from upright ones (mean over the seven symmetries, maximum over $R$).
+For four of the five U-Nets of the main text, this rule selects a block within two blocks of the $b_2$ of the main text.
+For ImageNet-64 and EDM2, this AUROC is close to 50\% for every candidate (at most \xRuleDMaxIn\% and \xRuleDMaxEdm\%), and the block after $b_1$ is selected.
+For U-ViT the rule selects block \xUvitXd{} (maximum \xRuleDMaxUvit\%), and for DiT it selects $b_1$ itself (maximum \xRuleDMaxDit\%).
+For models in which the amplitude profile alone hardly discriminates orientation, this rule is unreliable.
+
+\begin{table}[!htb]
+  \caption{\textbf{Exits of the transformers, compared on images not used at that resolution.}
+    AUROC (\%).
+    The second OOD set is iNaturalist for U-ViT and Places365 for DiT.
+    Gain: \method{} minus the no-reference score, on the mean over the two OOD sets.}
+  \label{tab:fresh}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccccl@{}}
+      \toprule
+      & & \multicolumn{2}{c}{OpenImage-O} & \multicolumn{2}{c}{Second set} & & \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+      Model & Exit & No reference & \method & No reference & \method & Gain & 95\% CI \\
+      \midrule
+      \inputrows{supp_fresh.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Check on unused images.}
+The two exit configurations of the transformers were compared on the images of \cref{tab:tf}, so \cref{tab:fresh} repeats the comparison on images not used before at that resolution.
+For U-ViT, the ID images are the 2,000 images of CIFAR-10.1 \citep{recht2018cifar101}, and the OOD sets are 1,763 images of OpenImage-O and 2,000 images of iNaturalist.
+For DiT, the ID images are 5,000 validation images of ImageNet-1K, and the OOD sets are 1,763 images of OpenImage-O and 5,000 images of Places365.
+The interval of the gain from the reference distance lies above zero for every configuration.
+For U-ViT, the reference distance helps even when the pass is truncated at $b_1$, but the AUROC is higher when reading up to the last block.
+For DiT, the AUROC against Places365 is below 50\% for every configuration (\xFreshDitPlB\% when reading up to the last block; \xFreshDitPlN\% without the reference distance), and the reference distance lowers it there: in the descriptors of DiT, the Places365 images are closer to the training images than the ImageNet-1K validation images are.
+
+\textbf{Computation time.}
+Measured on one RTX 2080 Ti (U-ViT in fp32; for DiT and EDM2, the denoiser in fp16 and the VAE in fp32), the time per image from the preprocessed image to the score is \xSecUvit{} ms for U-ViT (\xFracUvit{} times one forward pass), \xSecDit{} ms for DiT (\xFracDit{} times the VAE encoding plus one forward pass; the encoding takes \xSecDitVae{} ms), and \xSecEdm{} ms for EDM2 (\xFracEdm{} times; the encoding takes \xSecEdmVae{} ms).
+For the latent-space models, the VAE encoding accounts for most of the time.
+
+\textbf{Comparison with CFS.}
+On the two latent-space models, we also evaluated CFS on the images of \cref{tab:tf} (\cref{tab:aa}).
+The settings of CFS are those of the main text (noise at log-SNR 7, a separate noise draw per image, fp32, the same bank of 10,000 images, two heads).
+For EDM2, one hook each was selected from the encoder and the decoder by the official procedure for U-Nets.
+For DiT there is no official procedure, so we read the outputs of the blocks at the same relative depths (blocks 6, 15, and 21 of 28) as the three blocks that the CFS paper uses for U-ViT (blocks 3, 7, and 10 of 13), pooled by the mean and standard deviation over the tokens; we tried no other selection.
+On both models, \method{} is above both heads of CFS on the near and the far sets (the 95\% CIs of the differences lie above zero).
+
+\begin{table}[!htb]
+  \caption{\textbf{Comparison with CFS on latent-space models.}
+    AUROC (\%; mean of three noise seeds); images as in \cref{tab:tf}.
+    Last two columns: 95\% CI of \method{} minus the row (near, far).}
+  \label{tab:aa}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{2.8pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccccccll@{}}
+      \toprule
+      & & \multicolumn{3}{c}{near} & \multicolumn{4}{c}{far} & \multicolumn{2}{c}{\method{} $-$ row} \\
+      \cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+      Model & Method & SSB-hard & NINCO & Mean & iNaturalist & Textures & OpenImage-O & Mean & near & far \\
+      \midrule
+      \inputrows{supp_aa.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+
+\section{Rotations by Angles That Are Not Multiples of $90^{\circ}$}
+\label{app:rot}
+
+\textbf{How the rotations are made.}
+Images are rotated about their center in steps of $15^{\circ}$.
+(i) \emph{Bilinear}: bilinear interpolation, with the outside of the image filled by reflection.
+(ii) \emph{Nearest neighbor}: each output pixel takes the value of the nearest input pixel.
+(iii) \emph{Fourier}: the image is extended to twice its size by reflection, and the rotation is split into the nearest multiple of $90^{\circ}$ (a pixel permutation) and a remaining rotation of at most $45^{\circ}$; the latter is decomposed into three shears \citep{paeth1986rotation}, each carried out as a phase shift in the Fourier domain per row or column (sinc interpolation) \citep{unser1995rotation,larkin1997rotation}.
+After cropping, the values are clipped to the pixel range and rounded to 8 bits.
+(iv) \emph{Fourier + disk}: after (iii), the outside of the inscribed disk is set to zero (mid-gray); the disk is invariant under the eight symmetries of the square and retains 79\% of the pixels.
+(v) \emph{Exact}: an isotropic low-pass filter (passing up to 0.40 cycles per pixel and zero above 0.46) is applied to the reflected extension before the rotation of (iii), followed by the disk of (iv), without rounding.
+In this band, no aliasing occurs in any of the three shears: two rotations by $45^{\circ}$ agree with the rotation by $90^{\circ}$ (a pixel permutation) up to a mean error of \xExactErr{} on a pixel range of 2 (ImageNet-64; \xExactErrNo{} without the band limit).
+In (iv) and (v), the transposition and the multiples of $90^{\circ}$ are processed in the same way, and the reference distance is the distance between the descriptors of the processed rotated image and of the equally processed upright image.
+The distance $r$ from the input to the training images and the factors $d_j$ are those of \method{} in all cases.
+The evaluation uses the conditions of \cref{tab:unit} (val1 and val2, bank of 5,000 training images, noise seed 0).
+
+\begin{table}[!htb]
+  \caption{\textbf{Mean AUROC with the reference distance made by a rotation, for each angle} (\%; val2, mean over the natural OOD sets).
+    For each method, the left column is the mean over the five ID datasets and the right column is ImageNet-64.
+    Bold rows are the multiples of $90^{\circ}$, which are pixel permutations in the bilinear and Fourier columns.
+    In the Fourier + disk and exact columns, the transposition and the multiples of $90^{\circ}$ are processed in the same way.}
+  \label{tab:rot}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{0.88}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccccc@{}}
+      \toprule
+      & \multicolumn{2}{c}{Bilinear} & \multicolumn{2}{c}{Fourier} & \multicolumn{2}{c}{Fourier + disk} & \multicolumn{2}{c}{Exact} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+      Angle ($^{\circ}$) & Mean & ImageNet-64 & Mean & ImageNet-64 & Mean & ImageNet-64 & Mean & ImageNet-64 \\
+      \midrule
+      \inputrows{supp_rot.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+\Cref{tab:rot} lists the values for each angle, and \cref{fig:rot} shows them for ImageNet-64.
+With every method, the reference distances made by rotations by angles that are not multiples of $90^{\circ}$ are below the reference distance made by the equally processed transposition, on val1 and on val2.
+Removing the blur (Fourier) recovers \xFouGainInMin{} to \xFouGainInMax{} points on ImageNet-64 at $45^{\circ}$, $60^{\circ}$, and $120^{\circ}$, but a gap to the transposition remains, and removing the corners (Fourier + disk) does not narrow it.
+With exact rotations, the gap to the transposition on the mean over the five ID datasets is \xExGapMin{} to \xExGapMax{} points at $45^{\circ}$, $60^{\circ}$, and $120^{\circ}$ (differences of unrounded values), and on ImageNet-64 no angle reaches the no-reference score (\xNoneIn\%).
+
+\begin{figure}[!htb]
+  \centering
+  \scalebox{1.25}{\fig{fig_rot}}
+  \caption{\textbf{AUROC with the reference distance made by a rotation, against the angle} (val2; ImageNet-64, where the effect is largest).
+    Exact: band-limited and cropped to a disk (also at multiples of $90^{\circ}$).
+    Dashed: transposition without this processing; dotted: no reference distance.}
+  \label{fig:rot}
+\end{figure}
+
+\begin{table}[!htb]
+  \caption{\textbf{Amount of blur and mean AUROC of reference distances made from several rotations, for each way of rotating} (\%; val2, mean over the five ID datasets).
+    Blur: ratio of the Laplacian energy of the rotated image to that of the upright image (central quarter of the image; geometric mean over training images), lowest and highest over the five ID datasets and the 20 angles; values below one indicate blur.
+    Steps of $90^{\circ}$, $45^{\circ}$, $30^{\circ}$, $15^{\circ}$: the reference distance is the geometric mean, over all rotations with that step, of the distances between the descriptors of a training image and of its rotated copy.
+    Round trip: the reference distance is the geometric mean over the 20 round trips in steps of $15^{\circ}$.
+    --: not measured.}
+  \label{tab:rotgrp}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      Rotation method & Blur & Steps of $90^{\circ}$ & Steps of $45^{\circ}$ & Steps of $30^{\circ}$ & Steps of $15^{\circ}$ & Round trip \\
+      \midrule
+      \inputrows{supp_rotgrp.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Controls.}
+The reference distances made from round trips are below the no-reference score (\xNoneFive\%) for every interpolation (\cref{tab:rotgrp}).
+Filling the outside of the image with zeros instead of by reflection lowers the bilinear rotation by $45^{\circ}$ from \xRbFf\% to \xZeroFf\%.
+Rounding the bilinearly rotated images to 8 bits changes the values by at most 0.05 points.
+Nearest-neighbor interpolation does not blur but turns oblique lines into staircases, and is below bilinear interpolation (\xNearFf\% at $45^{\circ}$).
+Reference distances made by reflections about axes other than the vertical, the horizontal, and the diagonals (Fourier interpolation; axis angles in steps of $15^{\circ}$) reach \xFmMin{} to \xFmMax\%, short of the transposition (\xTrFive\%), which is the reflection about the diagonal.
+Reference distances made from several rotations are lower the finer the step, with every method.
+
+\textbf{Discriminability.}
+At the readout block of ImageNet-64, in the setting of this appendix, the discriminability is \xDiscBFfIn\% for the bilinear rotation by $45^{\circ}$ and \xDiscTrIn\% for the transposition, and \xDiscExFf\% for the exact rotation by $45^{\circ}$ and \xDiscExTr\% for the equally processed transposition.
+In both cases the rotation is more discriminable, yet worse as a reference distance.
+Transformations that are not symmetries of the grid should therefore not be added to the readout rule of \cref{eq:A}.
+
+
+\section{Symmetrizing the Training Distribution}
+\label{app:interv}
+
+\textbf{Setup.}
+We retrained the diffusion model on the mixture $(1-\alpha)\,p+\alpha\,p^{\Tm}$ of the distribution $p$ of the FashionMNIST training images and the distribution $p^{\Tm}$ of their transposes.
+At $\alpha=0.5$, this distribution is invariant under transposition.
+The training settings are those of the FashionMNIST model of the main text, and $\alpha=0$ is a repetition of the same training.
+The detector is \method, unchanged: the bank consists of the 50,000 upright training images for every $\alpha$, and the readout and exit blocks are chosen per model by the rules of the main text.
+The evaluation uses the FashionMNIST confirmation split of the main text (natural OOD sets: MNIST, KMNIST, notMNIST, and Omniglot; 500 images each; three noise seeds), after the evaluation of \cref{sec:main}.
+
+\begin{table}[!htb]
+  \caption{\textbf{Transposition distances and AUROC for models trained on distributions of varying symmetry.}
+    $\alpha$: fraction of transposed training images.
+    $b_1$: location of the readout block.
+    Len.: length of $f_2$ (number of blocks up to the exit block).
+    Transp.: discriminability of the transposition at $b_1$ (\%).
+    $\tau_1$, $\tau_2$: median transposition distance over the bank (mean of three noise seeds).
+    $\tau_2/\sqrt{\text{len.}}$: $\tau_2$ normalized for the length of $f_2$.
+    Last three columns: mean AUROC over the natural OOD sets (\%) and \method{} minus the no-reference score (95\% CI).}
+  \label{tab:interv}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llccccccc@{\hspace{2mm}}l@{}}
+      \toprule
+      $\alpha$ & $b_1$ & Len. & Transp. & $\tau_1$ & $\tau_2$ & $\tau_2/\sqrt{\text{len.}}$ & No reference & \method & Gain \\
+      \midrule
+      \inputrows{supp_interv.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+The length-normalized transposition distance of $f_2$ shrinks monotonically with $\alpha$ (\cref{tab:interv}).
+Among the three models with the same exit block ($\alpha=0.1$, $0.25$, and $0.5$), $\tau_2$ at $\alpha=0.5$ is \xIvZRatio\% of its value at $\alpha=0.1$, whereas $\tau_1$ stays at \xIvFRatio\% in the same comparison.
+Even when the training distribution is symmetric, the denoiser restores images of both orientations and therefore represents the orientation internally.
+According to \cref{lem:desc}, if this representation is a permutation of channels, $f_2$ does not move and $f_1$ does; the result is consistent with this.
+However, $\tau_2$ does not vanish, its floor (the distance between the descriptors under two noise draws) was not measured, and the readout block changes with $\alpha$, so the comparison is only indicative.
+Moreover, only the training distribution of the denoiser is symmetrized; for the detector, whose bank holds upright images, the ID distribution still breaks the transposition.
+The discriminability of the transposition at $b_1$ is at least \xIvTrMin\% for every $\alpha$: the bank holds upright images only, so the descriptors of transposed images are far from the bank even when the model has been trained on transposed images.
+
+The AUROC is at least \xIvNounitMin\% even without the reference distance, and the gain from the reference distance is within \xIvGainMax{} points for every model.
+On FashionMNIST the effect of the reference distance is small in the first place (\cref{tab:main}), so this experiment does not tell how the symmetry of the training distribution affects accuracy; an intervention on a harder ID dataset is left for future work.
+
+
+\section{Covariate Shift}
+\label{app:shift}
+
+We examined covariate shift, i.e., images of the ID classes that differ in image quality or rendition.
+We computed the AUROC of separating from the ID images 2,000 images of CIFAR-10-C \citep[15 corruptions, five severities;][]{hendrycks2019imagenetc} for CIFAR-10, and 10,000 images of ImageNet-C and 5,000 images each of ImageNet-R \citep{hendrycks2021imagenetr} and ImageNet-V2 \citep{recht2019imagenetv2} for ImageNet-1K (\cref{tab:shift}).
+The detectors and configurations are those of the main text and of \cref{app:res,app:tf} (transformers read up to the last block).
+
+\begin{table}[!htb]
+  \caption{\textbf{AUROC of separating covariate-shifted images from ID images} (\%).
+    ImageNet-C control: ID images that received only the preprocessing of ImageNet-C (reduction to 224 pixels and JPEG compression), without corruption.
+    Gain: \method{} minus the no-reference score.}
+  \label{tab:shift}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccl@{}}
+      \toprule
+      Model & Images & No reference & \method & Gain & 95\% CI \\
+      \midrule
+      \inputrows{supp_shift.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Results.}
+On corrupted images (CIFAR-10-C and ImageNet-C), the gain from the reference distance is between \xShiftGainMin{} and \xShiftGainMax{} points.
+On semantically different OOD sets, the gain was $+$1 to $+$9 points for the same models (\cref{tab:gen,tab:main}).
+The reference distance thus moves semantic differences away from the ID images more than corruptions.
+Consequently, the effect of the reference distance grows in an evaluation that counts corrupted images as in-distribution \citep[full-spectrum;][]{yang2023fsood}: the mean AUROC over the natural OOD sets of CIFAR-10 rises from \xFsCtenN\% without the reference distance to \xFsCtenB\%, and the far average of ImageNet-1K from \xFsAdmFarN\% to \xFsAdmFarB\% for ADM and from \xFsDitFarN\% to \xFsDitFarB\% for DiT.
+On ImageNet-R, which differs in rendition, the reference distance raises the AUROC; on ImageNet-V2, a re-collection, it hardly changes it.
+
+\textbf{Traces of preprocessing.}
+ADM separates the control images, which carry no corruption, from the ID images with an AUROC of \xCleanAdmB\%: pixel-space features at $\sigma_1=0.01$ pick up traces of reduction and compression, the same property as with the interpolation blur of \cref{sec:cause}.
+For DiT, in latent space, this value is \xCleanDitB\%.
+Most of the high AUROC of the pixel-space models against ImageNet-C is thus due to the difference in preprocessing rather than to the corruptions.
+
+
+\section{\Cref{prop:unit} as a Predictor}
+\label{app:prop}
+
+Given the means and variances of $(s_r,s_\tau)$ on ID and on OOD images, \cref{prop:unit} gives the AUROC with the reference part added.
+We compared this value with the measured AUROC on the confirmation split for the five models of the main text (51 pairs, after the evaluation of \cref{sec:main}) and on the pairs of the models of \cref{app:res,app:tf}: seven pairs for each model with ImageNet-1K as the ID dataset (five OOD sets and the two flips) and thirteen for U-ViT (the twelve CIFAR-10 pairs and the horizontal flip), with the transformers counted under both exit configurations, \xPropN{} model--pair combinations in total (\cref{tab:prop}).
+Here the gain from the reference distance is called significant when the 95\% interval of DeLong's method for paired AUROCs \citep{delong1988comparing}, computed with placement values averaged over the three noise seeds, excludes zero; this criterion differs from the bootstrap of the main text and gives 25 instead of 27 pairs for the five models.
+The gain is significant in \xPropNsig{} combinations, and in \xPropAgree{} of them the sign of the gain given by \cref{eq:two} agrees with the measured one; the two disagreements are SSB-hard and iNaturalist for ADM.
+The rank correlation between the gains given by the formula and the measured gains is \xPropRho, and the mean absolute difference between the value of the formula and the measured AUROC is \xPropMae{} points for \method{} and \xPropMaeN{} points without the reference distance.
+When the means and variances are estimated from only ten OOD images, the sign of the gain is right in \xPropFewTen\% of the significant combinations (\xPropFewFifty\% with 50 images).
+Whether the reference distance helps can thus be judged approximately from \cref{eq:cond} with a small number of OOD images.
+
+\begin{table}[!htb]
+  \caption{\textbf{Predicting the effect of the reference distance with \cref{prop:unit}.}
+    Pairs: number of ID/OOD pairs.
+    Sig.: pairs on which the measured gain from the reference distance is significant (DeLong's 95\% interval).
+    Agree: of these, pairs on which the sign of the gain given by \cref{eq:two} agrees with the measured one.
+    $\rho$: rank correlation between the predicted and the measured gains.
+    Error: mean absolute difference between the value of the formula and the measured AUROC (points).
+    Ten: percentage of the significant pairs with the right sign when the means and variances are estimated from ten OOD images.
+    The EDM2 row is not included in the total.}
+  \label{tab:prop}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccc@{}}
+      \toprule
+      & & & & & \multicolumn{2}{c}{Error} & \\
+      \cmidrule(lr){6-7}
+      Model & Pairs & Sig. & Agree & $\rho$ & \method & No reference & Ten \\
+      \midrule
+      \inputrows{supp_prop.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\FloatBarrier
+\section{The Space of the Distance, Simpler Forms, and Robustness}
+\label{app:simple}
+
+This appendix details \cref{sec:simple}.
+The method is the same throughout; none of its parts was chosen from these comparisons.
+The development images are those of \cref{tab:unit} (val1 and val2, bank of 5,000 training images, noise seed 0), and the test split is that of \cref{tab:main} (full bank, mean over three noise seeds).
+
+\subsection{Where the Distance Is Measured}
+
+The score needs a distance $r$ from the input to each training image and a reference distance $\tau$ for each training image; \method{} measures both between descriptors.
+The descriptors are functions of the image, so \method{} is a function on the space of images, built from a distance between images, $|f_j(x)-f_j(x')|$, and from one more image per training image, its transposed copy.
+\Cref{tab:space} keeps this construction, i.e., \cref{eq:B} with the same weights, and replaces the distance.
+
+\begin{table}[!htb]
+  \caption{\textbf{The score of \method{} with other distances between images and other reference distances.}
+    AUROC (\%), mean over the natural OOD sets; development images (bank of 5,000 training images, noise seed 0).
+    Left: val2 for each ID dataset, with the reference distance.
+    Right: mean over the five ID datasets on val1 and val2, without (No ref.) and with (Ref.) the reference distance.
+    Indented rows: another reference distance with the distance of the row above.
+    $\bar{x}_i$: mean pixel value of $x_i$; output defect: $|\Tm D_\theta(\Tm y_i)-D_\theta(y_i)|$ at the given $\sigma$.}
+  \label{tab:space}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccc@{}}
+      \toprule
+      & \multicolumn{5}{c}{val2, with the reference distance} & \multicolumn{2}{c}{val1} & \multicolumn{2}{c}{val2} \\
+      \cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+      Reference distance & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & No ref. & Ref. & No ref. & Ref. \\
+      \midrule
+      \inputrows{supp_rv_space.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{Pixels.}
+With $r=|x-x_i|$ and $\tau=|x_i-\Tm x_i|$, the reference distance raises the mean from \rDvPixNoOne{} to \rDvPixTrOne\% on val1 and from \rDvPixNoTwo{} to \rDvPixTrTwo\% on val2.
+The gain is not specific to the transposition.
+For a symmetry $\Hm$ and the mean pixel value $\bar{x}_i$ of $x_i$,
+\begin{equation}
+  |x_i-\Hm x_i|^{2}=2\,|x_i-\bar{x}_i|^{2}\,\{1-\rho_{\Hm}(x_i)\},
+  \label{eq:pixcon}
+\end{equation}
+where $\rho_{\Hm}(x_i)$ is the correlation between the pixel values of $x_i$ and of $\Hm x_i$: between pixels, the reference distance is the contrast of the image times a factor that depends on the symmetry.
+Accordingly, the contrast $|x_i-\bar{x}_i|$ alone gives \rDvConOne{} and \rDvConTwo\%, and the other symmetries that the distributions break give similar values.
+Even the horizontal flip, which three of the distributions nearly keep and which is worse than no reference distance between descriptors (\cref{sec:cause}), gives \rDvHfOne{} and \rDvHfTwo\% here.
+After the contrast is removed from the distance (centered pixels of unit length), the reference distance adds little.
+Shuffling the reference distances among the training images removes the gain (\rDvShOne{} and \rDvShTwo\%), and the distance to the tenth nearest training image gives \rDvNnOne{} and \rDvNnTwo\%.
+The level depends on the dataset: with the transposition as the reference, the val2 AUROC is \rDvPixFmTwo\% on FashionMNIST, \rDvPixSvTwo\% on SVHN, and \rDvPixCelTwo\% on CelebA, but \rDvPixCtenTwo\% on CIFAR-10 and \rDvPixInTwo\% on ImageNet-64.
+
+\textbf{Denoiser outputs.}
+\Cref{thm:defect} concerns the output of the denoiser, so we also took $r$ between the outputs $D_\theta(y)$ of the trained denoiser at noise level $\sigma$ and the output defect $|\Tm D_\theta(\Tm y_i)-D_\theta(y_i)|$ as the reference distance (here the noise is transposed with the image, as in the proposition).
+The outputs are close to the images, and the results are close to those of pixels without a reference distance; the defect adds \rDvOutGainOne{} and \rDvOutGainTwo{} points at $\sigma=0.01$.
+The denoising steps $D_\theta(y)-y$ stay below the pixel distance with its reference distance at every noise level.
+
+\textbf{The reference distance must be measured with the same descriptor.}
+With $r$ between the descriptors $f_1$, the transposition distance of $f_1$ raises the mean from \rDvFoneNoOne{} to \rDvFoneTrOne\% on val1 and from \rDvFoneNoTwo{} to \rDvFoneTrTwo\% on val2.
+A reference distance taken elsewhere lowers it instead: the pixel distance $|x_i-\Tm x_i|$ gives \rDvFPixOne{} and \rDvFPixTwo\%, the pixel contrast \rDvFConOne{} and \rDvFConTwo\%, and the output defect at $\sigma=0.01$ \rDvFDefOne{} and \rDvFDefTwo\%.
+
+\textbf{Shuffled weights.}
+To separate the architecture from what training puts into the weights, we shuffled the entries of every weight tensor of each denoiser (one fixed permutation per tensor) and computed \method{} with the same blocks.
+The mean falls from \nValTrOne{} to \rDvRndTrOne\% on val1 and from \nValTrTwo{} to \rDvRndTrTwo\% on val2, and the reference distance adds \rDvRndGainOne{} and \rDvRndGainTwo{} points, with mixed signs across the datasets (\cref{tab:random}): it raises the AUROC on SVHN and CelebA and lowers it on FashionMNIST, where the shuffled network still detects well without it.
+
+\textbf{Reading.}
+The distance between pixels and the distance between descriptors are two distances on the same space of images, and the score depends on the distance: nearest neighbors, and hence near and far, are not the same under the two.
+A reference distance from a broken symmetry helps under both, but between pixels it carries the contrast of the image, whereas between descriptors of the trained denoiser it carries what \cref{sec:ctrl} measures.
+
+\begin{table}[!htb]
+  \caption{\textbf{\method{} with shuffled weights.}
+    AUROC (\%), mean over the natural OOD sets, without (No) and with (Ref.) the reference distance; development images.
+    Shuffled: the entries of every weight tensor of the denoiser are permuted; the blocks $b_1$ and $b_2$ are those of \method.}
+  \label{tab:random}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{3.6pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccccccccccc@{}}
+      \toprule
+      & & \multicolumn{2}{c}{CIFAR-10} & \multicolumn{2}{c}{SVHN} & \multicolumn{2}{c}{CelebA} & \multicolumn{2}{c}{ImageNet-64} & \multicolumn{2}{c}{FashionMNIST} & \multicolumn{2}{c}{Mean} \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+      Split & Weights & No & Ref. & No & Ref. & No & Ref. & No & Ref. & No & Ref. & No & Ref. \\
+      \midrule
+      \inputrows{supp_rv_random.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\FloatBarrier
+\subsection{Simpler Forms}
+
+\Cref{tab:rvforms} compares \method{} with forms that use fewer parts.
+With one descriptor, the pass stops at $b_1$ for $f_1$ and at $b_2$ for $f_2$; on the test split, $f_1$ alone is \rTfFoneLoss{} points and $f_2$ alone \rTfFtwoLoss{} points below \method.
+With both descriptors read up to $b_1$, so that a single block index remains, the loss is \rTfBothLoss{} points, and without the factors $d_j$, \rTfNoDLoss{} points.
+In each form, the reference distance adds \rTfGainMin--\rTfGainMax{} points on the test split.
+Reading $f_2$ over all blocks removes the exit block at the price of a full forward pass; with $f_1$, it gives \rDvFZallTrOne{} and \rDvFZallTrTwo\% on val1 and val2, against \nValTrOne{} and \nValTrTwo\% for \method, and $f_2$ over all blocks alone gives \rDvZallTrOne{} and \rDvZallTrTwo\%.
+Replacing $f_2$ by the per-channel amplitudes of the block $b_1$, or the sum over the two descriptors by a single relative distance (the larger of the two, or their Euclidean norm), does not improve on the sum.
+On the development images, every form with a single block or a single descriptor is below \method{} on both splits.
+
+\begin{table}[!htb]
+  \caption{\textbf{Simpler forms of \method.}
+    Mean AUROC (\%) over the natural OOD sets of the five ID datasets, without (No ref.) and with (Ref.) the reference distance; val1 and val2: bank of 5,000 training images, noise seed 0; test: full bank, three noise seeds (--: not evaluated).
+    For the larger of the two relative distances, No ref.\ replaces each reference distance by its median over the bank.}
+  \label{tab:rvforms}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      & \multicolumn{2}{c}{val1} & \multicolumn{2}{c}{val2} & \multicolumn{2}{c}{test} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+      Form & No ref. & Ref. & No ref. & Ref. & No ref. & Ref. \\
+      \midrule
+      \inputrows{supp_rv_forms.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\FloatBarrier
+\subsection{Size of the Bank, Readout Block, and Redraws of the Evaluation Images}
+
+\textbf{Size of the bank.}
+We replaced the bank by nested random subsets of it and recomputed the transposition distances, the factors $d_j$, and the standardization of $f_2$ from each subset (\cref{tab:rvbank}).
+With 500 training images, \method{} loses \rBkLoss{} points, and with 50 images \rBkLossFifty{} points; at every size it stays above the no-reference score, whose value hardly depends on the size.
+The neighbor search and the memory of the bank shrink in proportion.
+
+\textbf{Readout block.}
+\Cref{tab:rvblock} reads $f_1$ at the block $b_1+k$ and leaves $f_2$ and the exit block unchanged.
+On val2, \method{} stays within \rBlkUpLoss{} points for $k>0$ and loses up to \rBlkDnLoss{} points for $k<0$, whereas the no-reference score loses up to \rBlkNoLoss{} points.
+On val1, where the reference distance gains little (\cref{sec:cause}), the no-reference score is the higher one for $k>0$.
+
+\textbf{Redraws of the evaluation images.}
+The evaluation images were drawn five more times: for every dataset, 500 images without replacement from the images that are in no development split (images of earlier evaluation splits may be drawn again), and for SVHN, CelebA, and FashionMNIST, which have more than 50,000 training images, a new bank of 50,000 as well.
+The blocks, the noise level, and the noise seeds were kept, the transposition distances, the factors $d_j$, and the standardization of $f_2$ were recomputed from each bank, and \method, the no-reference score, and the two heads of CFS were evaluated on each draw (\cref{tab:redraw}).
+The standard deviation of the mean of \method{} over the draws is \rAiTrdSd{} points; its distance to CFS-kNN is $\rAiGapKnn\pm\rAiGapKnnSd$ points and the gain from the reference distance $\rAiGapNo\pm\rAiGapNoSd$ points.
+
+\begin{table}[!htb]
+  \caption{\textbf{Size of the bank.}
+    AUROC (\%) on the test split, mean over the natural OOD sets and three noise seeds; nested random subsets of the bank.
+    Middle: \method{} for each ID dataset; right: mean over the five ID datasets without (No ref.) and with (Ref.) the reference distance.
+    ImageNet-64 has 10,000 training images in its bank and enters the larger sizes with all of them.}
+  \label{tab:rvbank}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{@{}rccccccc@{}}
+      \toprule
+      & \multicolumn{5}{c}{\method} & \multicolumn{2}{c}{Mean} \\
+      \cmidrule(lr){2-6}\cmidrule(lr){7-8}
+      Images in the bank & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & No ref. & Ref. \\
+      \midrule
+      \inputrows{supp_rv_bank.tex}
+    \end{tabular}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \begin{minipage}[t]{0.36\textwidth}
+    \caption{\textbf{Moving the readout block.}
+      Mean AUROC (\%) over the five ID datasets with $f_1$ read at the block $b_1+k$ (development images).}
+    \label{tab:rvblock}
+    \centering
+    \begin{small}
+      \setlength{\tabcolsep}{3.6pt}
+      \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        & \multicolumn{2}{c}{val1} & \multicolumn{2}{c}{val2} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        $k$ & No ref. & Ref. & No ref. & Ref. \\
+        \midrule
+        \inputrows{supp_rv_block.tex}
+      \end{tabular}
+    \end{small}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.61\textwidth}
+    \caption{\textbf{Five redraws of the evaluation images.}
+      Mean AUROC (\%) over the five ID datasets (natural OOD sets, three noise seeds) on each draw; mean and standard deviation over the draws.
+      Difference: \method{} minus the row.}
+    \label{tab:redraw}
+    \centering
+    \begin{small}
+      \setlength{\tabcolsep}{3.4pt}
+      \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}lccccccc@{}}
+        \toprule
+        & \multicolumn{5}{c}{Draw} & & \\
+        \cmidrule(lr){2-6}
+        Method & 1 & 2 & 3 & 4 & 5 & Mean $\pm$ SD & Difference \\
+        \midrule
+        \inputrows{supp_rv_redraw.tex}
+      \end{tabular}
+      \end{adjustbox}
+    \end{small}
+  \end{minipage}
+\end{table}

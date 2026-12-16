@@ -1,0 +1,115 @@
+% body_2.tex -- 5節 理論, 表1.  英語原稿 body.tex の和訳.
+
+\section{理論：なぜ破れた対称性なのか}
+\label{sec:theory}
+
+\subsection{理想的なノイズ除去器と転置した分布}
+\label{sec:defect}
+
+ノイズの大きさ $\sigma>0$ を固定し, 分布内の画像にノイズを加えたものを $y=x+\sigma\varepsilon$ とする. $\varepsilon$ の成分は独立な標準正規分布に従う. $y$ の密度を $p_\sigma$ とする.
+$y$ からの $x$ の推定のうち二乗誤差が最小のものは, 事後平均 $D(y)=\mathrm{E}[x\mid y]$ である. これを理想的なノイズ除去器と呼ぶ. 拡散モデルの学習は, ネットワークを $D$ に近づける.
+$D$ は, 入力を, 密度 $p_\sigma$ が高くなる向きへ動かす~\citep{efron2011tweedie,vincent2011dsm}.
+\begin{equation}
+  D(y)-y=\sigma^{2}\,\nabla_{y}\log p_\sigma(y)
+  \label{eq:tweedie}
+\end{equation}
+$D(y)$ と, $y$ を転置してノイズを除去し, 出力を転置で戻した $\Tm D(\Tm y)$ を比べる(\cref{app:theory}の\cref{fig:defect}b).
+両者の差を, \textbf{同変性からのずれ}と呼ぶ. これは, \citet{alexis2026gepc}の同変性の残差を, 理想的なノイズ除去器について書いたものである.
+\begin{equation}
+  \Delta(y)=\Tm D(\Tm y)-D(y)
+  \label{eq:defect}
+\end{equation}
+
+\begin{proposition}[ずれは, 破れた対称性である]
+  \label{thm:defect}
+  すべての $y$ について, 次が成り立つ.
+  (i) $\Tm D(\Tm y)$ は, 転置した分布の理想的なノイズ除去器の, $y$ での出力である.
+  (ii) $\ell(y)=\log\{p_\sigma(y)/p_\sigma(\Tm y)\}$ として,
+  \begin{equation}
+    \Delta(y)=-\sigma^{2}\,\nabla_{y}\,\ell(y)
+    \label{eq:thm1}
+  \end{equation}
+  である.
+  (iii) $\Delta$ がどこでも消えることと, 分布が転置を保つことは, 同値である.
+\end{proposition}
+
+(i) は, 転置した分布のノイズつきの画像を転置すると, 分布内のノイズつきの画像になることによる. (ii) は, \cref{eq:tweedie}を2つの分布について書いたものである. (iii) は, ガウス分布との畳み込みが単射であることから従う(\cref{app:theory}).
+
+したがって, $D$ は $y$ を分布へ, $\Tm D(\Tm\,\cdot\,)$ は転置した分布へ引き寄せ, ずれは2つの引き寄せの差である(\cref{fig:defect}c,d).
+$\ell$ は2つの分布の対数尤度比である. したがって, 理想的なノイズ除去器は, ノイズの除去だけで定義されているにもかかわらず, 2つの分布の間の最適な検定の統計量の勾配を, ずれとして持つ.
+正の密度のスコアについては, (iii) は知られている~\citep[Lemma~B.1]{alexis2026gepc}. (i) と (ii) は, 対称性が破れているときのずれを与え, どの対称変換でも成り立つ(\cref{app:theory}).
+
+\subsection{記述子と, 学習したネットワーク}
+\label{sec:evenodd}
+
+\method{} は, \cref{thm:defect}を計算に使わない. 読むのは, 学習したノイズ除去器 $D_\theta$ の途中のブロックであり, $D_\theta$ は $D$ と異なる.
+それでも, $\sigma^{2}\,|\nabla_y\,\ell(y)|$ が, $y$ と $\Tm y$ での $D_\theta$ の誤差の和を超えるところでは, $D_\theta$ をどのブロックで切っても, 切り口までの特徴か, それより後の層のどちらかが同変でない(\cref{app:theory}の\cref{prop:cut}).
+2つの記述子は, 何によって動きうるかが異なる. 入力を転置すると, あるブロックの特徴マップが位置について転置され, チャネルについて並べ替えられるならば, 振幅~\eqref{eq:amp}は変わらず, チャネルごとの統計量は並べ替えられる(\cref{app:theory}の\cref{lem:desc}).
+どのブロックに破れが現れるか, 記述子がそれを映すかは, 測って確かめる(\cref{sec:cause}).
+
+\subsection{8つの対称変換の中の転置}
+\label{sec:which}
+
+基準距離を与える変換の設計の基準(\cref{sec:cause}で検証する)として, 次の2つを置く. 変換は画素を並べ替えるだけであること. これにより, 画素の値と, 独立なノイズの分布が変わらない. そして, 隣り合う画素を隣り合う画素に移すこと. これにより, 畳み込みが見る近傍が保たれる. つまり, 変換は対称変換(\cref{def:sym})であるべきである.
+
+\begin{theorem}[対称変換は正方形の対称変換である]
+  \label{thm:perm}
+  $n\times n$($n\geq 2$)の画像の対称変換は, ちょうど8つある. 90度の倍数の4つの回転, 左右反転, 上下反転, 転置, 反転置である.
+\end{theorem}
+
+証明は\cref{app:theory}に示す.
+分布が左右反転を保つならば, 対称変換のあとに左右反転を続けても, ずれは同じである. したがって, 8つは4つの対に分かれる(\cref{tab:unit}. \cref{fig:sym}).
+軸を入れ替える4つの対称変換は, 5つの分布内データセットのすべてで破れており, 同じ精度を与える(\cref{sec:cause}). 本論文は転置を使う.
+
+\subsection{スコアが測るもの}
+\label{sec:mass}
+
+記述子を1つ固定し, \cref{eq:knn}がすべての $k$ で厳密に成り立つと理想化する. ただし, 重み $w_k$ は遠い近傍にも及ぶ.
+このとき $-\log r_{(k)}(x)=\{\log q(x)+\log(NV)-\log k\}/d$ である. 近傍の転置距離の対数の重みつき平均を $\log\bar{\tau}(x)=\sum_k w_k\log\tau(i_k)$ とすると, \cref{eq:B}は
+\begin{equation}
+  d\,B_j(x)=\log\bigl\{q(x)\,V\,\bar{\tau}(x)^{d}\bigr\}+c_1
+  \label{eq:mass}
+\end{equation}
+になる. $c_1$ は入力によらない.
+この発見的な読み方では, スコアは, 密度と体積の積, すなわち確率の質量の対数である~\citep[cf.][]{kamkari2024geometric}. これは, 入力を中心とし, 近傍の転置距離を半径とする球に, train 画像が入る確率である(\cref{fig:score}a).
+
+\label{sec:local}
+\textbf{近傍までの距離は基準距離にならない.}
+基準距離を, $x_i$ から $K$ 番目に近い train 画像までの距離 $\lambda(i)$ に替えると, \cref{eq:knn}により $V\lambda(i)^{d}=K/\{N\,q(x_i)\}$ であり, したがって $q(x)V\lambda(i)^{d}=(K/N)\,q(x)/q(x_i)$ である.
+残るのは, 入力での密度と近傍の train 画像での密度の比, すなわち LOF~\citep{breunig2000lof}が測る相対的な密度であり, 絶対的な密度は消える.
+近傍から決まる長さは, 密度と同じ情報を持ち, 密度から独立な基準にはなれない.
+
+\textbf{基準距離が効く条件.}\label{sec:two}
+スコア~\eqref{eq:score}は, 距離の部分 $s_r(x)=-\sum_{j}d_j\sum_{k}w_k\log r_j(x,i_k)$ と, 基準距離の部分 $s_\tau(x)=\sum_{j}d_j\sum_{k}w_k\log\tau_j(i_k)$ の和である.
+それぞれの, 分布内での平均から分布外での平均を引いたものを $m_r$, $m_\tau$, 分布内と分布外での分散の和を $v_r$, $v_\tau$, 2つの共分散の和を $c$ とする.
+$(s_r,s_\tau)$ が, 分布内の画像でも分布外の画像でも2変量正規分布に従うならば, 分布内の画像のスコアが分布外の画像のスコアより高い確率は
+\begin{equation}
+  \mathrm{AUROC}(s_r+s_\tau)=\Phi\Bigl(\frac{m_r+m_\tau}{\sqrt{v_r+v_\tau+2c}}\Bigr)
+  \label{eq:two}
+\end{equation}
+である. $\Phi$ は標準正規分布の分布関数である. したがって, $m_r>0$ のとき, 基準距離の部分が AUROC を上げることは, $m_\tau/m_r>\sqrt{(v_r+v_\tau+2c)/v_r}-1$ と同値である(\cref{prop:unit}. \cref{fig:score}b).
+基準距離の部分が分散を減らさないかぎり, 基準距離が効くのは $m_\tau>0$ の場合に限られる. すなわち, 分布外の画像は, $\tau$ の小さい train 画像の近くになければならない(\cref{sec:ctrl}).
+
+\begin{table*}[t]
+  \caption{\textbf{5つの分布内データセットでの先行手法との比較.}
+    AUROC(\%), 各集合500枚.
+    左の5列：分布内データセットごとの, 自然画像の分布外集合での平均. 平均, 上下反転(上下反転した分布内の画像), FPR95(自然画像の分布外集合. 低いほどよい)：5つの分布内データセットでの平均.
+    $\dagger$：2つの分割を通じた, その列の先行手法の最良値. \colorbox{firstblue}{\textbf{網かけの太字}}：\method{} がそれ以上である.
+    回数：1枚あたりのネットワークの評価回数($+$：逆伝播. $\ddagger$：順伝播1回に対する時間の比). 秒/枚：1枚あたりの秒数(\cref{app:models}).}
+  \label{tab:main}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{0.93}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}lcccccccccc@{}}
+        \toprule
+        & \multicolumn{5}{c}{分布内データセット(自然画像の分布外集合での平均)} & & & & & \\
+        \cmidrule(lr){2-6}
+        手法 & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & 平均 & 上下反転 & FPR95 & 回数 & 秒/枚 \\
+        \midrule
+        \inputrows{tab_main.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+  \vskip -0.1in
+\end{table*}

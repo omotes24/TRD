@@ -1,0 +1,128 @@
+% app_G.tex -- 付録G 潜在空間のモデルと Transformer.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{潜在空間のモデルと Transformer}
+\label{app:tf}
+
+\textbf{モデル.}
+本文の5つのモデルと\cref{app:res}の ADM モデルは, 画素空間の U-Net である.
+ここでは, 残る3つの組み合わせを調べる.
+(i) 潜在空間の U-Net：EDM2-XS~\citep[無条件, ImageNet-512.][]{karras2024edm2}. 画像は中央の512画素を切り出し, EDM2 の学習に使われた VAE~\citep{rombach2022ldm}の事後平均を潜在表現とする($4{\times}64{\times}64$).
+(ii) 潜在空間の Transformer：DiT-XL/2~\citep[ImageNet-256.][]{peebles2023dit}. クラス条件には, classifier-free guidance の無条件側(null クラス)を与える. 潜在表現は $4{\times}32{\times}32$ である.
+(iii) 画素空間の Transformer：U-ViT-S/2~\citep[無条件, CIFAR-10.][]{bao2023uvit}.
+いずれも, 公開されている重みをそのまま用いる.
+潜在空間のモデルでは, 転置は符号化の前に画素に施し, ノイズ($\sigma_1=0.01$. すべての画像に共通の1つ)は潜在表現に加える.
+スコアは本文と同じである.
+
+\textbf{構成.}
+バンクは, EDM2 と DiT では\cref{app:res}の train 画像1万枚, U-ViT では CIFAR-10 の train 画像5万枚である.
+読み出しブロック $b_1$ は, 本文の規則で, train 画像だけから選んだ. EDM2 は\xEdmNb{}ブロックのうちの\xEdmU{}番目($b_1$ での転置の見分けやすさ\xEdmTrU\%), DiT は\xDitNb{}ブロックのうちの\xDitU{}番目, U-ViT は\xUvitNb{}ブロックのうちの\xUvitU{}番目である.
+EDM2 では, 本文の規則により, 打ち切りブロック $b_2$ は\xEdmX{}番目になる.
+Transformer には解像度の段がないので, 最後のブロックまで読む構成と, $b_1$ で打ち切る構成の2つを報告する.
+
+\textbf{評価.}
+ImageNet-1K を分布内データセットとする3つのモデルは, \cref{app:res}と同じく, OpenOOD v1.5 の near と far の集合で評価する. ADM と DiT は全画像(分布内\xDitNid{}枚, 分布外は集合ごとに\xDitNoodMin{}枚から\xDitNoodMax{}枚), EDM2 は各集合\xEdmN{}枚である.
+U-ViT は, 本文の CIFAR-10 の確認用の画像(各集合500枚)で, \cref{sec:main}の評価のあとに評価する.
+値はすべて3つのノイズの種の平均であり, 差の95\%信頼区間は, 画像についての対応のあるブートストラップ(2000回)による.
+
+\begin{table}[!htb]
+  \caption{\textbf{潜在空間のモデルと Transformer での AUROC}(\%).
+    打ち切り：振幅の並び $f_2$ が読む最後のブロック($b_2$：本文の規則. 最後：最後のブロック. $b_1$：読み出しブロック).
+    差：\method{} から基準距離なしを引いたもの.
+    上下反転：上下反転した分布内の画像に対する AUROC.
+    ADM は\cref{app:res}のモデルである(全画像での値).}
+  \label{tab:tf}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccclcc@{}}
+      \toprule
+      & & & & & & & \multicolumn{2}{c}{上下反転} \\
+      \cmidrule(lr){8-9}
+      モデル(空間, 構造, 解像度) & 打ち切り & 分布外 & 基準距離なし & \method & 差 & 95\%信頼区間 & 基準距離なし & \method \\
+      \midrule
+      \inputrows{supp_tf.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+本文の構成(U-Net)と, 最後のブロックまで読む構成(Transformer)では, 基準距離は near の集合でも far の集合でも AUROC を上げる(\cref{tab:tf}).
+差が最も大きいのは, DiT と EDM2 の far の集合である.
+順伝播を $b_1$ で打ち切ると, DiT の near の集合と U-ViT では, 差の区間が0を含む.
+向きの違いは, $b_1$ より後のブロックの振幅に現れる(\cref{sec:blocks}). Transformer でも, これを読めば基準距離は効く.
+
+\textbf{train 画像だけから打ち切りを選ぶ規則.}
+Transformer の2つの構成のどちらにするかを train 画像だけから決めるために, \cref{eq:A}の読み出しの規則を $f_2$ に適用した.
+$b_1$ 以降の各ブロックを打ち切りの候補とし, そこまでの振幅の並びが, 変換した train 画像を正立の画像から見分ける AUROC(7つの対称変換での平均, $R$ についての最大値)が最大になる候補を選ぶ.
+本文の5つの U-Net のうち4つでは, この規則は, 本文の $b_2$ から2ブロック以内のブロックを選ぶ.
+ImageNet-64 と EDM2 では, この AUROC がどの候補でも50\%に近く(最大\xRuleDMaxIn\%と\xRuleDMaxEdm\%), $b_1$ の次のブロックが選ばれる.
+U-ViT ではブロック\xUvitXd{}を選び(最大\xRuleDMaxUvit\%), DiT では $b_1$ 自身を選ぶ(最大\xRuleDMaxDit\%).
+振幅の並びだけでは向きがほとんど見分けられないモデルでは, この規則は当てにならない.
+
+\begin{table}[!htb]
+  \caption{\textbf{その解像度で使っていない画像での, Transformer の打ち切りの比較.}
+    AUROC(\%).
+    2つ目の分布外集合は, U-ViT では iNaturalist, DiT では Places365 である.
+    差：2つの分布外集合の平均での, \method{} から基準距離なしを引いたもの.}
+  \label{tab:fresh}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccccl@{}}
+      \toprule
+      & & \multicolumn{2}{c}{OpenImage-O} & \multicolumn{2}{c}{2つ目の集合} & & \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+      モデル & 打ち切り & 基準距離なし & \method & 基準距離なし & \method & 差 & 95\%信頼区間 \\
+      \midrule
+      \inputrows{supp_fresh.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{未使用の画像での確認.}
+Transformer の2つの打ち切りの構成は, \cref{tab:tf}の画像で比べた. そこで, \cref{tab:fresh}では, その解像度でそれまで使っていない画像で, 比較を繰り返す.
+U-ViT では, 分布内の画像は CIFAR-10.1~\citep{recht2018cifar101}の2000枚, 分布外集合は OpenImage-O の1763枚と iNaturalist の2000枚である.
+DiT では, 分布内の画像は ImageNet-1K の検証用の5000枚, 分布外集合は OpenImage-O の1763枚と Places365 の5000枚である.
+どの構成でも, 基準距離による差の区間は0より上にある.
+U-ViT では, 順伝播を $b_1$ で打ち切っても基準距離は効くが, 最後のブロックまで読むほうが AUROC は高い.
+DiT では, Places365 に対する AUROC がどの構成でも50\%を下回り(最後のブロックまで読むと\xFreshDitPlB\%. 基準距離なしで\xFreshDitPlN\%), 基準距離はそれをさらに下げる. DiT の記述子では, Places365 の画像のほうが, ImageNet-1K の検証用の画像よりも train 画像に近い.
+
+\textbf{計算時間.}
+RTX 2080 Ti 1枚で測ると(U-ViT は fp32. DiT と EDM2 は, ノイズ除去器が fp16, VAE が fp32), 前処理を済ませた画像からスコアまでの1枚あたりの時間は, U-ViT で\xSecUvit{}ミリ秒(順伝播1回の\xFracUvit{}倍), DiT で\xSecDit{}ミリ秒(VAE の符号化と順伝播1回の和の\xFracDit{}倍. 符号化は\xSecDitVae{}ミリ秒), EDM2 で\xSecEdm{}ミリ秒(\xFracEdm{}倍. 符号化は\xSecEdmVae{}ミリ秒)である.
+潜在空間のモデルでは, 時間の大部分を VAE の符号化が占める.
+
+\textbf{CFS との比較.}
+潜在空間の2つのモデルでは, \cref{tab:tf}の画像で CFS も評価した(\cref{tab:aa}).
+CFS の設定は本文と同じである(対数 SN 比7のノイズ, 画像ごとに別のノイズ, fp32, 同じ1万枚のバンク, 2つのヘッド).
+EDM2 では, U-Net についての公式の手順で, エンコーダとデコーダからフックを1つずつ選んだ.
+DiT には公式の手順がない. そこで, CFS の論文が U-ViT で使う3つのブロック(13ブロックのうちの3, 7, 10番目)と同じ相対的な深さのブロック(28ブロックのうちの6, 15, 21番目)の出力を読み, トークンにわたる平均と標準偏差でプーリングした. ほかの選び方は試していない.
+どちらのモデルでも, \method{} は, near の集合でも far の集合でも, CFS の2つのヘッドを上回る(差の95\%信頼区間は0より上にある).
+
+\begin{table}[!htb]
+  \caption{\textbf{潜在空間のモデルでの CFS との比較.}
+    AUROC(\%. 3つのノイズの種の平均). 画像は\cref{tab:tf}と同じ.
+    右の2列：\method{} からその行を引いた差の95\%信頼区間(near, far).}
+  \label{tab:aa}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{2.8pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccccccll@{}}
+      \toprule
+      & & \multicolumn{3}{c}{near} & \multicolumn{4}{c}{far} & \multicolumn{2}{c}{\method{} $-$ 行} \\
+      \cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+      モデル & 手法 & SSB-hard & NINCO & 平均 & iNaturalist & Textures & OpenImage-O & 平均 & near & far \\
+      \midrule
+      \inputrows{supp_aa.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+

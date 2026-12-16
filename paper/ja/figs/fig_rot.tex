@@ -1,0 +1,12 @@
+% data: code/results/more/rot.json (ImageNet-64, val2, natural OOD sets; bank of 5,000 training images, noise seed 0)
+\begin{tikzpicture}
+\begin{axis}[width=84mm, height=40mm, xmin=0, xmax=360, xtick={0,90,180,270,360}, tick label style={font=\figlab}, xlabel style={font=\figlab}, ylabel style={font=\figlab}, xlabel={回転角(度)}, ylabel={AUROC (\%)},
+  every axis plot/.append style={line width=0.7pt}, legend style={font=\figlab, draw=none, fill=none, legend columns=3, at={(0.5,0.02)}, anchor=south, /tikz/every even column/.append style={column sep=2.5mm}}, clip mode=individual]
+\draw[black!60, densely dashed, line width=0.5pt] (axis cs:0,87.12) -- (axis cs:360,87.12) node[pos=1, right, inner sep=2pt, font=\figlab, text=black!80] {転置};
+\draw[black!60, densely dotted, line width=0.6pt] (axis cs:0,78.65) -- (axis cs:360,78.65) node[pos=1, right, inner sep=2pt, font=\figlab, text=black!80] {基準距離なし};
+\addplot[black, mark=*, mark size=0.9pt] coordinates {(15,56.78) (30,65.15) (45,70.05) (60,75.84) (75,80.68) (90,86.95) (105,80.35) (120,78.60) (135,76.24) (150,77.87) (165,80.13) (180,86.30) (195,79.54) (210,77.62) (225,76.21) (240,78.33) (255,80.99) (270,87.13) (285,79.94) (300,75.98) (315,70.70) (330,66.44) (345,57.29)};
+\addplot[navyc, mark=square*, mark size=0.9pt] coordinates {(15,58.97) (30,69.99) (45,76.86) (60,79.85) (75,82.68) (90,86.95) (105,82.20) (120,81.27) (135,81.16) (150,81.26) (165,82.04) (180,86.30) (195,81.19) (210,80.78) (225,81.77) (240,81.67) (255,82.85) (270,87.13) (285,81.77) (300,79.35) (315,77.26) (330,71.98) (345,60.85)};
+\addplot[redc, mark=triangle*, mark size=1.2pt] coordinates {(15,63.28) (30,71.47) (45,76.00) (60,76.82) (75,78.13) (90,83.56) (105,77.15) (120,77.31) (135,77.95) (150,77.14) (165,76.99) (180,81.56) (195,75.96) (210,77.22) (225,77.98) (240,78.03) (255,78.32) (270,83.91) (285,76.49) (300,76.58) (315,75.52) (330,72.10) (345,64.95)};
+\legend{双線形, フーリエ, 厳密}
+\end{axis}
+\end{tikzpicture}

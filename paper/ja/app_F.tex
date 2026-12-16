@@ -1,0 +1,258 @@
+% app_F.tex -- 付録F 256x256 の ImageNet-1K と LSUN.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{$256{\times}256$ の ImageNet-1K と LSUN}
+\label{app:res}
+
+\subsection{ADM による ImageNet-1K}
+
+本文の5つの分布内データセットの解像度は, $64{\times}64$ 以下である.
+ここでは, 分布内データセットを $256{\times}256$ の ImageNet-1K とし, 無条件の ADM モデル~\citep{dhariwal2021adm}を, 公開されている重みのまま, fp16 で用いる.
+\method{} の構成は, 本文の規則(\cref{sec:blocks}, \cref{app:models})により, train 画像だけから選び, 評価の前に固定した.
+$b_1$ は入力側から数えて\nUtNb{}ブロックのうちの\nUtU{}番目(デコーダ, $\nUtResU{\times}\nUtResU$), $b_2$ は\nUtX{}番目である. バンクは train 画像1万枚であり, $d_1=\nUtDf$, $d_2=\nUtDz$ である.
+$b_1$ での転置の見分けやすさは\nUtTrU\%であり, 本文の5つのモデル(\nAucTrMin--\nAucTrMax\%)よりはるかに低い.
+分布外集合は, OpenOOD v1.5~\citep{zhang2023openood}の near の集合(SSB-hard, NINCO)と far の集合(iNaturalist, Textures, OpenImage-O)である. 画像は, 短辺が256画素になるようにリサイズし, 中央を切り出す.
+
+\textbf{比較手法.}
+本文の先行検知器のうち5つを, 同じモデルで実行した.
+設定は, \cref{app:models}の設定をこのモデルに移したものであり, 分布外の画像で調整したものはない.
+CFS~\citep{rouzoumka2026cfs}は本文と同じ手順に従い, フックはこのモデルで選び直した(fp32).
+MSMA 型の検知器~\citep{mahmood2021msma}は, 等比で並べた10のノイズの大きさ($\sigma=2$ から $0.02$. \cref{app:models}の20の大きさの代わり)でのノイズ除去の残差を使い, DiffPath~\citep{heng2024diffpath}は, DDIM の10ステップ($t=0,100,\ldots,900$)での6つの統計量を使う. どちらも, train 画像2500枚に当てはめた混合ガウス分布で採点する(公式の格子探索は50成分を選んだ).
+GEPC~\citep{alexis2026gepc}は, 公式の $256{\times}256$ の設定で, train 画像128枚に当てはめた. その4つの SN 比は, このモデルの1000ステップのスケジュールで $t=\nUtGepcT$ に当たり, 分布内だけによる選択は, そのうち $t=\nUtGepcKept$ を残した.
+各集合から無作為に1000枚を引き, すべての手法を同じ画像で評価した.
+
+\begin{table}[!htb]
+  \caption{\textbf{$256{\times}256$ の ImageNet-1K での AUROC と FPR95}(\%. FPR95 は低いほどよい).
+    各集合1000枚. すべての手法で同じ画像.
+    \method, 基準距離なし, CFS は3つのノイズの種の平均であり, ほかは1回の実行である.
+    $\dagger$：その列の先行手法の最良値. \colorbox{firstblue}{\textbf{網かけの太字}}：\method{} がそれ以上である.
+    回数：1枚あたりのネットワークの評価回数($\ddagger$：$b_2$ で打ち切る順伝播の, 最後までの順伝播1回に対する時間の比).
+    秒/枚：前処理を済ませた画像からスコアまでの1枚あたりの秒数(最近傍の探索と混合ガウス分布を含む). RTX 2080 Ti 1枚で, すべてのネットワークを fp16 にし(CFS の AUROC は fp32 で計算した), バッチサイズ8(GEPC は1)で, train 画像64枚で測った.}
+  \label{tab:u256}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{3.6pt}
+    \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}lccccccccccc@{}}
+        \toprule
+        & \multicolumn{3}{c}{near} & \multicolumn{4}{c}{far} & \multicolumn{2}{c}{FPR95} & & \\
+        \cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}
+        手法 & SSB-hard & NINCO & 平均 & iNaturalist & Textures & OpenImage-O & 平均 & near & far & 回数 & 秒/枚 \\
+        \midrule
+        \inputrows{supp_u256.tex}
+      \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+\method{} は, near と far の平均でも FPR95 でも, 5つの先行手法を上回る. 先行手法のほうが高い列は, OpenImage-O だけである(CFS. \cref{tab:u256}).
+最も近い先行手法との差の95\%信頼区間(画像についての対応のあるブートストラップ)は, near の集合で CFS-kNN に対して[\nUtCiKnnNearLo, \nUtCiKnnNearHi]ポイント, far の集合で CFS に対して[\nUtCiDiagFarLo, \nUtCiDiagFarHi]ポイントであり, どちらも0を含まない.
+1枚あたりの時間は\nUtSecBurst{}秒であり, 順伝播を最後まで行う CFS の約3分の1, 10回以上のネットワークの評価を要する3つの手法の\nUtRatioMin{}分の1から\nUtRatioMax{}分の1である.
+
+全画像(分布内\nUtFullNid{}枚, 分布外は集合ごとに\nUtFullNoodMin{}枚から\nUtFullNoodMax{}枚. 3つのノイズの種)では, \method{} は near の集合で\nUtFullNear\%, far の集合で\nUtFullFar\%である(基準距離なし：\nUtFullNuNear\%と\nUtFullNuFar\%). 基準距離による差の95\%信頼区間は, [\nUtFullGainNearLo, \nUtFullGainNearHi]ポイントと[\nUtFullGainFarLo, \nUtFullGainFarHi]ポイントである.
+転置がほとんど見分けられないこのモデルでも, 基準距離は, 基準距離を除いたスコアを改善する. 同じ画像での CFS と CFS-kNN の値は, \cref{tab:gen}の値である.
+この解像度でそれ以前に使った画像を除いても, 値は変わらない(\nUtFreshNear\%と\nUtFreshFar\%). バンクを1000枚から10万枚まで変えても, near の平均は\nUtBankNearMin--\nUtBankNearMax\%, far の平均は\nUtBankFarMin--\nUtBankFarMax\%に収まる(ノイズの種0. 基準距離なしでは, far の平均は\nUtBankNuFarFirst\%から\nUtBankNuFarLast\%に下がる).
+
+\begin{figure}[!htb]
+  \centering
+  \begin{adjustbox}{max width=\textwidth}\fig{fig_amp256}\end{adjustbox}
+  \caption{\textbf{$256{\times}256$ の ImageNet-1K のモデルの, 各ブロックの振幅の平均}(各集合1000枚, ノイズの種0).
+    振幅の定義は\cref{eq:amp}.
+    (a) そのままの値. (b) 正立の train 画像1万枚での平均 $\bar{a}_b$ と標準偏差 $\mathrm{sd}_b$ で標準化した値($f_2$ の成分).
+    横軸の右端が打ち切りブロック $b_2$ である.
+    灰色の破線：中間ブロック(ブロック\nUtAmpMid. 左がエンコーダ, 右がデコーダ). 点線：読み出しブロック $b_1$.
+    near：SSB-hard と NINCO の平均. far：iNaturalist, Textures, OpenImage-O の平均.}
+  \label{fig:amp256}
+\end{figure}
+
+\cref{fig:amp256}に, 各ブロックの振幅を示す.
+転置した分布内の画像は, エンコーダでは分布内の画像とほとんど重なり(標準化した値の差は\nUtAmpTrEnc{}以下), デコーダの後半でずれる(最大\nUtAmpTrDec).
+分布外の画像は, ほとんどすべてのブロックで, 分布内の画像より振幅が小さい.
+
+\textbf{SSB-hard について.}
+SSB-hard の画像は, すべて短辺が\nUtSsbShortMax{}画素以下であり, 前処理で拡大される(分布内の画像の\nUtInShortGe\%は256画素以上である).
+ファイルの9つの属性(短辺, 長辺, JPEG の品質など)だけによるロジスティック回帰(5分割の交差検証)は, SSB-hard を分布内の画像から AUROC \nUtProbeSsb\%で見分ける(ほかの4つの集合では\nUtProbeMin--\nUtProbeMax\%).
+バンクを含むすべての画像を, 先に $128{\times}128$ に縮小してから拡大し直すと, SSB-hard での \method{} の AUROC は\nUtHalfSsbNone\%から\nUtHalfSsb\%に下がるが, NINCO ではほとんど変わらない(\nUtHalfNincoNone\%から\nUtHalfNinco\%. 各集合5000枚).
+したがって, SSB-hard での値の一部は, 内容ではなく, 拡大の跡を反映している.
+
+\subsection{出所をそろえた LSUN bedroom}
+
+ImageNet-1K の分布外集合は, 大きさと圧縮が分布内の画像と異なり, 検知器がこの違いを拾っている可能性がある(上の SSB-hard).
+そこで, 分布内と分布外の画像が, 同じ出所の, 同じ形式である組でも比べる.
+分布内データセットは LSUN bedroom~\citep{yu2015lsun}であり, 公開されている ADM モデルを用いる.
+バンクは train 画像1万枚, 分布内の test 画像は検証用の300枚, 分布外集合は, LSUN のほかの6つの屋内カテゴリ(classroom, conference room, dining room, kitchen, living room, restaurant)の検証用の各300枚である.
+すべての画像は, 短辺256画素の JPEG ファイルであり, 量子化テーブル(品質\xLbQual)と色差の間引きが同じである. ファイルの属性(短辺, 長辺, 品質など)だけによるロジスティック回帰は, 分布外集合を分布内の画像から AUROC \xLbProvMin\%から\xLbProvMax\%で見分ける.
+読み出しブロックと打ち切りブロックは, 本文の規則で train 画像から選んだ($8{\times}8$ と $16{\times}16$ のデコーダのブロック).
+CFS のフックは, このモデルで選び直した.
+対照として, バンクを含むすべての画像を, 128画素または64画素に縮小して256画素に拡大し直すか, グレースケールにして, すべての手法を評価した.
+これらの test 画像は, それ以前に, ほかの検知器の評価に使っていた. 転置で作った基準距離をこれらに適用するのは, この評価が初めてである.
+
+\begin{table}[!htb]
+  \caption{\textbf{LSUN bedroom での AUROC と FPR95}($256{\times}256$, ADM. \%. 3つのノイズの種の平均).
+    分布外：LSUN のほかの6つの屋内カテゴリ(各300枚).
+    画像：すべての画像(バンク, 分布内, 分布外)に施す処理.
+    上下反転：上下反転した分布内の画像に対する AUROC.
+    右端の列：6集合の平均での, \method{} からその行を引いた差(95\%信頼区間).}
+  \label{tab:lsun}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccl@{}}
+      \toprule
+      画像 & 手法 & 6集合の平均 & 上下反転 & FPR95 & \method{} $-$ 行 \\
+      \midrule
+      \inputrows{supp_lsun.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+元の画像で, \method{} は\xLbBurst\%であり, 基準距離を除いたスコア(\xLbNounit\%)を\xLbGap{}ポイント(95\%信頼区間\xLbGapLo--\xLbGapHi), CFS(\xLbCfs\%)を\xLbGapCfs{}ポイント, CFS-kNN(\xLbCfsKnn\%)を\xLbGapCfsKnn{}ポイント上回る(\cref{tab:lsun}).
+どの対照でも, \method{} は下がらず(\xLbCtlMin--\xLbCtlMax\%), 3者の順序は変わらない. CFS の2つのヘッドは, 対照のもとで\xLbCfsCtlMin--\xLbCfsCtlMax\%である.
+記述子 $f_1$ だけでは, 元の画像で\xLbFonly\%であり, 和より高い(差\xLbGapFonly{}ポイント).
+6つの屋内カテゴリは bedroom に近い. 組ごとの AUROC は\xLbPairMin\%(living room)から\xLbPairMax\%(classroom)であり, FPR95 は\xLbFpr\%と, 解像度64以下の分布内データセットよりはるかに高い.
+
+\subsection{LSUN の cat と horse}
+
+同じ比較を, LSUN cat と LSUN horse の公開されている ADM モデルで行った.
+バンクはそのカテゴリの画像1万枚, 分布内の test 画像は別の1000枚, 分布外集合は, LSUN のほかの6つの物体カテゴリである(各1000枚. sheep は958枚).
+画像は, 公開されているデータベースの等間隔の位置から取り, ADM の学習と同じ前処理を施した(短辺が256画素になるようにリサイズし, 中央を切り出す). バンクと分布内の test 画像は, データベースの異なる位置から取った.
+LSUN の物体カテゴリには, 学習に使われていない分割がないので, bedroom と違って, 分布内の test 画像は ADM の学習に使われている(バンクには含まれない). この条件は, すべての手法で同じである.
+ファイルの短辺だけでは, 分布内と分布外の画像は AUROC \xAbFactShortMin\%から\xAbFactShortMax\%で分かれるが, 1画素あたりのビット数では最大\xAbFactBppMax\%で分かれる. これらの集合の出所は, bedroom のようにはそろっておらず, 圧縮の違いが, すべての手法の値に寄与している可能性がある.
+読み出しブロックと打ち切りブロックは, モデルごとに, 本文の規則でバンクの画像から選んだ(cat は解像度\xAbCatUres{}と\xAbCatXres, horse は解像度\xAbHorseUres{}と\xAbHorseXres{}のデコーダのブロック).
+CFS のフックは, モデルごとに選び直した.
+縮小とグレースケールの対照は行っていない.
+
+\begin{table}[!htb]
+  \caption{\textbf{LSUN cat での AUROC と FPR95}($256{\times}256$, ADM. \%. 3つのノイズの種の平均).
+    分布外：LSUN のほかの6つの物体カテゴリ.
+    上下反転：上下反転した分布内の画像に対する AUROC.
+    右端の列：6集合の平均での, \method{} からその行を引いた差(95\%信頼区間).}
+  \label{tab:abcat}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccc@{\hspace{2mm}}l@{}}
+      \toprule
+      手法 & dog & horse & cow & sheep & bird & car & 平均 & 上下反転 & FPR95 & \method{} $-$ 行 \\
+      \midrule
+      \inputrows{supp_ab_cat.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \caption{\textbf{LSUN horse での AUROC と FPR95}($256{\times}256$, ADM. \%. 3つのノイズの種の平均).
+    列は\cref{tab:abcat}と同じ.}
+  \label{tab:abhorse}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccc@{\hspace{2mm}}l@{}}
+      \toprule
+      手法 & cat & dog & cow & sheep & bird & car & 平均 & 上下反転 & FPR95 & \method{} $-$ 行 \\
+      \midrule
+      \inputrows{supp_ab_horse.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+horse のモデルで, \method{} は\xAbHorseBurst\%であり, 基準距離を除いたスコア(\xAbHorseNounit\%)と CFS(\xAbHorseCfs\%)を上回る(差は\xAbHorseGapNounit{}と\xAbHorseGapCfs. \cref{tab:abhorse}). CFS-kNN(\xAbHorseCfsKnn\%)とは差がない(\xAbHorseGapCfsKnn).
+cat のモデルで, \method{} は\xAbCatBurst\%であり, 基準距離を除いたスコア(\xAbCatNounit\%)とも CFS(\xAbCatCfs\%)とも差がなく(\xAbCatGapNounit{}と\xAbCatGapCfs), CFS-kNN(\xAbCatCfsKnn\%)を下回る(\xAbCatGapCfsKnn. \cref{tab:abcat}).
+どちらのモデルでも, $f_2$ だけ(\xAbHorseZonly\%と\xAbCatZonly\%)のほうが和より高い.
+上下反転した分布内の画像では, どちらのモデルでも, \method(\xAbHorseUd\%と\xAbCatUd\%)は CFS の2つのヘッド(最大\xAbHorseUdCfs\%)を上回る.
+
+\textbf{cat のモデルの読み出しブロック.}
+cat のモデルで基準距離が効かないのは, おそらく, 読み出しブロックで転置が見分けられないからである.
+規則は, 7つの対称変換の見分けやすさの平均が最も高いブロックを選ぶ(\cref{sec:blocks}).
+cat のモデルで選ばれたブロックは, 解像度128のデコーダのブロックであり, 平均は\xAbCatAU\%, 左右反転の見分けやすさは\xAbCatHflipU\%であるが, 基準距離を定める転置の見分けやすさは\xAbCatTranspU\%しかない.
+このブロックの記述子 $f_1$ だけでは\xAbCatFonly\%であり, 分布外集合をほとんど分けない.
+打ち切りブロックは, 解像度256の最後のブロックになるので, 順伝播は打ち切られない.
+horse のモデルで選ばれた解像度32のブロックでは, 転置の見分けやすさは\xAbHorseTranspU\%である.
+bedroom では, 左右反転した分布内の画像に対する AUROC は, どの手法でも49\%から50\%である.
+物体カテゴリの画像は WebP ファイルで配布されており, 前処理で縮小される. 一方, bedroom の画像は, 短辺256画素の JPEG ファイルであり, 縮小されない. 左右反転が見分けられる理由は調べていない.
+cat のモデルでは, 転置の見分けやすさは, どのブロックでも\xAbCatTmax\%以下である.
+
+\subsection{3つの DDPM モデルでの, 転置だけによる読み出しの規則}
+
+LSUN cat での失敗は, 別の読み出しの規則を示唆する. 7つの対称変換の平均ではなく, 基準距離を定める転置だけの見分けやすさが最も高いブロックを選ぶ規則である.
+本文の規則と同じく, この規則もバンクの画像だけに依存する.
+本文の5つのモデルのうち4つでは同じブロックを選び, CelebA では同じ解像度の隣のブロックを選ぶ(\cref{app:models}).
+保存してある見分けやすさによれば, EDM2, DiT, LSUN horse の ADM でも同じブロックを選び, ImageNet-1K, LSUN bedroom, LSUN cat の ADM と U-ViT では別のブロックを選ぶ(別のブロックになる以前の5つのモデルのうち3つは, この節の最後で, この規則で評価する).
+この規則を固定したあとで, 本研究で使っていない3つのモデルと画像で評価した. 解像度256の LSUN church, bedroom, cat の, 公開されている DDPM モデル~\citep{ho2020ddpm}である.
+バンクは1万枚, 分布内の test 画像は別の1000枚である. 分布外集合は, church と bedroom では LSUN のほかの9カテゴリ, cat ではほかの6つの物体カテゴリである(各1000枚).
+これらの画像は, それ以前の評価にも開発にも使っていない.
+分布内の test 画像は, 拡散モデルの学習に使われている(church では, 学習に使われていない検証用の300枚でも評価した).
+
+\begin{table}[!htb]
+  \caption{\textbf{転置だけによる読み出しの規則での, 3つの DDPM モデルの AUROC と FPR95}($256{\times}256$. \%. 3つのノイズの種の平均).
+    平均：分布外集合での平均(church と bedroom は9集合, cat は6集合).
+    範囲：集合ごとの AUROC の最小と最大.
+    上下反転：上下反転した分布内の画像に対する AUROC.
+    右端の列：平均での, \method{} からその行を引いた差(95\%信頼区間).}
+  \label{tab:ac}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llccccl@{}}
+      \toprule
+      分布内 & 手法 & 平均 & 範囲 & 上下反転 & FPR95 & \method{} $-$ 行 \\
+      \midrule
+      \inputrows{supp_ac.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+選ばれたブロックでの転置の見分けやすさは, church で\xAcChurchTU\%, bedroom で\xAcBedroomTU\%, cat で\xAcCatTU\%である.
+church で, \method{} は\xAcChurchBurst\%であり, 基準距離を除いたスコア(\xAcChurchNounit\%), CFS(\xAcChurchCfs\%), CFS-kNN(\xAcChurchCfsKnn\%)を上回る. 差は\xAcChurchGapNounit, \xAcChurchGapCfs, \xAcChurchGapCfsKnn{}である(\cref{tab:ac}).
+bedroom でも, \method(\xAcBedroomBurst\%)は3者(\xAcBedroomNounit\%, \xAcBedroomCfs\%, \xAcBedroomCfsKnn\%)を上回る(差は\xAcBedroomGapNounit, \xAcBedroomGapCfs, \xAcBedroomGapCfsKnn).
+cat で, \method{} は\xAcCatBurst\%である. 基準距離を除いたスコア(\xAcCatNounit\%)との差は\xAcCatGapNounit, CFS(\xAcCatCfs\%)との差は\xAcCatGapCfs, CFS-kNN(\xAcCatCfsKnn\%)との差は\xAcCatGapCfsKnn{}である. 基準距離は何も加えず, \method{} は CFS の2つのヘッドを下回る.
+cat の ADM モデル(最大\xAbCatTmax\%)と同じく, 転置はどのブロックでもほとんど見分けられない(最大\xAcCatTU\%).
+ただし, 見分けやすさが低いことは, 基準距離が効かないことを意味しない. ImageNet-1K の ADM モデルでは, $b_1$ での見分けやすさが\nUtTrU\%しかないが, 基準距離は, 基準距離を除いたスコアを改善する.
+church では, 学習に使われていない検証用の画像を分布内の画像にしても, 順序は同じである(\method{} \xAcChurchValBurst\%, 基準距離なし\xAcChurchValNounit\%, CFS \xAcChurchValCfs\%, CFS-kNN \xAcChurchValCfsKnn\%).
+church では, $f_1$ だけ(\xAcChurchFonly\%)のほうが, 和よりわずかに高い(差\xAcChurchGapFonly).
+
+
+\textbf{この規則での, 以前のモデル.}
+2つの規則が異なるブロックを選ぶ以前の5つのモデルのうち3つについて, あとから, 最初の評価の画像で, 転置だけによる規則を評価した(\cref{tab:ah}). 画像は使用済みであるが, 規則はバンクの画像だけに依存し, 選ぶ余地を残さない.
+CelebA(test の全画像. \cref{app:pub})では, AUROC は\nAgCelOwnT\%のままである.
+U-ViT では, \method{} は\nAhUvitMain\%から\nAhUvitBurst\%に上がり, 基準距離による差は\nAhUvitGain{}ポイント(\nAhUvitGainLo--\nAhUvitGainHi)である. 新しい読み出しブロックは, ネットワークの後半にある. 順伝播をそこで打ち切ると, \method{} は\nAhUvitTrunc\%, 基準距離による差は\nAhUvitTruncGain{}ポイントであり, 本文の規則のブロックで打ち切った場合の差は\nAhUvitTruncGainMain{}ポイントであった(\cref{app:tf}).
+LSUN cat の ADM では, 新しいブロックでの転置の見分けやすさは\nAhCatT\%(以前は\nAhCatTMain\%)であり, \method{} は\nAhCatBurst\%(以前は\nAhCatMain\%)になる. CFS-kNN(\nAhCatKnn\%. 差\nAhCatKnnGap{}ポイント, 95\%信頼区間\nAhCatKnnGapLo{}から\nAhCatKnnGapHi)を下回らなくなるが, 基準距離による差(\nAhCatGain{}ポイント, \nAhCatGainLo{}から\nAhCatGainHi)は有意でなく, $f_2$ だけ(\nAhCatZ\%)のほうが和より高いままである.
+ImageNet-1K の ADM と LSUN bedroom の ADM は, この規則で評価していない.
+
+\begin{table}[!htb]
+  \caption{\textbf{以前の3つのモデルでの, 2つの読み出しの規則}(AUROC, \%. 各モデルの最初の評価の画像. 3つのノイズの種の平均).
+    $T_{b_1}$：選ばれたブロックでの転置の見分けやすさ.
+    差：\method{} から基準距離なしを引いたものと, その95\%信頼区間.
+    CFS-kNN の列は規則によらない.}
+  \label{tab:ah}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccrlc@{}}
+      \toprule
+      モデル & 規則 & $T_{b_1}$ & 基準距離なし & \method & 差 & 95\%信頼区間 & CFS-kNN \\
+      \midrule
+      \inputrows{supp_ah.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\FloatBarrier

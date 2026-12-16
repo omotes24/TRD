@@ -1,0 +1,6 @@
+torch>=2.1
+numpy
+scipy
+diffusers        # SVHN model only
+torchvision      # data_prep only
+pillow           # data_prep only

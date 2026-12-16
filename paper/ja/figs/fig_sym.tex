@@ -1,0 +1,19 @@
+% fig_sym.tex -- appendix figure: the eight symmetries of the square in the four sets that give one defect each when the distribution is invariant under the horizontal flip;
+%   the numbers under the pictures are data (\nSymMin..., from the result files: lowest train-only discriminability over the five ID datasets).
+\begin{tikzpicture}[x=1mm, y=1mm, font=\figlab, line cap=round, line join=round, >={Stealth[length=1.6mm, width=1.3mm]}]
+\begin{scope}[shift={(0,0)}]
+\newcommand{\symflag}[5]{% x, y, the matrix of the map, the name, the number
+  \begin{scope}[shift={(#1,#2)}]\begin{scope}[cm={#3,(0,0)}]
+  \draw[black, line width=0.9pt] (-2.9,-2.6) -- (2.9,-2.6);\draw[black, line width=0.7pt] (-1.0,-2.6) -- (-1.0,2.6);\fill[redc] (-1.0,2.6) -- (2.2,1.7) -- (-1.0,0.8) -- cycle;\end{scope}\end{scope}
+  \node[anchor=north, inner sep=1pt] at (#1,#2-3.9) {#4}; \node[anchor=north, inner sep=1pt] at (#1,#2-6.4) {#5};}
+\foreach \k/\ttl/\sub/\cc in {0/{対 A}/{正立}/black!70, 1/{対 B}/{上下逆}/black!70, 2/{対 C}/{横向き}/navyc, 3/{対 D}/{横向き}/navyc}{
+  \draw[\cc, line width=0.5pt] (\k*17.0+1.4,25.7) -- (\k*17.0+1.4,26.4) -- (\k*17.0+15.0,26.4) -- (\k*17.0+15.0,25.7);
+  \node[anchor=south, align=center, text=\cc, inner sep=1.2pt] at (\k*17.0+8.2,26.4) {\textbf{\ttl}\\\sub};}
+\foreach \k in {0,...,3}{\draw[black!45, line width=0.4pt] (\k*17.0+4.5,17.9) rectangle ++(7.4,7.4); \ifnum\k=3 \else \draw[black!45, line width=0.4pt] (\k*17.0+4.5,4.9) rectangle ++(7.4,7.4);\fi}
+\draw[redc, line width=0.9pt] (3*17.0+4.5,4.9) rectangle ++(7.4,7.4);
+\symflag{8.2}{21.6}{1,0,0,1}{恒等変換}{}                          \symflag{8.2}{8.6}{-1,0,0,1}{左右反転}{\nSymMinHflip}
+\symflag{25.2}{21.6}{-1,0,0,-1}{180度回転}{\nSymMinRotB}  \symflag{25.2}{8.6}{1,0,0,-1}{上下反転}{\nSymMinVflip}
+\symflag{42.2}{21.6}{0,1,-1,0}{90度回転}{\nSymMinRotA}    \symflag{42.2}{8.6}{0,1,1,0}{反転置}{\nSymMinAtransp}
+\symflag{59.2}{21.6}{0,-1,1,0}{270度回転}{\nSymMinRotC}   \symflag{59.2}{8.6}{0,-1,-1,0}{\textcolor{redc}{転置}}{\nSymMinTransp}
+\end{scope}
+\end{tikzpicture}

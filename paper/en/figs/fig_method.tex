@@ -1,0 +1,85 @@
+% fig_method.tex -- the method in pictures (TikZ, drawn by hand; absolute coordinates in cm, natural width 17.6 cm, scaled to \textwidth).
+%   (a) test time: one forward pass of the frozen denoiser, stopped at block $b_2$; two descriptors: f (mean and std of the block $b_1$)
+%       and z (one number per block up to $b_2$: the comb under the blocks).
+%   (b) once, beforehand: the training images upright and transposed: the upright descriptor is kept, the transposed one gives
+%       one number per training image, the transposition distance tau.
+%   (c) per descriptor: the distance r to a training image is measured relative to its transposition distance.
+%   Colors: black, navy ($b_1$, f, training images), red ($b_2$, z, the input in panel c).  Schematic.
+\providecommand{\figlab}{\fontsize{6.2}{7.6}\selectfont}
+\begin{tikzpicture}[font=\figlab, >={Stealth[length=1.6mm, width=1.3mm]}, line join=round, line cap=round,
+  lab/.style={font=\figlab, inner sep=1pt, align=center}, ttl/.style={font=\scriptsize, anchor=south west, inner sep=0pt}]
+%% ================================================================ (a) test time
+\node[ttl] at (0,0.15) {\textbf{(a)}\ Test time: one truncated forward pass, two descriptors};
+\node[inner sep=0, draw=black, line width=0.6pt] (img) at (0.6,-1.55) {\includegraphics[width=1.05cm]{figs/o0.png}};
+\node[lab, anchor=north] at (0.6,-2.16) {input $x$};
+\draw[->] (1.2,-1.55) -- node[above, lab] {$+\sigma_1\varepsilon$} (1.87,-1.55);
+% the blocks of the denoiser, left edge / height: encoder (32, 32, 16, 16, 8, 8), decoder (8, $b_1$ at 8, 16, $b_2$ at 16), then two blocks at 32
+% that are not computed.  One red tick per block up to $b_2$: one number per block (the amplitude), collected on the red line.
+\def\ybus{-2.68}
+\foreach \xl/\h in {1.95/1.8, 2.22/1.8, 2.57/1.25, 2.84/1.25, 3.19/0.78, 3.46/0.78, 3.81/0.78, 4.08/0.78, 4.43/1.25, 4.70/1.25}{
+  \draw[redc, line width=0.5pt] ({\xl+0.1},{-1.55-\h/2}) -- ({\xl+0.1},\ybus);
+  \fill[redc] ({\xl+0.1},\ybus) circle (0.035);}
+\foreach \xl/\h in {1.95/1.8, 2.22/1.8, 2.57/1.25, 2.84/1.25, 3.19/0.78, 3.46/0.78, 3.81/0.78, 4.43/1.25}
+  \draw[black, fill=white, line width=0.7pt] (\xl,{-1.55-\h/2}) rectangle ++(0.2,\h);
+\draw[navyc, fill=navyc!35, line width=0.9pt] (4.08,-1.94) rectangle ++(0.2,0.78);
+\draw[redc, fill=redc!25, line width=0.9pt] (4.70,-2.175) rectangle ++(0.2,1.25);
+\foreach \xl in {5.05, 5.32}
+  \draw[black!45, densely dashed, line width=0.5pt] (\xl,-2.45) rectangle ++(0.2,1.8);
+\draw[redc, line width=0.5pt] (2.05,\ybus) -- (4.80,\ybus);
+% brackets over the encoder and the decoder blocks (the decoder bracket leaves a gap for the line that leaves $b_1$): $b_1$ and $b_2$ are decoder blocks
+\draw[black!60, line width=0.4pt] (1.95,-0.63) -- (1.95,-0.56) -- (3.66,-0.56) -- (3.66,-0.63);
+\draw[black!60, line width=0.4pt] (3.81,-0.63) -- (3.81,-0.56) -- (4.10,-0.56); \draw[black!60, line width=0.4pt] (4.26,-0.56) -- (5.52,-0.56) -- (5.52,-0.63);
+\node[lab, anchor=south] at (2.8,-0.55) {encoder};
+\node[lab, anchor=south] at (4.89,-0.55) {decoder};
+\node[lab, anchor=south east, text=navyc] at (4.15,-1.15) {$\boldsymbol{b_1}$};
+\node[lab, anchor=south, text=redc] at (4.80,-0.92) {$\boldsymbol{b_2}$};
+\node[lab, anchor=north west, text=black!60] at (4.86,-2.5) {not computed};
+\node[lab, anchor=north west, align=left] at (0.0,-2.98) {frozen denoiser\\\textcolor{navyc}{$\boldsymbol{b_1}$}: readout block\\\textcolor{redc}{$\boldsymbol{b_2}$}: exit block};
+% the two descriptors
+\node[draw=navyc, rounded corners=2pt, line width=0.8pt, inner sep=3pt, align=left, font=\figlab, text width=21mm, anchor=north west] (fbox) at (6.1,-0.45)
+  {$f_1$: mean and std of\\each channel of the\\output of $b_1$};
+\node[draw=redc, rounded corners=2pt, line width=0.8pt, inner sep=3pt, align=left, font=\figlab, text width=21mm, anchor=north west] (zbox) at (6.1,-2.92)
+  {$f_2$: one number per\\block (its amplitude),\\up to $b_2$};
+\draw[->, navyc, line width=0.7pt] (4.18,-1.16) -- (4.18,-0.12) -- (7.2,-0.12) -- (7.2,-0.45);
+\draw[->, redc, line width=0.7pt] (3.425,\ybus) -- (3.425,-3.43) -- (6.1,-3.43);
+%% ================================================================ (b) the bank
+\node[ttl] at (8.75,0.15) {\textbf{(b)}\ Beforehand: build the bank};
+\draw[black!45, rounded corners=3pt] (8.75,-0.15) rectangle (12.25,-4.38);
+\node[inner sep=0, draw=navyc, line width=1.5pt] (b0) at (9.45,-1.0) {\includegraphics[width=1.05cm]{figs/o0.png}};
+\node[inner sep=0, draw=black!55, line width=0.5pt] (b1) at (11.6,-1.0) {\includegraphics[width=1.05cm]{figs/o5.png}};
+\draw[black!45, densely dashed, line width=0.4pt] (b0.north west) -- (b0.south east);
+\draw[->, black, line width=0.6pt] (b0.east) -- node[above, lab, inner sep=1.5pt] {transpose} (b1.west);
+\node[lab, anchor=north, text=navyc] at (9.45,-1.6) {$x_i$}; \node[lab, anchor=north] at (11.6,-1.6) {$\mathbf{T}x_i$};
+\draw[navyc, line width=1.0pt] (8.98,-2.46) rectangle ++(0.15,0.15);
+\node[lab, anchor=west, align=left, text=navyc] at (9.2,-2.52) {$N$ upright training images\\$\rightarrow$ bank (kept at inference)};
+\draw[black!55, line width=0.6pt] (8.98,-3.2) rectangle ++(0.15,0.15);
+\node[lab, anchor=west, align=left, text=black!75] at (9.2,-3.26) {distance to the transposed copy\\$\rightarrow$ $\tau$ for each descriptor};
+\node[lab, anchor=west, text=black!60] at (8.95,-4.03) {The noise $\varepsilon$ is not transposed.};
+%% ================================================================ (c) the score
+\node[ttl] at (12.55,0.15) {\textbf{(c)}\ Relative distance $r/\tau$};
+\draw[black!45, rounded corners=3pt] (12.55,-0.15) rectangle (17.6,-4.38);
+% left: a training image with a large transposition distance, the input closer than tau; right: a small one, the input farther (the same distance r)
+\coordinate (A) at (13.72,-1.33);
+\draw[navyc!55, densely dashed, line width=0.5pt] (A) circle (0.9);
+\draw[navyc, line width=0.7pt] (A) -- node[pos=0.5, below, inner sep=1.8pt, text=navyc, font=\figlab] {$\tau$} ($(A)+(200:0.9)$);
+\draw[navyc, fill=white, line width=0.6pt] ($(A)+(200:0.9)+(-0.06,-0.06)$) rectangle ++(0.12,0.12);
+\fill[navyc] (A) circle (0.06);
+\draw[black, line width=0.6pt] (A) -- node[pos=0.5, above left, inner sep=0.5pt, font=\figlab] {$r$} ($(A)+(40:0.45)$);
+\node[star, star points=5, star point ratio=2.2, fill=redc, inner sep=1.2pt] at ($(A)+(40:0.45)$) {};
+\node[lab] at (13.72,-2.47) {$r/\tau<1$: near (ID-like)};
+\coordinate (B) at (16.3,-1.33);
+\draw[navyc!55, densely dashed, line width=0.5pt] (B) circle (0.26);
+\draw[navyc, line width=0.7pt] (B) -- ($(B)+(200:0.26)$);
+\draw[navyc, fill=white, line width=0.6pt] ($(B)+(200:0.26)+(-0.06,-0.06)$) rectangle ++(0.12,0.12);
+\fill[navyc] (B) circle (0.06);
+\draw[black, line width=0.6pt] (B) -- ($(B)+(40:0.45)$);
+\node[lab] at ($(B)+(62:0.62)$) {$r$};
+\node[star, star points=5, star point ratio=2.2, fill=redc, inner sep=1.2pt] at ($(B)+(40:0.45)$) {};
+\node[lab, text=navyc] at ($(B)+(-0.42,-0.38)$) {$\tau$};
+\node[lab] at (16.3,-2.47) {$r/\tau>1$: far (OOD-like)};
+\fill[navyc] (12.80,-2.86) circle (0.055); \node[lab, anchor=west, text=navyc] at (12.86,-2.86) {training image};
+\draw[navyc, fill=white, line width=0.6pt] (14.38,-2.92) rectangle ++(0.12,0.12); \node[lab, anchor=west, text=navyc] at (14.52,-2.86) {its transposed copy};
+\node[star, star points=5, star point ratio=2.2, fill=redc, inner sep=0.95pt] at (16.72,-2.86) {}; \node[lab, anchor=west] at (16.82,-2.86) {input};
+\node[draw=black, rounded corners=2pt, line width=0.9pt, inner sep=3pt, align=left, font=\figlab, text width=45mm, anchor=north] at (15.075,-3.13)
+  {$B_j(x)$: mean of $\log(\tau/r)$ over the bank,\\nearest first, with weights $\propto 1/k$\\$s(x)=d_1 B_1(x)+d_2 B_2(x)$};
+\end{tikzpicture}

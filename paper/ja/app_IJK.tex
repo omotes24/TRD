@@ -1,0 +1,127 @@
+% app_IJK.tex -- 付録I 学習の分布を対称にする, 付録J 共変量シフト, 付録K 予測としての命題.  英語原稿 appendix.tex (1203p) の和訳.
+
+\section{学習の分布を対称にする}
+\label{app:interv}
+
+\textbf{設定.}
+FashionMNIST の train 画像の分布 $p$ と, その転置の分布 $p^{\Tm}$ の混合 $(1-\alpha)\,p+\alpha\,p^{\Tm}$ で, 拡散モデルを学習し直した.
+$\alpha=0.5$ では, この分布は転置で不変である.
+学習の設定は本文の FashionMNIST のモデルと同じであり, $\alpha=0$ は同じ学習の繰り返しである.
+検知器は \method{} のままである. バンクは, どの $\alpha$ でも正立の train 画像5万枚であり, 読み出しブロックと打ち切りブロックは, モデルごとに本文の規則で選ぶ.
+評価には, 本文の FashionMNIST の確認用の画像(自然画像の分布外集合：MNIST, KMNIST, notMNIST, Omniglot. 各500枚. 3つのノイズの種)を, \cref{sec:main}の評価のあとに使う.
+
+\begin{table}[!htb]
+  \caption{\textbf{対称性の異なる分布で学習したモデルの, 転置距離と AUROC.}
+    $\alpha$：転置した train 画像の割合.
+    $b_1$：読み出しブロックの位置.
+    長さ：$f_2$ の長さ(打ち切りブロックまでのブロックの数).
+    転置：$b_1$ での転置の見分けやすさ(\%).
+    $\tau_1$, $\tau_2$：バンクでの転置距離の中央値(3つのノイズの種の平均).
+    $\tau_2/\sqrt{\text{長さ}}$：$f_2$ の長さで正規化した $\tau_2$.
+    右の3列：自然画像の分布外集合での平均 AUROC(\%)と, \method{} から基準距離なしを引いた差(95\%信頼区間).}
+  \label{tab:interv}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llccccccc@{\hspace{2mm}}l@{}}
+      \toprule
+      $\alpha$ & $b_1$ & 長さ & 転置 & $\tau_1$ & $\tau_2$ & $\tau_2/\sqrt{\text{長さ}}$ & 基準距離なし & \method & 差 \\
+      \midrule
+      \inputrows{supp_interv.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+長さで正規化した $f_2$ の転置距離は, $\alpha$ とともに単調に縮む(\cref{tab:interv}).
+打ち切りブロックが同じ3つのモデル($\alpha=0.1$, $0.25$, $0.5$)で比べると, $\alpha=0.5$ での $\tau_2$ は $\alpha=0.1$ での値の\xIvZRatio\%であり, 同じ比較で $\tau_1$ は\xIvFRatio\%にとどまる.
+学習の分布が対称でも, ノイズ除去器は両方の向きの画像を復元するので, 向きを内部で表現している.
+\cref{lem:desc}によれば, この表現がチャネルの並べ替えであれば, $f_2$ は動かず, $f_1$ は動く. 結果はこれと整合する.
+ただし, $\tau_2$ は0にならず, その下限(2つのノイズのもとでの記述子の距離)は測っておらず, 読み出しブロックは $\alpha$ によって変わるので, この比較は目安にとどまる.
+また, 対称にしたのは, ノイズ除去器の学習の分布だけである. バンクが正立の画像からなる検知器にとっては, 分布内の分布はなお転置を破っている.
+$b_1$ での転置の見分けやすさは, どの $\alpha$ でも\xIvTrMin\%以上である. バンクは正立の画像だけなので, モデルが転置した画像で学習していても, 転置した画像の記述子はバンクから遠い.
+
+AUROC は, 基準距離がなくても\xIvNounitMin\%以上であり, 基準距離による差は, どのモデルでも\xIvGainMax{}ポイント以内である.
+FashionMNIST では, もともと基準距離の効果が小さい(\cref{tab:main})ので, この実験からは, 学習の分布の対称性が精度にどう影響するかは分からない. より難しい分布内データセットでの介入は, 今後の課題である.
+
+
+\section{共変量シフト}
+\label{app:shift}
+
+共変量シフト, すなわち, 分布内のクラスの画像で, 画質や描かれ方が異なるものを調べた.
+CIFAR-10 では CIFAR-10-C~\citep[15種類の劣化, 5段階の強さ.][]{hendrycks2019imagenetc}の2000枚, ImageNet-1K では ImageNet-C の1万枚と, ImageNet-R~\citep{hendrycks2021imagenetr}, ImageNet-V2~\citep{recht2019imagenetv2}の各5000枚を, 分布内の画像から見分ける AUROC を計算した(\cref{tab:shift}).
+検知器と構成は, 本文と\cref{app:res,app:tf}のものである(Transformer は最後のブロックまで読む).
+
+\begin{table}[!htb]
+  \caption{\textbf{共変量シフトした画像を分布内の画像から見分ける AUROC}(\%).
+    ImageNet-C の対照：ImageNet-C の前処理(224画素への縮小と JPEG 圧縮)だけを施し, 劣化を加えていない分布内の画像.
+    差：\method{} から基準距離なしを引いたもの.}
+  \label{tab:shift}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccl@{}}
+      \toprule
+      モデル & 画像 & 基準距離なし & \method & 差 & 95\%信頼区間 \\
+      \midrule
+      \inputrows{supp_shift.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{結果.}
+劣化させた画像(CIFAR-10-C と ImageNet-C)では, 基準距離による差は\xShiftGainMin{}から\xShiftGainMax{}ポイントである.
+意味の異なる分布外集合では, 同じモデルで, 差は $+$1から $+$9ポイントであった(\cref{tab:gen,tab:main}).
+このように, 基準距離は, 劣化よりも意味の違いを, 分布内の画像から遠ざける.
+その結果, 劣化させた画像を分布内に数える評価~\citep[full-spectrum.][]{yang2023fsood}では, 基準距離の効果が大きくなる. CIFAR-10 の自然画像の分布外集合での平均 AUROC は, 基準距離なしの\xFsCtenN\%から\xFsCtenB\%に上がり, ImageNet-1K の far の平均は, ADM で\xFsAdmFarN\%から\xFsAdmFarB\%に, DiT で\xFsDitFarN\%から\xFsDitFarB\%に上がる.
+描かれ方の異なる ImageNet-R では, 基準距離は AUROC を上げる. 集め直した ImageNet-V2 では, ほとんど変えない.
+
+\textbf{前処理の跡.}
+ADM は, 劣化を加えていない対照の画像を, 分布内の画像から AUROC \xCleanAdmB\%で見分ける. $\sigma_1=0.01$ での画素空間の特徴は, 縮小と圧縮の跡を拾う. これは, \cref{sec:cause}の補間のぼけの場合と同じ性質である.
+潜在空間の DiT では, この値は\xCleanDitB\%である.
+したがって, 画素空間のモデルが ImageNet-C に対して示す高い AUROC の大部分は, 劣化ではなく, 前処理の違いによる.
+
+
+\section{予測としての\cref{prop:unit}}
+\label{app:prop}
+
+分布内と分布外の画像での $(s_r,s_\tau)$ の平均と分散があれば, \cref{prop:unit}は, 基準距離の部分を加えたときの AUROC を与える.
+この値を, 測った AUROC と比べた. 本文の5つのモデルでは確認用の画像(51組. \cref{sec:main}の評価のあと), \cref{app:res,app:tf}のモデルではその組で比べる. ImageNet-1K を分布内データセットとするモデルはそれぞれ7組(5つの分布外集合と2つの反転), U-ViT は13組(CIFAR-10 の12組と左右反転)であり, Transformer は2つの打ち切りの構成の両方を数えて, モデルと組の組み合わせは全部で\xPropN{}である(\cref{tab:prop}).
+ここでは, 基準距離による差が有意であるとは, 対応のある AUROC についての DeLong の方法~\citep{delong1988comparing}による95\%区間(3つのノイズの種で平均した placement value で計算する)が0を含まないことをいう. この基準は本文のブートストラップと異なり, 5つのモデルでは27組ではなく25組になる.
+差が有意なのは\xPropNsig{}の組み合わせであり, そのうち\xPropAgree{}で, \cref{eq:two}が与える差の符号が, 測った符号と一致する. 一致しない2つは, ADM の SSB-hard と iNaturalist である.
+式が与える差と測った差の順位相関は\xPropRho, 式の値と測った AUROC の差の絶対値の平均は, \method{} で\xPropMae{}ポイント, 基準距離なしで\xPropMaeN{}ポイントである.
+平均と分散を分布外の画像10枚だけから推定すると, 差の符号は, 有意な組み合わせの\xPropFewTen\%で当たる(50枚では\xPropFewFifty\%).
+したがって, 基準距離が効くかどうかは, 少数の分布外の画像があれば, \cref{eq:cond}からおおよそ判断できる.
+
+\begin{table}[!htb]
+  \caption{\textbf{\cref{prop:unit}による, 基準距離の効果の予測.}
+    組：分布内と分布外の組の数.
+    有意：測った基準距離による差が有意な組(DeLong の95\%区間).
+    一致：そのうち, \cref{eq:two}が与える差の符号が, 測った符号と一致する組.
+    $\rho$：予測した差と測った差の順位相関.
+    誤差：式の値と測った AUROC の差の絶対値の平均(ポイント).
+    10枚：平均と分散を分布外の画像10枚から推定したときに, 符号が当たる有意な組の割合(\%).
+    EDM2 の行は合計に含めない.}
+  \label{tab:prop}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccc@{}}
+      \toprule
+      & & & & & \multicolumn{2}{c}{誤差} & \\
+      \cmidrule(lr){6-7}
+      モデル & 組 & 有意 & 一致 & $\rho$ & \method & 基準距離なし & 10枚 \\
+      \midrule
+      \inputrows{supp_prop.tex}
+      \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}

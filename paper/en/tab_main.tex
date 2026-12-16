@@ -1,0 +1,15 @@
+% written by script.  AUROC (%); top: confirmation split (code/results/main/testd.json); bottom: test split (code/results/main/sum_tra.json); the last column: seconds per image, mean over the five ID models, fp32 (code/results/main/t1time.json; TRD and CFS: code/results/main/t2time.json)
+\multicolumn{11}{@{}l}{Confirmation split: images drawn after the method was fixed, evaluated once}\\
+CFS & 73.8 & 91.0 & 99.4 & 65.0 & 97.1 & 85.2 & 60.5 & 45.8 & 1 & 0.0032\\
+CFS-kNN & 85.2$^{\dagger}$ & 93.2 & 99.9$^{\dagger}$ & 61.7 & 99.8$^{\dagger}$ & 88.0$^{\dagger}$ & 73.6 & 37.6$^{\dagger}$ & 1 & 0.0032\\
+\method{} without the reference distance & 91.7 & 98.1 & 100.0 & 78.3 & 99.8 & 93.6 & 77.2 & 24.8 & 0.61$^{\ddagger}$ & 0.0020\\
+\textbf{\method{} (ours)} & \cellcolor{firstblue}\textbf{95.5} & 99.3 & \cellcolor{firstblue}\textbf{100.0} & \cellcolor{firstblue}\textbf{87.3} & \cellcolor{firstblue}\textbf{99.9} & \cellcolor{firstblue}\textbf{96.4} & \cellcolor{firstblue}\textbf{85.0} & \cellcolor{firstblue}\textbf{15.5} & 0.61$^{\ddagger}$ & 0.0020\\\midrule
+\multicolumn{11}{@{}l}{Test split: the other eight prior detectors (on this split, \method{} 96.5, CFS 85.6, CFS-kNN 88.0)}\\
+NLL & 57.4 & 99.3 & 80.9 & 54.6 & 32.8 & 65.0 & 57.7 & 62.2 & 128+128 & 1.0\\
+IC (PNG) & 72.7 & 91.6 & 86.5 & 48.9 & 86.3 & 77.2 & 57.9 & 62.5 & 128+128 & 1.0\\
+IC (JPEG2000) & 71.4 & 72.8 & 80.9 & 47.2 & 38.4 & 62.1 & 57.3 & 75.5 & 128+128 & 1.0\\
+TT & 62.1 & 99.0 & 84.6 & 59.8 & 62.1 & 73.5 & 54.4 & 60.8 & 128+128 & 1.0\\
+MSMA-style & 64.5 & 99.3 & 99.3 & 65.1$^{\dagger}$ & 96.6 & 85.0 & 65.7 & 39.7 & 20 & 0.056\\
+DiffPath & 72.4 & 99.8$^{\dagger}$ & 99.8 & 55.5 & 80.6 & 81.6 & 64.3 & 47.4 & 10 & 0.028\\
+GEPC & 49.9 & 92.0 & 99.0 & 52.0 & 83.9 & 75.4 & 52.5 & 62.4 & 14 & 0.034\\
+EigenScore & 72.8 & 86.3 & 87.4 & 45.2 & 93.8 & 77.1 & 78.6$^{\dagger}$ & 64.1 & 180 & 0.44\\\bottomrule

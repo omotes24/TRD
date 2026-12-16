@@ -1,0 +1,117 @@
+%%%%%%%% Japanese translation of the English paper "TRD: Transposition-Relative Distance for Out-of-Distribution Detection with Diffusion Models".  Preprint.  The title stays in English.
+% build:  ./build.sh   (upLaTeX + upBibTeX + dvipdfmx; the figures are included as PDF files from figs/pdf/)
+%   body_*.tex: main text, Impact Statement, AI Disclosure Statement.   app_*.tex: appendix (A-L).
+%   numbers.tex, numbers_rv.tex: the same files as in the English paper.  tab_*.tex, supp_*.tex: the table bodies of the English paper with
+%   Japanese row labels (supp_rv_*.tex: gen/mk_rv.py ja).  figs/*.tex: the figure sources with Japanese labels; gen/mkfigs_ja.py typesets them into figs/pdf/.
+%   The official style files (icml2027.sty, icml2027.bst) are used unmodified.
+
+\documentclass[dvipdfmx]{article}
+\AtBeginDvi{\special{papersize=8.5in,11in}}   % US letter (icml2027.sty sets the page size only under pdfLaTeX)
+\year=2026 \month=12 \day=16                 % the date of this version (printed in the notice on the first page)
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{pxjahyper}                        % Japanese bookmarks
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[preprint]{icml2027}                % preprint: the notice reads ``Preprint''; the author block below stays anonymous
+\hypersetup{pdftitle={TRD: Transposition-Relative Distance for Out-of-Distribution Detection with Diffusion Models}, pdfauthor={Anonymous Author}, pdfsubject={}}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{etoolbox}
+\usepackage{cleveref}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Japanese names
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{definition}                 % upright body: Japanese text has no italic
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命題}
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{corollary}[theorem]{系}
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{assumption}[theorem]{仮定}
+\newtheorem{remark}[theorem]{注意}
+\renewcommand{\proofname}{証明}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\makeatletter\def\fnum@figure{\figurename\thefigure}\def\fnum@table{\tablename\thetable}\makeatother % icml2027.sty writes the words Figure and Table into the caption labels
+\renewcommand{\refname}{参考文献}
+\floatname{algorithm}{アルゴリズム}
+\renewcommand{\algorithmicrequire}{\textbf{入力:}}
+\renewcommand{\algorithmicensure}{\textbf{出力:}}
+\makeatletter
+\patchcmd{\abstract}{Abstract}{概要}{}{\PackageError{main}{abstract title not patched}{}}
+\makeatother
+% cross-references: 3節, 3.1節, 図1, 表1, 式(1), 付録A, 定理4.1 (no line break between the word and the number)
+% \nobreak also right after the start of the link: the link is a whatsit node, and the glue between the word and the number that follows it
+% would otherwise be a place to break the line (the \nobreak in #2 stands before the whatsit)
+\newcommand{\jcref}[3]{\crefformat{#1}{#2##2\nobreak##1##3#3}\Crefformat{#1}{#2##2\nobreak##1##3#3}%
+  \crefmultiformat{#1}{#2##2\nobreak##1##3#3}{と#2##2\nobreak##1##3#3}{, #2##2\nobreak##1##3#3}{, #2##2\nobreak##1##3#3}\Crefmultiformat{#1}{#2##2\nobreak##1##3#3}{と#2##2\nobreak##1##3#3}{, #2##2\nobreak##1##3#3}{, #2##2\nobreak##1##3#3}%
+  \crefrangeformat{#1}{#2##3\nobreak##1##4#3から#2##5\nobreak##2##6#3}\Crefrangeformat{#1}{#2##3\nobreak##1##4#3から#2##5\nobreak##2##6#3}}
+\jcref{section}{}{\nobreak 節}\jcref{subsection}{}{\nobreak 節}\jcref{subsubsection}{}{\nobreak 節}
+\jcref{appendix}{付録\nobreak}{}\jcref{subappendix}{付録\nobreak}{}\jcref{subsubappendix}{付録\nobreak}{}
+\jcref{figure}{図\nobreak}{}\jcref{table}{表\nobreak}{}\jcref{algorithm}{アルゴリズム\nobreak}{}
+\jcref{definition}{定義\nobreak}{}\jcref{theorem}{定理\nobreak}{}\jcref{proposition}{命題\nobreak}{}\jcref{lemma}{補題\nobreak}{}\jcref{corollary}{系\nobreak}{}
+\jcref{equation}{式\nobreak(}{)}
+\frenchspacing                            % one space after a full stop, also inside a line
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures, tables and notation of this paper
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{figpreamble}
+\usepackage{placeins}
+\input{figs/pdf/bb.tex}                       % the size of every figure PDF (written by gen/mkfigs_ja.py), so that no bounding-box program has to run
+\makeatletter\newcommand{\fig}[1]{\edef\fig@tmp{\noexpand\includegraphics[bb=\csname figbb@#1\endcsname]{figs/pdf/#1.pdf}}\fig@tmp}\makeatother
+\hyphenation{Fashion-MNIST Image-Net Eigen-Score Diff-Path}
+
+\icmltitlerunning{TRD: Transposition-Relative Distance for OOD Detection with Diffusion Models}
+
+\begin{document}
+
+\twocolumn[
+  % the English title of the manuscript; \texorpdfstring: a line break in the title, a single space in the PDF title
+  \icmltitle{TRD: Transposition-Relative Distance for\texorpdfstring{\\}{ }Out-of-Distribution Detection with Diffusion Models}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution, City, Country}
+
+  \icmlcorrespondingauthor{Anonymous Author}{anonymous@example.com}
+
+  \icmlkeywords{out-of-distribution detection, diffusion models, symmetry, equivariance, nearest neighbors}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\input{body_1}
+\input{body_2}
+\input{body_3}
+\input{body_4}
+
+\bibliography{refs}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\input{app_A}
+\input{app_B1}
+\input{app_B2}
+\input{app_C}
+\input{app_D}
+\input{app_E}
+\input{app_F}
+\input{app_G}
+\input{app_H}
+\input{app_IJK}
+\input{app_L}
+
+\end{document}

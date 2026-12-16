@@ -1,0 +1,67 @@
+{
+ "edmc10": {
+  "id_dataset": "CIFAR-10",
+  "kind": "edm",
+  "checkpoint": "edm-cifar10-32x32-uncond-vp.pkl",
+  "checkpoint_source": "EDM (Karras et al., 2022): pretrained unconditional VP model of CIFAR-10, distributed with the EDM code",
+  "train": "cifar10_train",
+  "id_test": "cifar10_test",
+  "readout": "model.dec.8x8_block3",
+  "exit": "model.dec.16x16_block4",
+  "batch": 250,
+  "readout_block_number": 21,
+  "exit_block_number": 28
+ },
+ "l6svhn": {
+  "id_dataset": "SVHN",
+  "kind": "vpsde",
+  "checkpoint": "layer6_svhn_vpsde.pt",
+  "checkpoint_source": "VP-SDE model of SVHN released with Kamkari et al. (2024), 'A geometric explanation of the likelihood OOD detection paradox'",
+  "train": "svhn_train",
+  "id_test": "svhn_test",
+  "readout": "up_blocks.2",
+  "exit": "up_blocks.3",
+  "batch": 250,
+  "readout_block_number": 10,
+  "exit_block_number": 11
+ },
+ "dpceleba": {
+  "id_dataset": "CelebA",
+  "kind": "iddpm",
+  "checkpoint": "diffpath_celeba32.pt",
+  "checkpoint_source": "iDDPM model of CelebA 32x32 released with DiffPath (Heng et al., 2024)",
+  "train": "celeba_train",
+  "id_test": "celeba_test",
+  "readout": "output_blocks.3",
+  "exit": "output_blocks.10",
+  "batch": 250,
+  "readout_block_number": 21,
+  "exit_block_number": 28
+ },
+ "in64": {
+  "id_dataset": "ImageNet-64",
+  "kind": "edm2",
+  "checkpoint": "edm2-img64-xs-uncond-2147483-0.100.pkl",
+  "checkpoint_source": "EDM2 (Karras et al., 2024): unconditional EDM2-XS network for ImageNet-64, distributed with the EDM2 code",
+  "train": "in64_imagenet_train10",
+  "id_test": "in64_imagenet_test",
+  "readout": "unet.dec.8x8_block0",
+  "exit": "unet.dec.16x16_block3",
+  "batch": 125,
+  "readout_block_number": 19,
+  "exit_block_number": 27
+ },
+ "fmnist": {
+  "id_dataset": "FashionMNIST",
+  "kind": "own",
+  "checkpoint": "fmnist_s/final.pt",
+  "checkpoint_source": "trained by the authors with fashionmnist_model/train.py (architecture preset 's'); the weights are not part of this archive",
+  "train": "g32_fmnist_train",
+  "id_test": "g32_fmnist_test",
+  "readout": "unet.enc.8x8_block1",
+  "exit": "unet.dec.16x16_block2",
+  "batch": 250,
+  "readout_block_number": 9,
+  "exit_block_number": 25
+ }
+}

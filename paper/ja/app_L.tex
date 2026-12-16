@@ -1,0 +1,203 @@
+% app_L.tex -- 付録L 距離を測る場所, より簡単な形, 頑健さ.  英語原稿 appendix.tex の和訳.
+% 表の中身(supp_rv_*.tex)と数値(numbers_rv.tex)は gen/mk_rv.py が data/rv/ の結果ファイルから書く.
+
+\FloatBarrier
+\section{距離を測る場所, より簡単な形, 頑健さ}
+\label{app:simple}
+
+この付録は, \cref{sec:simple}の詳細を示す.
+手法はすべて同じであり, その部品のどれも, ここでの比較から選んだものではない.
+開発用の画像は\cref{tab:unit}のものであり(val1 と val2, train 画像5000枚のバンク, ノイズの種は0), test 画像は\cref{tab:main}のものである(全バンク, 3つのノイズの種での平均).
+
+\subsection{距離をどこで測るか}
+
+スコアは, 入力から各 train 画像までの距離 $r$ と, train 画像ごとの基準距離 $\tau$ を必要とする. \method{} は, どちらも記述子の間で測る.
+記述子は画像の関数なので, \method{} は画像の空間の上の関数であり, 画像どうしの距離 $|f_j(x)-f_j(x')|$ と, train 画像ごとにもう1枚の画像, すなわちそれを転置した画像から作られている.
+\cref{tab:space}は, この作り方, すなわち同じ重みでの\cref{eq:B}を保ったまま, 距離を取り替える.
+
+\begin{table}[!htb]
+  \caption{\textbf{画像どうしの距離と基準距離を取り替えたときの \method{} のスコア.}
+    AUROC(\%), 自然画像の分布外集合での平均. 開発用の画像(train 画像5000枚のバンク, ノイズの種は0).
+    左：基準距離つきの, 分布内データセットごとの val2.
+    右：5つの分布内データセットでの平均. val1 と val2, 基準距離なしと基準距離つき.
+    字下げした行：すぐ上の行の距離のまま, 基準距離だけを替える.
+    $\bar{x}_i$：$x_i$ の画素値の平均. 出力のずれ：その $\sigma$ での $|\Tm D_\theta(\Tm y_i)-D_\theta(y_i)|$.}
+  \label{tab:space}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{4pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lccccccccc@{}}
+      \toprule
+      & \multicolumn{5}{c}{val2, 基準距離つき} & \multicolumn{2}{c}{val1} & \multicolumn{2}{c}{val2} \\
+      \cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+      基準距離 & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & なし & つき & なし & つき \\
+      \midrule
+      \inputrows{supp_rv_space.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\textbf{画素.}
+$r=|x-x_i|$, $\tau=|x_i-\Tm x_i|$ とすると, 基準距離は平均を val1 で\rDvPixNoOne\%から\rDvPixTrOne\%に, val2 で\rDvPixNoTwo\%から\rDvPixTrTwo\%に上げる.
+この差は, 転置に特有のものではない.
+対称変換 $\Hm$ と, $x_i$ の画素値の平均 $\bar{x}_i$ について,
+\begin{equation}
+  |x_i-\Hm x_i|^{2}=2\,|x_i-\bar{x}_i|^{2}\,\{1-\rho_{\Hm}(x_i)\}
+  \label{eq:pixcon}
+\end{equation}
+が成り立つ. $\rho_{\Hm}(x_i)$ は, $x_i$ の画素値と $\Hm x_i$ の画素値の相関である. つまり, 画素どうしの距離では, 基準距離は, 画像のコントラストに, 対称変換による係数を掛けたものである.
+実際, コントラスト $|x_i-\bar{x}_i|$ だけでも\rDvConOne\%と\rDvConTwo\%になり, 分布が破っているほかの対称変換も同じような値を与える.
+3つの分布がほぼ保っている左右反転は, 記述子の間では基準距離なしより悪い(\cref{sec:cause})が, ここでは\rDvHfOne\%と\rDvHfTwo\%を与える.
+距離からコントラストを除く(平均を引いて長さ1にした画素)と, 基準距離が加えるものはわずかである.
+基準距離を train 画像の間で入れ替えると, 差は消える(\rDvShOne\%と\rDvShTwo\%). 10番目に近い train 画像までの距離を基準距離にすると, \rDvNnOne\%と\rDvNnTwo\%である.
+水準はデータセットによる. 転置を基準距離にしたときの val2 の AUROC は, FashionMNIST で\rDvPixFmTwo\%, SVHN で\rDvPixSvTwo\%, CelebA で\rDvPixCelTwo\%であるが, CIFAR-10 では\rDvPixCtenTwo\%, ImageNet-64 では\rDvPixInTwo\%である.
+
+\textbf{ノイズ除去器の出力.}
+\cref{thm:defect}はノイズ除去器の出力についての主張なので, ノイズの大きさ $\sigma$ での学習済みのノイズ除去器の出力 $D_\theta(y)$ の間で $r$ を測り, 出力のずれ $|\Tm D_\theta(\Tm y_i)-D_\theta(y_i)|$ を基準距離にすることも試した(ここでは, 命題と同じく, ノイズも画像と一緒に転置する).
+出力は画像に近く, 結果は, 基準距離なしの画素の結果に近い. $\sigma=0.01$ で, ずれが加えるのは\rDvOutGainOne{}ポイントと\rDvOutGainTwo{}ポイントである.
+ノイズ除去の変位 $D_\theta(y)-y$ は, どのノイズの大きさでも, 基準距離つきの画素の距離を下回る.
+
+\textbf{基準距離は, 同じ記述子で測らなければならない.}
+記述子 $f_1$ の間で $r$ を測ると, $f_1$ の転置距離は, 平均を val1 で\rDvFoneNoOne\%から\rDvFoneTrOne\%に, val2 で\rDvFoneNoTwo\%から\rDvFoneTrTwo\%に上げる.
+ほかの場所で測った基準距離は, 逆に平均を下げる. 画素の距離 $|x_i-\Tm x_i|$ では\rDvFPixOne\%と\rDvFPixTwo\%, 画素のコントラストでは\rDvFConOne\%と\rDvFConTwo\%, $\sigma=0.01$ の出力のずれでは\rDvFDefOne\%と\rDvFDefTwo\%である.
+
+\textbf{かき混ぜた重み.}
+構造と, 学習が重みに入れたものとを分けるために, 各ノイズ除去器の重みのテンソルごとに成分をかき混ぜ(テンソルごとに1つの固定した並べ替え), 同じブロックで \method{} を計算した.
+平均は, val1 で\nValTrOne\%から\rDvRndTrOne\%に, val2 で\nValTrTwo\%から\rDvRndTrTwo\%に下がる. 基準距離が加えるのは\rDvRndGainOne{}ポイントと\rDvRndGainTwo{}ポイントであり, 符号はデータセットによって分かれる(\cref{tab:random}). SVHN と CelebA では AUROC を上げ, かき混ぜたネットワークが基準距離なしでもよく検知する FashionMNIST では下げる.
+
+\textbf{読み方.}
+画素どうしの距離と記述子どうしの距離は, 同じ画像の空間の上の2つの距離であり, スコアは距離に依存する. 最近傍も, したがって近いか遠いかも, 2つの距離で同じではない.
+破れた対称性による基準距離は, どちらの距離でも効く. しかし, 画素どうしの距離では画像のコントラストを運び, 学習済みのノイズ除去器の記述子どうしの距離では, \cref{sec:ctrl}で測ったものを運ぶ.
+
+\begin{table}[!htb]
+  \caption{\textbf{重みをかき混ぜたネットワークでの \method.}
+    AUROC(\%), 自然画像の分布外集合での平均. 基準距離なしと基準距離つき. 開発用の画像.
+    かき混ぜた重み：ノイズ除去器の重みのテンソルごとに, 成分を並べ替える. ブロック $b_1$ と $b_2$ は \method{} のものである.}
+  \label{tab:random}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{3.6pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}llcccccccccccc@{}}
+      \toprule
+      & & \multicolumn{2}{c}{CIFAR-10} & \multicolumn{2}{c}{SVHN} & \multicolumn{2}{c}{CelebA} & \multicolumn{2}{c}{ImageNet-64} & \multicolumn{2}{c}{FashionMNIST} & \multicolumn{2}{c}{平均} \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+      画像 & 重み & なし & つき & なし & つき & なし & つき & なし & つき & なし & つき & なし & つき \\
+      \midrule
+      \inputrows{supp_rv_random.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\FloatBarrier
+\subsection{より簡単な形}
+
+\cref{tab:rvforms}は, \method{} を, 部品の少ない形と比べる.
+記述子が1つのとき, 順伝播は, $f_1$ では $b_1$ で, $f_2$ では $b_2$ で止まる. test 画像で, $f_1$ だけは \method{} を\rTfFoneLoss{}ポイント, $f_2$ だけは\rTfFtwoLoss{}ポイント下回る.
+2つの記述子をどちらも $b_1$ まで読み, ブロックの番号を1つにすると, 低下は\rTfBothLoss{}ポイントであり, 係数 $d_j$ を省くと\rTfNoDLoss{}ポイントである.
+どの形でも, test 画像で, 基準距離は\rTfGainMin--\rTfGainMax{}ポイントを加える.
+$f_2$ をすべてのブロックから読むと, 打ち切りブロックはなくなるが, 順伝播は最後まで必要になる. $f_1$ と合わせると val1 と val2 で\rDvFZallTrOne\%と\rDvFZallTrTwo\%であり(\method{} は\nValTrOne\%と\nValTrTwo\%), すべてのブロックの $f_2$ だけでは\rDvZallTrOne\%と\rDvZallTrTwo\%である.
+$f_2$ をブロック $b_1$ のチャネルごとの振幅に替えても, 2つの記述子の和を1つの相対距離(2つの大きいほう, またはユークリッドノルム)に替えても, 和を上回らない.
+開発用の画像では, ブロックが1つ, または記述子が1つの形は, どれも val1 と val2 の両方で \method{} を下回る.
+
+\begin{table}[!htb]
+  \caption{\textbf{\method{} のより簡単な形.}
+    5つの分布内データセットの, 自然画像の分布外集合での平均 AUROC(\%). 基準距離なしと基準距離つき. val1 と val2：train 画像5000枚のバンク, ノイズの種は0. test：全バンク, 3つのノイズの種(--：評価していない).
+    2つの相対距離の大きいほうでは, 「なし」は, 各基準距離をバンクでの中央値に替えたものである.}
+  \label{tab:rvforms}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{@{}lcccccc@{}}
+      \toprule
+      & \multicolumn{2}{c}{val1} & \multicolumn{2}{c}{val2} & \multicolumn{2}{c}{test} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+      形 & なし & つき & なし & つき & なし & つき \\
+      \midrule
+      \inputrows{supp_rv_forms.tex}
+    \end{tabular}
+    \end{adjustbox}
+  \end{small}
+\end{table}
+
+\FloatBarrier
+\subsection{バンクの大きさ, 読み出しブロック, 評価する画像の引き直し}
+
+\textbf{バンクの大きさ.}
+バンクを, その入れ子になった無作為な部分集合に替え, 転置距離, 係数 $d_j$, $f_2$ の標準化を, それぞれの部分集合から計算し直した(\cref{tab:rvbank}).
+train 画像500枚で \method{} が失うのは\rBkLoss{}ポイント, 50枚では\rBkLossFifty{}ポイントである. どの大きさでも, 基準距離を除いたスコアを上回る. 基準距離を除いたスコアの値は, 大きさにほとんどよらない.
+最近傍の探索とバンクのメモリは, 枚数に比例して小さくなる.
+
+\textbf{読み出しブロック.}
+\cref{tab:rvblock}は, $f_1$ をブロック $b_1+k$ で読み, $f_2$ と打ち切りブロックは変えない.
+val2 で, \method{} の低下は, $k>0$ では\rBlkUpLoss{}ポイント以内, $k<0$ では\rBlkDnLoss{}ポイント以内である. 基準距離を除いたスコアは, 最大\rBlkNoLoss{}ポイント下がる.
+基準距離による差が小さい val1(\cref{sec:cause})では, $k>0$ で, 基準距離を除いたスコアのほうが高い.
+
+\textbf{評価する画像の引き直し.}
+評価する画像を, さらに5回引いた. データセットごとに, 開発用のどの分割にも入っていない画像から, 500枚を非復元で引く(以前の評価に使った画像を再び引くことはありうる). train 画像が5万枚を超える SVHN, CelebA, FashionMNIST では, 5万枚のバンクも引き直す.
+ブロック, ノイズの大きさ, ノイズの種は変えず, 転置距離, 係数 $d_j$, $f_2$ の標準化は, それぞれのバンクから計算し直した. 引くたびに, \method, 基準距離を除いたスコア, CFS の2つのヘッドを評価した(\cref{tab:redraw}).
+\method{} の平均の, 引き直しについての標準偏差は\rAiTrdSd{}ポイントである. CFS-kNN との差は $\rAiGapKnn\pm\rAiGapKnnSd$ ポイント, 基準距離による差は $\rAiGapNo\pm\rAiGapNoSd$ ポイントである.
+
+\begin{table}[!htb]
+  \caption{\textbf{バンクの大きさ.}
+    test 画像での AUROC(\%). 自然画像の分布外集合と3つのノイズの種での平均. バンクの, 入れ子になった無作為な部分集合.
+    中央：分布内データセットごとの \method. 右：5つの分布内データセットでの平均, 基準距離なしと基準距離つき.
+    ImageNet-64 のバンクは train 画像1万枚であり, それより大きい行には全部で入る.}
+  \label{tab:rvbank}
+  \centering
+  \begin{small}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{@{}rccccccc@{}}
+      \toprule
+      & \multicolumn{5}{c}{\method} & \multicolumn{2}{c}{平均} \\
+      \cmidrule(lr){2-6}\cmidrule(lr){7-8}
+      バンクの枚数 & CIFAR-10 & SVHN & CelebA & ImageNet-64 & FashionMNIST & なし & つき \\
+      \midrule
+      \inputrows{supp_rv_bank.tex}
+    \end{tabular}
+  \end{small}
+\end{table}
+
+\begin{table}[!htb]
+  \begin{minipage}[t]{0.36\textwidth}
+    \caption{\textbf{読み出しブロックを動かす.}
+      $f_1$ をブロック $b_1+k$ で読んだときの, 5つの分布内データセットでの平均 AUROC(\%. 開発用の画像).}
+    \label{tab:rvblock}
+    \centering
+    \begin{small}
+      \setlength{\tabcolsep}{3.6pt}
+      \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        & \multicolumn{2}{c}{val1} & \multicolumn{2}{c}{val2} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        $k$ & なし & つき & なし & つき \\
+        \midrule
+        \inputrows{supp_rv_block.tex}
+      \end{tabular}
+    \end{small}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.61\textwidth}
+    \caption{\textbf{評価する画像の5回の引き直し.}
+      引くたびの, 5つの分布内データセットでの平均 AUROC(\%. 自然画像の分布外集合, 3つのノイズの種)と, 引き直しについての平均と標準偏差.
+      差：\method{} からその行を引いたもの.}
+    \label{tab:redraw}
+    \centering
+    \begin{small}
+      \setlength{\tabcolsep}{3.4pt}
+      \begin{adjustbox}{max width=\textwidth}
+      \begin{tabular}{@{}lccccccc@{}}
+        \toprule
+        & \multicolumn{5}{c}{引き直し} & & \\
+        \cmidrule(lr){2-6}
+        手法 & 1 & 2 & 3 & 4 & 5 & 平均 $\pm$ 標準偏差 & 差 \\
+        \midrule
+        \inputrows{supp_rv_redraw.tex}
+      \end{tabular}
+      \end{adjustbox}
+    \end{small}
+  \end{minipage}
+\end{table}

@@ -1,0 +1,25 @@
+% figpreamble.tex -- packages, colors and macros used by the figures and tables; read by main.tex and by gen/mkfigs.py (which typesets every figure alone)
+\usepackage{graphicx}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,decorations.pathreplacing,shapes.geometric,angles,quotes}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepgfplotslibrary{groupplots}
+\definecolor{firstblue}{RGB}{189,215,238}   % cells where TRD ties or beats the best prior value (light blue)
+\definecolor{lossred}{RGB}{246,200,192}     % per-pair tables: the comparison value is above TRD (light red)
+\definecolor{navyc}{RGB}{31,58,122}\definecolor{redc}{RGB}{192,57,43}
+\newcommand{\figlab}{\fontsize{6.5}{7.8}\selectfont}   % the labels inside the figures
+\makeatletter\newcommand{\inputrows}[1]{\@@input #1 }\makeatother
+\newcommand{\method}{TRD}             % the name of the method
+\newcommand{\Tm}{\mathbf{T}}            % the transposition acting on the image (a matrix: bold)
+\newcommand{\Qm}{\mathbf{Q}}            % an orthogonal matrix
+\newcommand{\Hm}{\mathbf{H}}            % a symmetry of the square acting on the image
+\newcommand{\Sm}{\mathbf{S}}            % horizontal flip
+\newcommand{\Rm}{\mathbf{R}}            % rotation by 90 degrees
+\newcommand{\Idm}{\mathbf{I}}           % identity
+\input{numbers}
+\input{numbers_rv}

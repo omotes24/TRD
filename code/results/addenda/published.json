@@ -1,0 +1,11 @@
+{"_note": "AUROC values of published tables, read on 2026-12-03 (order: C10 -> SVHN, CelebA, C100, DTD | SVHN -> C10, CelebA, C100, DTD | CelebA -> C10, SVHN, C100, DTD); recorded in addendum AG of the server protocol before the evaluation",
+ "celeba": {
+  "DiffPath-6D": {"src": "heng2024diffpath", "where": "Table 3 (DiffPath-6D-CelebA)", "v": [0.910, 0.897, 0.590, 0.923, 0.939, 0.979, 0.953, 0.981, 0.998, 1.00, 0.998, 0.999], "mean": 0.931},
+  "GEPC": {"src": "alexis2026gepc", "where": "Table 1 (nine pairs)", "v": [0.842, 0.999, 0.554, null, 0.880, 1.00, 0.897, null, 1.00, 1.00, 1.00, null], "mean9": 0.908},
+  "CFS": {"src": "rouzoumka2026cfs", "where": "Table 17 (CFS(1x2), CelebA32-source, improved-diffusion)", "v": [0.828, 0.907, 0.602, 0.878, 0.903, 0.993, 0.916, 0.881, 0.997, 1.000, 0.996, 0.999]}},
+ "c10": {
+  "MSMA": {"src": "rouzoumka2026cfs", "where": "Table 15 (EDM)", "v": [0.663, 0.490, 0.606, 0.796, 0.937, 0.962, 0.936, 0.941, 0.640, 0.933, 0.738, 0.908], "mean": 0.796},
+  "DiffPath": {"src": "rouzoumka2026cfs", "where": "Table 15 (EDM)", "v": [0.832, 0.316, 0.561, 0.780, 0.903, 0.960, 0.891, 0.924, 0.697, 0.970, 0.763, 0.911], "mean": 0.792},
+  "GEPC": {"src": "rouzoumka2026cfs", "where": "Table 15 (EDM)", "v": [0.917, 0.317, 0.506, 0.680, 0.963, 0.954, 0.855, 0.798, 0.799, 0.962, 0.686, 0.848], "mean": 0.774},
+  "CFS": {"src": "rouzoumka2026cfs", "where": "Tables 2 and 15 (CFS(1x2), EDM)", "v": [0.969, 0.468, 0.665, 0.959, 0.996, 0.990, 0.989, 0.991, 0.988, 0.999, 0.986, 0.998], "mean": 0.916, "worst": 0.814},
+  "CFS-kNN": {"src": "rouzoumka2026cfs", "where": "Appendix E.6 (kNN head, EDM)", "v": null, "mean": 0.950, "worst": 0.904}}}
