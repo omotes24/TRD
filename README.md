@@ -3,7 +3,7 @@
 <h3 align="center">Transposition-Relative Distance<br>for Out-of-Distribution Detection with Diffusion Models</h3>
 
 <p align="center">
-  <a href="paper/TRD_JA_1216.pdf"><b>論文(日本語)</b></a>&emsp;·&emsp;<a href="paper/TRD_EN_1216.pdf"><b>論文(英語)</b></a>&emsp;·&emsp;<a href="paper"><b>LaTeX ソース</b></a>&emsp;·&emsp;<a href="code"><b>コード</b></a>
+  <a href="paper/TRD_JA_1216.pdf"><b>論文(日本語)</b></a>&emsp;·&emsp;<a href="paper/TRD_EN_1216.pdf"><b>論文(英語)</b></a>&emsp;·&emsp;<a href="paper"><b>LaTeX ソース</b></a>&emsp;·&emsp;<a href="slides/TRD_JA_1218.pdf"><b>スライド</b></a>&emsp;·&emsp;<a href="poster/TRD_JA_1222.pdf"><b>ポスター</b></a>&emsp;·&emsp;<a href="code"><b>コード</b></a>
 </p>
 
 <table align="center">
@@ -216,6 +216,7 @@ code/as_run/               主な評価と付録 A–L の実験の、実行し�
 paper/TRD_JA_1216.pdf      論文(日本語、12月16日の版。全42ページ)
 paper/TRD_EN_1216.pdf      論文(英語。同じ内容)
 paper/ja/, paper/en/       12月16日の版の LaTeX ソース
-slides/BURST_JA_1130.pdf   発表スライド(2026年11月30日。手法名と用語は当時のもの)
+slides/TRD_JA_1218.pdf     発表スライド(2026年12月18日。本編12ページ、考察と補足14ページ。数値は test 画像での結果)
+poster/TRD_JA_1222.pdf     ポスター(A0、2026年12月22日)
 assets/                    この README の図
 ```
