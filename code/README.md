@@ -177,8 +177,8 @@ writes every number of the text (`numbers*.tex`, LaTeX macros), every table body
 
 | script | compared | largest difference |
 |---|---|---|
-| `scripts/run_trd.py` | test split, noise seed 0, with and without the reference distance: AUROC of every pair | 0.014 |
-| `scripts/readout_rule.py --model` | discriminability of every block, rank, and symmetry (not ImageNet-64) | 0.006 |
+| `scripts/run_trd.py` | test split, with and without the reference distance: AUROC of every pair (noise seed 0; SVHN and FashionMNIST: seeds 0 to 2) | 0.021 |
+| `scripts/readout_rule.py --model` | discriminability of every block, rank, and symmetry | 0.006 |
 | `analyses/relative_distance.py` | AUROC of every pair with and without the reference distance | 0.002 |
 | `analyses/other_references.py` | AUROC of every pair with each of the 14 reference distances | 0.023 |
 | `analyses/nearest_transposed.py` | mean AUROC | 0.002 |
