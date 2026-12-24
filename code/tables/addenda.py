@@ -124,7 +124,7 @@ for i, st in enumerate(CH['steps']):
     L.append(' & '.join([LAB[i]] + [r1(v) for v in CH['ids'][st]] + [r1(CH['mean'][st]), d]) + '\\\\')
 write('supp_chain.tex', '\n'.join(L) + '\n'); n_files += 1
 dl = lambda i: CH['mean'][CH['steps'][i]] - CH['mean'][CH['steps'][i - 1]]
-mch.update(nChKnn=r1(CH['mean'][CH['steps'][0]]), nChNoUnit=r1(CH['mean'][CH['steps'][5]]), nChBurst=r1(CH['mean'][CH['steps'][6]]), nChRank=sg(dl(1)), nChNoise=sg(dl(2)), nChNorm=sg(dl(3)), nChBlock=sg(dl(4)), nChZ=sg(dl(5)), nChUnit=sg(dl(6)),
+mch.update(nChKnn=r1(CH['mean'][CH['steps'][0]]), nChNoUnit=r1(CH['mean'][CH['steps'][5]]), nChTrd=r1(CH['mean'][CH['steps'][6]]), nChRank=sg(dl(1)), nChNoise=sg(dl(2)), nChNorm=sg(dl(3)), nChBlock=sg(dl(4)), nChZ=sg(dl(5)), nChUnit=sg(dl(6)),
            nChRest=r1(CH['mean'][CH['steps'][5]] - CH['mean'][CH['steps'][0]]), nChBlockCten=sg(CH['ids'][CH['steps'][4]][0] - CH['ids'][CH['steps'][3]][0]), nChBlockIn=sg(CH['ids'][CH['steps'][4]][3] - CH['ids'][CH['steps'][3]][3]),
            nChZIn=sg(CH['ids'][CH['steps'][5]][3] - CH['ids'][CH['steps'][4]][3]))
 assert r1(CH['mean'][CH['steps'][6]]) == src_val['nOursT'] and r1(CH['mean'][CH['steps'][0]]) == src_val['nPriorT'], (CH['mean'], src_val['nOursT'], src_val['nPriorT'])     # the two ends are rows of the test evaluation
@@ -141,10 +141,10 @@ for j, (t, nm) in enumerate(IDN):
 L.append(' & '.join(['\\multicolumn{2}{@{}l}{Mean of the four ID datasets}'] + [r1(AF['mean'][r]) for r in ('CFS', 'CFS-kNN', 'no unit', 'TRD')] + [sg(AF['rows']['no unit']['d_mean'][0], 2), ci(AF['rows']['no unit']['d_mean'])]) + '\\\\')
 write('supp_af.tex', '\n'.join(L) + '\n'); n_files += 1
 RK, RU, RC = AF['rows']['CFS-kNN'], AF['rows']['no unit'], AF['rows']['CFS']; sun = AF['pairs']['in64']['sun']; ino = AF['pairs']['in64']['imagenet_o']
-maf = dict(nAfPairs='20', nAfBurst=r1(AF['mean']['TRD']), nAfNoUnit=r1(AF['mean']['no unit']), nAfCfs=r1(AF['mean']['CFS']), nAfKnn=r1(AF['mean']['CFS-kNN']), nAfGain=r1(RU['d_mean'][0]), nAfGainLo=r1(RU['d_mean'][1]), nAfGainHi=r1(RU['d_mean'][2]),
+maf = dict(nAfPairs='20', nAfTrd=r1(AF['mean']['TRD']), nAfNoUnit=r1(AF['mean']['no unit']), nAfCfs=r1(AF['mean']['CFS']), nAfKnn=r1(AF['mean']['CFS-kNN']), nAfGain=r1(RU['d_mean'][0]), nAfGainLo=r1(RU['d_mean'][1]), nAfGainHi=r1(RU['d_mean'][2]),
            nAfKnnGap=r1(RK['d_mean'][0]), nAfKnnGapLo=r1(RK['d_mean'][1]), nAfKnnGapHi=r1(RK['d_mean'][2]), nAfKnnWin=str(RK['wtl'][0]), nAfKnnTie=str(RK['wtl'][1]), nAfKnnLoss=str(RK['wtl'][2]),
-           nAfCfsWin=str(RC['wtl'][0]), nAfUnitWin=str(RU['wtl'][0]), nAfUnitTie=str(RU['wtl'][1]), nAfUnitLoss=str(RU['wtl'][2]), nAfSunLoss=r1(-sun['gain'][0]), nAfSunBurst=r1(sun['auroc']['TRD']), nAfSunNoUnit=r1(sun['auroc']['no unit']),
-           nAfInoGain=r1(ino['gain'][0]), nAfInBurst=r1(AF['ids']['TRD'][3]), nAfInKnn=r1(AF['ids']['CFS-kNN'][3]))
+           nAfCfsWin=str(RC['wtl'][0]), nAfUnitWin=str(RU['wtl'][0]), nAfUnitTie=str(RU['wtl'][1]), nAfUnitLoss=str(RU['wtl'][2]), nAfSunLoss=r1(-sun['gain'][0]), nAfSunTrd=r1(sun['auroc']['TRD']), nAfSunNoUnit=r1(sun['auroc']['no unit']),
+           nAfInoGain=r1(ino['gain'][0]), nAfInTrd=r1(AF['ids']['TRD'][3]), nAfInKnn=r1(AF['ids']['CFS-kNN'][3]))
 assert RK['wtl'][2] == 0 and RU['wtl'][2] == 1 and sun['verdict']['no unit'] == 'l' and all(AF['pairs']['dpceleba'][o]['verdict']['no unit'] == 't' for o in AF['sets']['dpceleba'])
 VP = D('valpairs.json'); Phi = NormalDist().cdf; SN = dict(aircraft_test='FGVC-Aircraft', caltech101='Caltech-101', eurosat='EuroSAT', flowers102_test='Flowers-102', food101_test='Food-101', gtsrb_test='GTSRB', imagenette_val='Imagenette',
                                                           mnist_rgb32='MNIST', mnist_rgb='MNIST', pets_test='Oxford-IIIT Pets', sst2_test='Rendered SST-2', stl10_test='STL-10')
@@ -189,9 +189,9 @@ if os.path.exists(AGF):
             L.append(' & '.join([lab] + [('\\textbf{%s}' % r1(R['pairs'][r][k])) if r1(R['pairs'][r][k]) == r1(best[k]) else r1(R['pairs'][r][k]) for k in keys] + [r1(R['mean'][r])]) + '\\\\')
         L[-1] += '\\midrule' if b == 'celeba' else ''
         B_ = 'Cel' if b == 'celeba' else 'Cten'
-        for r, nm in (('TRD', 'Burst'), ('TRD (transp. rule)', 'BurstT'), ('no unit', 'NoUnit'), ('DiffPath-6D', 'Dp'), ('CFS l5', 'CfsFive'), ('CFS-kNN l5', 'KnnFive'), ('CFS l7', 'CfsSeven'), ('CFS-kNN l7', 'KnnSeven')):
+        for r, nm in (('TRD', 'Trd'), ('TRD (transp. rule)', 'TrdT'), ('no unit', 'NoUnit'), ('DiffPath-6D', 'Dp'), ('CFS l5', 'CfsFive'), ('CFS-kNN l5', 'KnnFive'), ('CFS l7', 'CfsSeven'), ('CFS-kNN l7', 'KnnSeven')):
             mag['nAg%s%s' % (B_, nm)] = r1(R['mean'][r]); mag['nAg%s%sNine' % (B_, nm)] = r1(R['mean9'][r]); mag['nAg%s%sWorst' % (B_, nm)] = r1(R['mean_worst'][r])
-        for r, nm in (('no unit', 'NoUnit'), ('CFS-kNN l5', 'KnnFive'), ('CFS-kNN l7', 'KnnSeven'), ('DiffPath-6D', 'Dp'), ('CFS l5', 'CfsFive'), ('TRD (transp. rule)', 'BurstT')):
+        for r, nm in (('no unit', 'NoUnit'), ('CFS-kNN l5', 'KnnFive'), ('CFS-kNN l7', 'KnnSeven'), ('DiffPath-6D', 'Dp'), ('CFS l5', 'CfsFive'), ('TRD (transp. rule)', 'TrdT')):
             d = R['diff'][r]; mag['nAg%sGap%s' % (B_, nm)] = sg(d[0]); mag['nAg%sGap%sLo' % (B_, nm)] = sg(d[1]).replace('$+$', ''); mag['nAg%sGap%sHi' % (B_, nm)] = sg(d[2]).replace('$+$', ''); mag['nAg%sGap%sAbs' % (B_, nm)] = r1(abs(d[0]))
         for k, nm in (('c10>celeba', 'CtenCeleba'), ('c10>c100', 'CtenChund')): mag['nAg%sPair%s' % (B_, nm)] = r1(R['pairs']['TRD'][k]); mag['nAg%sPair%sKnn' % (B_, nm)] = r1(R['pairs']['CFS-kNN l7'][k])
         for k, q in PUB[b].items():
@@ -228,11 +228,11 @@ if os.path.exists(BF) and os.path.exists(CF) and os.path.exists(AGF):
     L.append(' & '.join(['U-ViT-S/2, CIFAR-10 (9 sets)', 'Main', r1(RV['transp_at_main'])] + uv(V0)) + '\\\\')
     L.append(' & '.join(['', 'Transposition', r1(RV['transp_at_U'])] + uv(V1)) + '\\\\')
     write('supp_ah.tex', '\n'.join(L) + '\n'); n_files += 1
-    mah = dict(nAhCatBurst=r1(C1['R']['trd']['natural']), nAhCatNoUnit=r1(C1['R']['nounit']['natural']), nAhCatMain=r1(C0['R']['trd']['natural']), nAhCatKnn=r1(C0['R']['cfsknn']['natural']), nAhCatT=r1(RC['transp_at_U']), nAhCatTMain=r1(C0['rule']['transp_at_U']),
+    mah = dict(nAhCatTrd=r1(C1['R']['trd']['natural']), nAhCatNoUnit=r1(C1['R']['nounit']['natural']), nAhCatMain=r1(C0['R']['trd']['natural']), nAhCatKnn=r1(C0['R']['cfsknn']['natural']), nAhCatT=r1(RC['transp_at_U']), nAhCatTMain=r1(C0['rule']['transp_at_U']),
                nAhCatGain=sg(C1['R']['trd']['natural'] - C1['R']['nounit']['natural']), nAhCatGainLo=sg(C1['ci']['trd - nounit'][0]).replace('$+$', ''), nAhCatGainHi=sg(C1['ci']['trd - nounit'][1]).replace('$+$', ''),
                nAhCatKnnGap=sg(C1['R']['trd']['natural'] - C1['R']['cfsknn']['natural']), nAhCatKnnGapLo=sg(C1['ci']['trd - cfsknn'][0]).replace('$+$', ''), nAhCatKnnGapHi=sg(C1['ci']['trd - cfsknn'][1]).replace('$+$', ''),
                nAhCatF=r1(C1['R']['fonly']['natural']), nAhCatZ=r1(C1['R']['zonly']['natural']), nAhCatUd=r1(C1['R']['trd']['updown']),
-               nAhUvitBurst=r1(V1['V1']['R']['trd']['natural']), nAhUvitMain=r1(V0['V1']['R']['trd']['natural']), nAhUvitGain=r1(V1['V1']['diff']), nAhUvitGainLo=r1(V1['V1']['ci'][0]), nAhUvitGainHi=r1(V1['V1']['ci'][1]),
+               nAhUvitTrd=r1(V1['V1']['R']['trd']['natural']), nAhUvitMain=r1(V0['V1']['R']['trd']['natural']), nAhUvitGain=r1(V1['V1']['diff']), nAhUvitGainLo=r1(V1['V1']['ci'][0]), nAhUvitGainHi=r1(V1['V1']['ci'][1]),
                nAhUvitTrunc=r1(V1['V2']['R']['trd']['natural']), nAhUvitTruncGain=r1(V1['V2']['diff']), nAhUvitTruncMain=r1(V0['V2']['R']['trd']['natural']), nAhUvitTruncGainMain=r1(V0['V2']['diff']), nAhUvitT=r1(RV['transp_at_U']), nAhUvitTMain=r1(RV['transp_at_main']),
                nAhCelT=r1(RU['T'][21]), nAhCelTMain=r1(RU['T'][20]))
     assert r1(V0['V1']['R']['trd']['natural']) == '85.1' and r1(C0['R']['trd']['natural']) == '62.9'          # the values of Table 2 of the main text

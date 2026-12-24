@@ -47,7 +47,7 @@ GEPC~\citep{alexis2026gepc}は, 公式の $256{\times}256$ の設定で, train �
 \textbf{結果.}
 \method{} は, near と far の平均でも FPR95 でも, 5つの先行手法を上回る. 先行手法のほうが高い列は, OpenImage-O だけである(CFS. \cref{tab:u256}).
 最も近い先行手法との差の95\%信頼区間(画像についての対応のあるブートストラップ)は, near の集合で CFS-kNN に対して[\nUtCiKnnNearLo, \nUtCiKnnNearHi]ポイント, far の集合で CFS に対して[\nUtCiDiagFarLo, \nUtCiDiagFarHi]ポイントであり, どちらも0を含まない.
-1枚あたりの時間は\nUtSecBurst{}秒であり, 順伝播を最後まで行う CFS の約3分の1, 10回以上のネットワークの評価を要する3つの手法の\nUtRatioMin{}分の1から\nUtRatioMax{}分の1である.
+1枚あたりの時間は\nUtSecTrd{}秒であり, 順伝播を最後まで行う CFS の約3分の1, 10回以上のネットワークの評価を要する3つの手法の\nUtRatioMin{}分の1から\nUtRatioMax{}分の1である.
 
 全画像(分布内\nUtFullNid{}枚, 分布外は集合ごとに\nUtFullNoodMin{}枚から\nUtFullNoodMax{}枚. 3つのノイズの種)では, \method{} は near の集合で\nUtFullNear\%, far の集合で\nUtFullFar\%である(基準距離なし：\nUtFullNuNear\%と\nUtFullNuFar\%). 基準距離による差の95\%信頼区間は, [\nUtFullGainNearLo, \nUtFullGainNearHi]ポイントと[\nUtFullGainFarLo, \nUtFullGainFarHi]ポイントである.
 転置がほとんど見分けられないこのモデルでも, 基準距離は, 基準距離を除いたスコアを改善する. 同じ画像での CFS と CFS-kNN の値は, \cref{tab:gen}の値である.
@@ -110,7 +110,7 @@ CFS のフックは, このモデルで選び直した.
 \end{table}
 
 \textbf{結果.}
-元の画像で, \method{} は\xLbBurst\%であり, 基準距離を除いたスコア(\xLbNounit\%)を\xLbGap{}ポイント(95\%信頼区間\xLbGapLo--\xLbGapHi), CFS(\xLbCfs\%)を\xLbGapCfs{}ポイント, CFS-kNN(\xLbCfsKnn\%)を\xLbGapCfsKnn{}ポイント上回る(\cref{tab:lsun}).
+元の画像で, \method{} は\xLbTrd\%であり, 基準距離を除いたスコア(\xLbNounit\%)を\xLbGap{}ポイント(95\%信頼区間\xLbGapLo--\xLbGapHi), CFS(\xLbCfs\%)を\xLbGapCfs{}ポイント, CFS-kNN(\xLbCfsKnn\%)を\xLbGapCfsKnn{}ポイント上回る(\cref{tab:lsun}).
 どの対照でも, \method{} は下がらず(\xLbCtlMin--\xLbCtlMax\%), 3者の順序は変わらない. CFS の2つのヘッドは, 対照のもとで\xLbCfsCtlMin--\xLbCfsCtlMax\%である.
 記述子 $f_1$ だけでは, 元の画像で\xLbFonly\%であり, 和より高い(差\xLbGapFonly{}ポイント).
 6つの屋内カテゴリは bedroom に近い. 組ごとの AUROC は\xLbPairMin\%(living room)から\xLbPairMax\%(classroom)であり, FPR95 は\xLbFpr\%と, 解像度64以下の分布内データセットよりはるかに高い.
@@ -167,8 +167,8 @@ CFS のフックは, モデルごとに選び直した.
 \end{table}
 
 \textbf{結果.}
-horse のモデルで, \method{} は\xAbHorseBurst\%であり, 基準距離を除いたスコア(\xAbHorseNounit\%)と CFS(\xAbHorseCfs\%)を上回る(差は\xAbHorseGapNounit{}と\xAbHorseGapCfs. \cref{tab:abhorse}). CFS-kNN(\xAbHorseCfsKnn\%)とは差がない(\xAbHorseGapCfsKnn).
-cat のモデルで, \method{} は\xAbCatBurst\%であり, 基準距離を除いたスコア(\xAbCatNounit\%)とも CFS(\xAbCatCfs\%)とも差がなく(\xAbCatGapNounit{}と\xAbCatGapCfs), CFS-kNN(\xAbCatCfsKnn\%)を下回る(\xAbCatGapCfsKnn. \cref{tab:abcat}).
+horse のモデルで, \method{} は\xAbHorseTrd\%であり, 基準距離を除いたスコア(\xAbHorseNounit\%)と CFS(\xAbHorseCfs\%)を上回る(差は\xAbHorseGapNounit{}と\xAbHorseGapCfs. \cref{tab:abhorse}). CFS-kNN(\xAbHorseCfsKnn\%)とは差がない(\xAbHorseGapCfsKnn).
+cat のモデルで, \method{} は\xAbCatTrd\%であり, 基準距離を除いたスコア(\xAbCatNounit\%)とも CFS(\xAbCatCfs\%)とも差がなく(\xAbCatGapNounit{}と\xAbCatGapCfs), CFS-kNN(\xAbCatCfsKnn\%)を下回る(\xAbCatGapCfsKnn. \cref{tab:abcat}).
 どちらのモデルでも, $f_2$ だけ(\xAbHorseZonly\%と\xAbCatZonly\%)のほうが和より高い.
 上下反転した分布内の画像では, どちらのモデルでも, \method(\xAbHorseUd\%と\xAbCatUd\%)は CFS の2つのヘッド(最大\xAbHorseUdCfs\%)を上回る.
 
@@ -218,20 +218,20 @@ LSUN cat での失敗は, 別の読み出しの規則を示唆する. 7つの対
 
 \textbf{結果.}
 選ばれたブロックでの転置の見分けやすさは, church で\xAcChurchTU\%, bedroom で\xAcBedroomTU\%, cat で\xAcCatTU\%である.
-church で, \method{} は\xAcChurchBurst\%であり, 基準距離を除いたスコア(\xAcChurchNounit\%), CFS(\xAcChurchCfs\%), CFS-kNN(\xAcChurchCfsKnn\%)を上回る. 差は\xAcChurchGapNounit, \xAcChurchGapCfs, \xAcChurchGapCfsKnn{}である(\cref{tab:ac}).
-bedroom でも, \method(\xAcBedroomBurst\%)は3者(\xAcBedroomNounit\%, \xAcBedroomCfs\%, \xAcBedroomCfsKnn\%)を上回る(差は\xAcBedroomGapNounit, \xAcBedroomGapCfs, \xAcBedroomGapCfsKnn).
-cat で, \method{} は\xAcCatBurst\%である. 基準距離を除いたスコア(\xAcCatNounit\%)との差は\xAcCatGapNounit, CFS(\xAcCatCfs\%)との差は\xAcCatGapCfs, CFS-kNN(\xAcCatCfsKnn\%)との差は\xAcCatGapCfsKnn{}である. 基準距離は何も加えず, \method{} は CFS の2つのヘッドを下回る.
+church で, \method{} は\xAcChurchTrd\%であり, 基準距離を除いたスコア(\xAcChurchNounit\%), CFS(\xAcChurchCfs\%), CFS-kNN(\xAcChurchCfsKnn\%)を上回る. 差は\xAcChurchGapNounit, \xAcChurchGapCfs, \xAcChurchGapCfsKnn{}である(\cref{tab:ac}).
+bedroom でも, \method(\xAcBedroomTrd\%)は3者(\xAcBedroomNounit\%, \xAcBedroomCfs\%, \xAcBedroomCfsKnn\%)を上回る(差は\xAcBedroomGapNounit, \xAcBedroomGapCfs, \xAcBedroomGapCfsKnn).
+cat で, \method{} は\xAcCatTrd\%である. 基準距離を除いたスコア(\xAcCatNounit\%)との差は\xAcCatGapNounit, CFS(\xAcCatCfs\%)との差は\xAcCatGapCfs, CFS-kNN(\xAcCatCfsKnn\%)との差は\xAcCatGapCfsKnn{}である. 基準距離は何も加えず, \method{} は CFS の2つのヘッドを下回る.
 cat の ADM モデル(最大\xAbCatTmax\%)と同じく, 転置はどのブロックでもほとんど見分けられない(最大\xAcCatTU\%).
 ただし, 見分けやすさが低いことは, 基準距離が効かないことを意味しない. ImageNet-1K の ADM モデルでは, $b_1$ での見分けやすさが\nUtTrU\%しかないが, 基準距離は, 基準距離を除いたスコアを改善する.
-church では, 学習に使われていない検証用の画像を分布内の画像にしても, 順序は同じである(\method{} \xAcChurchValBurst\%, 基準距離なし\xAcChurchValNounit\%, CFS \xAcChurchValCfs\%, CFS-kNN \xAcChurchValCfsKnn\%).
+church では, 学習に使われていない検証用の画像を分布内の画像にしても, 順序は同じである(\method{} \xAcChurchValTrd\%, 基準距離なし\xAcChurchValNounit\%, CFS \xAcChurchValCfs\%, CFS-kNN \xAcChurchValCfsKnn\%).
 church では, $f_1$ だけ(\xAcChurchFonly\%)のほうが, 和よりわずかに高い(差\xAcChurchGapFonly).
 
 
 \textbf{この規則での, 以前のモデル.}
 2つの規則が異なるブロックを選ぶ以前の5つのモデルのうち3つについて, あとから, 最初の評価の画像で, 転置だけによる規則を評価した(\cref{tab:ah}). 画像は使用済みであるが, 規則はバンクの画像だけに依存し, 選ぶ余地を残さない.
 CelebA(test の全画像. \cref{app:pub})では, AUROC は\nAgCelOwnT\%のままである.
-U-ViT では, \method{} は\nAhUvitMain\%から\nAhUvitBurst\%に上がり, 基準距離による差は\nAhUvitGain{}ポイント(\nAhUvitGainLo--\nAhUvitGainHi)である. 新しい読み出しブロックは, ネットワークの後半にある. 順伝播をそこで打ち切ると, \method{} は\nAhUvitTrunc\%, 基準距離による差は\nAhUvitTruncGain{}ポイントであり, 本文の規則のブロックで打ち切った場合の差は\nAhUvitTruncGainMain{}ポイントであった(\cref{app:tf}).
-LSUN cat の ADM では, 新しいブロックでの転置の見分けやすさは\nAhCatT\%(以前は\nAhCatTMain\%)であり, \method{} は\nAhCatBurst\%(以前は\nAhCatMain\%)になる. CFS-kNN(\nAhCatKnn\%. 差\nAhCatKnnGap{}ポイント, 95\%信頼区間\nAhCatKnnGapLo{}から\nAhCatKnnGapHi)を下回らなくなるが, 基準距離による差(\nAhCatGain{}ポイント, \nAhCatGainLo{}から\nAhCatGainHi)は有意でなく, $f_2$ だけ(\nAhCatZ\%)のほうが和より高いままである.
+U-ViT では, \method{} は\nAhUvitMain\%から\nAhUvitTrd\%に上がり, 基準距離による差は\nAhUvitGain{}ポイント(\nAhUvitGainLo--\nAhUvitGainHi)である. 新しい読み出しブロックは, ネットワークの後半にある. 順伝播をそこで打ち切ると, \method{} は\nAhUvitTrunc\%, 基準距離による差は\nAhUvitTruncGain{}ポイントであり, 本文の規則のブロックで打ち切った場合の差は\nAhUvitTruncGainMain{}ポイントであった(\cref{app:tf}).
+LSUN cat の ADM では, 新しいブロックでの転置の見分けやすさは\nAhCatT\%(以前は\nAhCatTMain\%)であり, \method{} は\nAhCatTrd\%(以前は\nAhCatMain\%)になる. CFS-kNN(\nAhCatKnn\%. 差\nAhCatKnnGap{}ポイント, 95\%信頼区間\nAhCatKnnGapLo{}から\nAhCatKnnGapHi)を下回らなくなるが, 基準距離による差(\nAhCatGain{}ポイント, \nAhCatGainLo{}から\nAhCatGainHi)は有意でなく, $f_2$ だけ(\nAhCatZ\%)のほうが和より高いままである.
 ImageNet-1K の ADM と LSUN bedroom の ADM は, この規則で評価していない.
 
 \begin{table}[!htb]

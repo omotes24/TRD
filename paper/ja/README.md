@@ -19,4 +19,4 @@
 
 生成したファイルを書き直すには:`python3 gen/mk_rv.py ja`(NumPy が必要)、`python3 gen/mk_fig_defect.py ja`、`python3 gen/mkfigs_ja.py`。
 
-`numbers.tex` のマクロ名、いくつかのラベル、結果ファイルのキーは、実験したときの名前のままです(たとえば TRD は `Burst`、基準距離を除いたスコアは `NoUnit`)。論文の名前との対応は [`../../code/README.md`](../../code/README.md) にあります。
+`numbers.tex` のマクロ名、いくつかのラベル、結果ファイルのキーは、実験したときの名前のままです(たとえば、基準距離を除いたスコアは `NoUnit`)。論文の名前との対応は [`../../code/README.md`](../../code/README.md) にあります。

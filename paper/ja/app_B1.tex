@@ -3,11 +3,11 @@
 \section{分布内データセットごとの構成, 計算時間, 設計の選択}
 \label{app:models}
 
-\cref{alg:burst}に手法をまとめ, \cref{tab:models}に, 分布内データセットごとの拡散モデルと選ばれたブロックを示す.
+\cref{alg:trd}に手法をまとめ, \cref{tab:models}に, 分布内データセットごとの拡散モデルと選ばれたブロックを示す.
 
 \begin{algorithm}[H]
   \caption{\method($f_j$ は2つの記述子 $f_1$, $f_2$ のそれぞれ)}
-  \label{alg:burst}
+  \label{alg:trd}
   \begin{algorithmic}[1]
     \STATE {\bfseries 入力:} 学習済みのノイズ除去器. train 画像 $x_1,\ldots,x_N$. すべての画像に共通の1つのノイズ $\varepsilon$. ブロック $b_1$ と $b_2$. テスト画像 $x$
     \STATE {\bfseries 事前の計算(1回だけ):}

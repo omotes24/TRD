@@ -321,7 +321,7 @@ for nm, r in (('Knn', 'CFS (kNN head)'), ('Diag', 'CFS (diag)'), ('Ms', 'MSMA*')
     for h in ('near', 'far'): lo, hi = QC['ci'][f'TRD - {r} {h}']; num(f'UtCi{nm}{h.capitalize()}Lo', rd(lo)); num(f'UtCi{nm}{h.capitalize()}Hi', rd(hi))
 assert all(v[0] > 0 for v in QC['ci'].values()) and max(QPRIOR, key=lambda r: QC['R'][r]['near']) == 'CFS (kNN head)' and max(QPRIOR, key=lambda r: QC['R'][r]['far']) == 'CFS (diag)'
 assert [c for c in QCOLS if qcell('TRD', c).startswith('\\cellcolor')] == [c for c in QCOLS if c != ('pairs', 'openimage_o')] and max(QPRIOR, key=lambda r: QC['R'][r]['pairs']['openimage_o']) == 'CFS (diag)'
-num('UtSecBurst', qsec('TRD')); num('UtSecFull', sig2(QT['full_pass_fp16']['sec_per_image'])); num('UtFrac', QFRAC); num('UtSecCfsHalf', sig2(QT['cfs_fp16']['diag']['sec_per_image'])); num('UtSecCfs', qsec('CFS (diag)')); num('UtFracCfs', QCFS)
+num('UtSecTrd', qsec('TRD')); num('UtSecFull', sig2(QT['full_pass_fp16']['sec_per_image'])); num('UtFrac', QFRAC); num('UtSecCfsHalf', sig2(QT['cfs_fp16']['diag']['sec_per_image'])); num('UtSecCfs', qsec('CFS (diag)')); num('UtFracCfs', QCFS)
 rat = lambda r: TR[r]['sec_per_image'] / TR['TRD']['sec_per_image']; SLOW = ('MSMA*', 'DiffPath', 'GEPC')
 num('UtRatioCfs', rd(rat('CFS (diag)'), 0)); num('UtRatioMin', rd(min(rat(r) for r in SLOW), 0)); num('UtRatioMax', rd(max(rat(r) for r in SLOW), 0)); num('UtGepcNfe', qpass('GEPC'))
 num('UtGepcT', ', '.join(str(t) for t in QC['cost']['GEPC']['t'])); num('UtGepcKept', ', '.join(str(t) for t in QC['cost']['GEPC']['kept_t']))

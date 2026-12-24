@@ -12,8 +12,8 @@ DiffPath, GEPC, CFS は, それぞれの著者によって, 分布内データ�
 
 \textbf{結果.}
 先行手法についての我々の実行は, 公表された行と一致する(\cref{tab:ag}). DiffPath は, その CelebA のモデルで\nAgCelDp\%(公表値\nAgCelPubDiffPathSix\%), $\lambda=5$ の CFS は, CIFAR-10 のモデルで\nAgCtenCfsFive\%(公表値\nAgCtenPubCFS\%), その kNN ヘッドは\nAgCtenKnnFive\%(公表値\nAgCtenPubCFSkNN\%)である. 組ごとの値が公表されている2つの行では, どの組も0.4ポイント以内で一致する.
-CelebA のモデルで, \method{} は\nAgCelBurst\%であり, DiffPath, GEPC(9組で\nAgCelPubGepcNine\%. 同じ9組で \method{} は\nAgCelBurstNine\%), CFS(\nAgCelPubCfs\%)の公表値を上回り, ここで実行した最も強い行である $\lambda=7$ の CFS-kNN(\nAgCelKnnSeven\%. 差\nAgCelGapKnnSeven{}ポイント, 95\%信頼区間\nAgCelGapKnnSevenLo--\nAgCelGapKnnSevenHi)も上回る.
-CIFAR-10 のモデルで, \method{} は\nAgCtenBurst\%であり, CFS の kNN ヘッドを, $\lambda=5$ で\nAgCtenGapKnnFiveAbs{}ポイント(\nAgCtenGapKnnFiveLo--\nAgCtenGapKnnFiveHi), $\lambda=7$ で\nAgCtenGapKnnSevenAbs{}ポイント上回る. 分布内データセットごとの最悪の組の平均は\nAgCtenBurstWorst\%であり, $\lambda=5$ の CFS の kNN ヘッドでは\nAgCtenKnnFiveWorst\%である.
+CelebA のモデルで, \method{} は\nAgCelTrd\%であり, DiffPath, GEPC(9組で\nAgCelPubGepcNine\%. 同じ9組で \method{} は\nAgCelTrdNine\%), CFS(\nAgCelPubCfs\%)の公表値を上回り, ここで実行した最も強い行である $\lambda=7$ の CFS-kNN(\nAgCelKnnSeven\%. 差\nAgCelGapKnnSeven{}ポイント, 95\%信頼区間\nAgCelGapKnnSevenLo--\nAgCelGapKnnSevenHi)も上回る.
+CIFAR-10 のモデルで, \method{} は\nAgCtenTrd\%であり, CFS の kNN ヘッドを, $\lambda=5$ で\nAgCtenGapKnnFiveAbs{}ポイント(\nAgCtenGapKnnFiveLo--\nAgCtenGapKnnFiveHi), $\lambda=7$ で\nAgCtenGapKnnSevenAbs{}ポイント上回る. 分布内データセットごとの最悪の組の平均は\nAgCtenTrdWorst\%であり, $\lambda=5$ の CFS の kNN ヘッドでは\nAgCtenKnnFiveWorst\%である.
 CFS がチャンスレベルを下回る(\nAgCtenCelebaCfs\%)CIFAR-10 対 CelebA で, \method{} は\nAgCtenPairCtenCeleba\%である.
 
 \textbf{共有モデルでの基準距離.}

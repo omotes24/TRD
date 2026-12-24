@@ -73,9 +73,9 @@ U-ViT についての\cref{app:tf,app:res}の評価, \cref{app:interv}の評価,
 \textbf{使っていなかった組.}
 ほかのすべての評価のあとに, 固定した手法を, 飽和していない4つのモデルと一度も組にしていない分布外データセットで, 1回だけ評価した(\cref{tab:af}). CIFAR-10, SVHN, CelebA には, $32{\times}32$ にした iNaturalist, OpenImage-O, NINCO, SSB-hard, SUN~\citep{huang2021mos}, ImageNet-O~\citep{hendrycks2021nae}, ImageNet-64 には, SUN と ImageNet-O である. 最後の2つは, 本研究のどこでも使っていなかった.
 各集合は, 無作為に引いた500枚であり, 同じ解像度のほかの集合と同じ前処理を施す. 分布内の画像は確認用の画像である. どの行も飽和している FashionMNIST は除く.
-\nAfPairs{}組で, \method{} は\nAfBurst\%(4つの分布内データセットでの平均)であり, CFS-kNN(\nAfKnn\%. CFS は\nAfCfs\%)を\nAfKnnGap{}ポイント(\nAfKnnGapLo--\nAfKnnGapHi)上回る. \nAfKnnWin{}組で勝ち, 飽和している CelebA の2組で引き分ける.
-基準距離による差は\nAfGain{}ポイント(\nAfGainLo--\nAfGainHi)である. 基準距離は\nAfUnitWin{}組で勝ち, CelebA の6組で引き分け, 1組で負ける. 負けるのは, ImageNet-64 に対する SUN である(\nAfSunBurst\%. 基準距離を除くと\nAfSunNoUnit\%).
-ImageNet-64 では, 4つの検知器のどれも, この2つの集合で弱い(\method{} は\nAfInBurst\%, CFS-kNN は\nAfInKnn\%).
+\nAfPairs{}組で, \method{} は\nAfTrd\%(4つの分布内データセットでの平均)であり, CFS-kNN(\nAfKnn\%. CFS は\nAfCfs\%)を\nAfKnnGap{}ポイント(\nAfKnnGapLo--\nAfKnnGapHi)上回る. \nAfKnnWin{}組で勝ち, 飽和している CelebA の2組で引き分ける.
+基準距離による差は\nAfGain{}ポイント(\nAfGainLo--\nAfGainHi)である. 基準距離は\nAfUnitWin{}組で勝ち, CelebA の6組で引き分け, 1組で負ける. 負けるのは, ImageNet-64 に対する SUN である(\nAfSunTrd\%. 基準距離を除くと\nAfSunNoUnit\%).
+ImageNet-64 では, 4つの検知器のどれも, この2つの集合で弱い(\method{} は\nAfInTrd\%, CFS-kNN は\nAfInKnn\%).
 
 \begin{table}[!htb]
   \caption{\textbf{使っていなかった20組での AUROC}(\%. 組ごとに分布内500枚と分布外500枚. 3つのノイズの種の平均).

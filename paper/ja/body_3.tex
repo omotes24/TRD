@@ -16,7 +16,7 @@ train 画像(5万枚. ImageNet-64 は1万枚)はバンクをなし, ブロック
 記述子, スコアの形, ノイズの大きさ $\sigma_1$ は, 評価に使わない分布外データセット(val1)と, 評価する分布外集合から取り分けた画像(val2)で決めた. val1 だけで選ぶと別の候補になるが, 採用した候補との差は\xVoGapMax{}ポイント以内である(\cref{app:models}).
 基準距離を変える実験(\cref{sec:cause,sec:ctrl,sec:simple})は, val1 と val2 で, train 画像5000枚をバンクにして行う.
 test 画像(各集合500枚)は, 10の先行検知器の評価と, 基準距離としての対称変換の比較(\cref{tab:unit})に使った. そこで, \method{} の結果は\textbf{確認用の画像}で報告する. これは手法を固定したあとに引いた各集合500枚であり, \method, 基準距離を除いたスコア(\cref{sec:score}), CFS を1回だけ評価した.
-51組のうち\nConfReusedPairs{}組では, これらの画像の一部が, それ以前の検知器の評価に使われていた. これらのモデルと一度も組にしていない分布外データセットとの\nAfPairs{}組を, 最後に1回だけ評価すると, \method{} は\nAfBurst\%, 基準距離を除いたスコアは\nAfNoUnit\%, CFS-kNN は\nAfKnn\%である(\cref{app:models}).
+51組のうち\nConfReusedPairs{}組では, これらの画像の一部が, それ以前の検知器の評価に使われていた. これらのモデルと一度も組にしていない分布外データセットとの\nAfPairs{}組を, 最後に1回だけ評価すると, \method{} は\nAfTrd\%, 基準距離を除いたスコアは\nAfNoUnit\%, CFS-kNN は\nAfKnn\%である(\cref{app:models}).
 
 \textbf{比較手法と評価.}
 同じ拡散モデルを用いる8つの先行手法の10の検知器と比較する. NLL~\citep{song2021score}, 2つのコーデックによる IC~\citep{serra2020input}, TT~\citep{nalisnick2019typ}, MSMA 型の検知器~\citep{mahmood2021msma}, DiffPath~\citep{heng2024diffpath}, GEPC~\citep{alexis2026gepc}, EigenScore~\citep{shoushtari2026eigenscore}, そして CFS~\citep{rouzoumka2026cfs}の対角ガウスのヘッド(CFS)と kNN ヘッド(CFS-kNN)である. いずれも, 分布内の train 画像だけに当てはめる(\cref{app:models}).
@@ -40,7 +40,7 @@ SVHN では, 尤度や生成の軌跡による手法が飽和に近く(DiffPath,
 
 \textbf{公表された表の設定.}
 DiffPath, GEPC, CFS は, それぞれの著者によって, 分布内データセットに共通の1つの拡散モデルで, 5つのデータセットの間の12組で評価されている.
-この設定(\cref{app:pub}. 評価は1回)で, 我々の実行は, DiffPath の CelebA モデルでの公表値の平均と, CIFAR-10 の EDM モデルでの CFS の2つのヘッドの公表値の平均を再現する. \method{} は2つのモデルで\nAgCelBurst\%と\nAgCtenBurst\%であり, 最もよい先行検知器を\nAgCelGapKnnSevenAbs{}ポイントと\nAgCtenGapKnnSevenAbs{}ポイント上回る. 基準距離による差は\nAgCelGapNoUnitAbs{}ポイントと\nAgCtenGapNoUnitAbs{}ポイントである.
+この設定(\cref{app:pub}. 評価は1回)で, 我々の実行は, DiffPath の CelebA モデルでの公表値の平均と, CIFAR-10 の EDM モデルでの CFS の2つのヘッドの公表値の平均を再現する. \method{} は2つのモデルで\nAgCelTrd\%と\nAgCtenTrd\%であり, 最もよい先行検知器を\nAgCelGapKnnSevenAbs{}ポイントと\nAgCtenGapKnnSevenAbs{}ポイント上回る. 基準距離による差は\nAgCelGapNoUnitAbs{}ポイントと\nAgCtenGapNoUnitAbs{}ポイントである.
 
 \textbf{学習を用いる構成.}
 基準距離の代わりに, 回転と鏡像を当てる2つの MLP を学習する構成(\cref{app:models})は, 上下反転した分布内の画像では最もよい(\nTrainedUdT\%. \method{} は\nUdT\%)が, test 画像での平均は低い(\nTrainedT\%に対して\nOursT\%).
@@ -81,8 +81,8 @@ horse では, \method{} と CFS-kNN に差がない. cat では, 基準距離は
 
 \textbf{転置だけによる読み出しの規則.}
 この失敗は, 7つの対称変換の平均ではなく, 転置を最もよく見分けるブロックを選ぶことを示唆する. この規則を固定し, それまで使っていないモデルと画像で評価した. LSUN の church, bedroom, cat の DDPM~\citep{ho2020ddpm}である(\cref{tab:gen}の $\star$).
-church と bedroom では, \method{} は, 基準距離を除いたスコアと CFS の2つのヘッドを上回る. どのブロックでも転置の見分けやすさが\xAcCatTU\%を超えない cat では, 基準距離は何も加えず, \method(\xAcCatBurst\%)は CFS-kNN(\xAcCatCfsKnn\%)を下回る.
-この規則が別のブロックを選ぶ以前の3つのモデルでは, この規則で, CelebA は\nAgCelOwnT\%のままであり, U-ViT は\nAhUvitMain\%から\nAhUvitBurst\%に, cat の ADM は\nAhCatMain\%から\nAhCatBurst\%に上がる(\cref{app:res}).
+church と bedroom では, \method{} は, 基準距離を除いたスコアと CFS の2つのヘッドを上回る. どのブロックでも転置の見分けやすさが\xAcCatTU\%を超えない cat では, 基準距離は何も加えず, \method(\xAcCatTrd\%)は CFS-kNN(\xAcCatCfsKnn\%)を下回る.
+この規則が別のブロックを選ぶ以前の3つのモデルでは, この規則で, CelebA は\nAgCelOwnT\%のままであり, U-ViT は\nAhUvitMain\%から\nAhUvitTrd\%に, cat の ADM は\nAhCatMain\%から\nAhCatTrd\%に上がる(\cref{app:res}).
 
 \textbf{near の分布外集合と Transformer.}
 near の集合 SSB-hard では, \method{} は弱い. 潜在空間の2つのモデルで\xSsbEdmB\%と\xSsbDitB\%にとどまり, 基準距離を除いたスコアと CFS-kNN(\xSsbEdmK\%, \xSsbDitK\%)を下回る(\cref{app:res}).

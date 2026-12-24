@@ -18,4 +18,4 @@ Build: `./build.sh` (pdflatex, bibtex, pdflatex twice; TeX Live with the standar
 
 To write the generated files again: `python3 gen/mk_rv.py en` (needs NumPy), `python3 gen/mk_fig_defect.py`, `python3 gen/mkfigs.py`.
 
-The macros of `numbers.tex`, a few labels and the keys of the result files keep the names under which the experiments were run (for example `Burst` for TRD and `NoUnit` for the no-reference score). `../../code/README.md` gives the correspondence with the names of the paper.
+The macros of `numbers.tex`, a few labels and the keys of the result files keep the names under which the experiments were run (for example `NoUnit` for the no-reference score). `../../code/README.md` gives the correspondence with the names of the paper.

@@ -260,11 +260,11 @@ Adding the reference part changes both the mean and the variance of the differen
 \section{Configuration for Each ID Dataset, Computation Time, and Design Choices}
 \label{app:models}
 
-\Cref{alg:burst} summarizes the method, and \cref{tab:models} lists the diffusion model and the selected blocks for each ID dataset.
+\Cref{alg:trd} summarizes the method, and \cref{tab:models} lists the diffusion model and the selected blocks for each ID dataset.
 
 \begin{algorithm}[H]
   \caption{\method{} ($f_j$ ranges over the two descriptors $f_1$ and $f_2$)}
-  \label{alg:burst}
+  \label{alg:trd}
   \begin{algorithmic}[1]
     \STATE {\bfseries Input:} frozen denoiser; training images $x_1,\ldots,x_N$; one noise draw $\varepsilon$ for all images; blocks $b_1$ and $b_2$; test image $x$
     \STATE {\bfseries Precomputation, once:}
@@ -557,9 +557,9 @@ The evaluations of \cref{app:tf,app:res} on U-ViT, of \cref{app:interv}, and of 
 \textbf{Pairs not used before.}
 After all other evaluations, we evaluated the frozen method once on OOD datasets that had never been paired with the four unsaturated models (\cref{tab:af}): for CIFAR-10, SVHN, and CelebA, the sets iNaturalist, OpenImage-O, NINCO, SSB-hard, SUN \citep{huang2021mos}, and ImageNet-O \citep{hendrycks2021nae} at $32{\times}32$, and for ImageNet-64, SUN and ImageNet-O; the last two had not been used anywhere in this study.
 Each set holds 500 randomly drawn images, preprocessed like the other sets of its resolution; the ID images are those of the confirmation split, and FashionMNIST, on which every row is saturated, is omitted.
-On the \nAfPairs{} pairs, \method{} attains \nAfBurst\% (mean over the four ID datasets), \nAfKnnGap{} points (\nAfKnnGapLo--\nAfKnnGapHi) above CFS-kNN (\nAfKnn\%; CFS \nAfCfs\%): it wins \nAfKnnWin{} pairs and ties two saturated CelebA pairs.
-The reference distance gains \nAfGain{} points (\nAfGainLo--\nAfGainHi): it wins \nAfUnitWin{} pairs, ties the six CelebA pairs, and loses one, ImageNet-64 against SUN (\nAfSunBurst\% against \nAfSunNoUnit\% without the reference distance).
-For ImageNet-64, all four detectors are weak on these two sets (\method{} \nAfInBurst\%, CFS-kNN \nAfInKnn\%).
+On the \nAfPairs{} pairs, \method{} attains \nAfTrd\% (mean over the four ID datasets), \nAfKnnGap{} points (\nAfKnnGapLo--\nAfKnnGapHi) above CFS-kNN (\nAfKnn\%; CFS \nAfCfs\%): it wins \nAfKnnWin{} pairs and ties two saturated CelebA pairs.
+The reference distance gains \nAfGain{} points (\nAfGainLo--\nAfGainHi): it wins \nAfUnitWin{} pairs, ties the six CelebA pairs, and loses one, ImageNet-64 against SUN (\nAfSunTrd\% against \nAfSunNoUnit\% without the reference distance).
+For ImageNet-64, all four detectors are weak on these two sets (\method{} \nAfInTrd\%, CFS-kNN \nAfInKnn\%).
 
 \begin{table}[!htb]
   \caption{\textbf{AUROC on 20 pairs not used before} (\%; 500 ID and 500 OOD images per pair; mean of three noise seeds).
@@ -756,8 +756,8 @@ The evaluation was run once, after the configuration and the published values ha
 
 \textbf{Results.}
 Our runs of the prior methods agree with the published rows (\cref{tab:ag}): DiffPath attains \nAgCelDp\% on its CelebA model (published \nAgCelPubDiffPathSix\%), and CFS at $\lambda=5$ attains \nAgCtenCfsFive\% on the CIFAR-10 model (published \nAgCtenPubCFS\%) and \nAgCtenKnnFive\% with its kNN head (published \nAgCtenPubCFSkNN\%); every pair of the two rows published per pair is within 0.4 points.
-With the CelebA model, \method{} attains \nAgCelBurst\%, above the published values of DiffPath, GEPC (\nAgCelPubGepcNine\% on nine pairs, on which \method{} attains \nAgCelBurstNine\%), and CFS (\nAgCelPubCfs\%), and above the strongest row run here, CFS-kNN at $\lambda=7$ (\nAgCelKnnSeven\%; difference \nAgCelGapKnnSeven{} points, 95\% CI \nAgCelGapKnnSevenLo--\nAgCelGapKnnSevenHi).
-With the CIFAR-10 model, \method{} attains \nAgCtenBurst\%, \nAgCtenGapKnnFiveAbs{} points (\nAgCtenGapKnnFiveLo--\nAgCtenGapKnnFiveHi) above the kNN head of CFS at $\lambda=5$ and \nAgCtenGapKnnSevenAbs{} points above it at $\lambda=7$; the mean over the ID datasets of the worst pair is \nAgCtenBurstWorst\%, against \nAgCtenKnnFiveWorst\%.
+With the CelebA model, \method{} attains \nAgCelTrd\%, above the published values of DiffPath, GEPC (\nAgCelPubGepcNine\% on nine pairs, on which \method{} attains \nAgCelTrdNine\%), and CFS (\nAgCelPubCfs\%), and above the strongest row run here, CFS-kNN at $\lambda=7$ (\nAgCelKnnSeven\%; difference \nAgCelGapKnnSeven{} points, 95\% CI \nAgCelGapKnnSevenLo--\nAgCelGapKnnSevenHi).
+With the CIFAR-10 model, \method{} attains \nAgCtenTrd\%, \nAgCtenGapKnnFiveAbs{} points (\nAgCtenGapKnnFiveLo--\nAgCtenGapKnnFiveHi) above the kNN head of CFS at $\lambda=5$ and \nAgCtenGapKnnSevenAbs{} points above it at $\lambda=7$; the mean over the ID datasets of the worst pair is \nAgCtenTrdWorst\%, against \nAgCtenKnnFiveWorst\%.
 On CIFAR-10 against CelebA, where CFS is below chance (\nAgCtenCelebaCfs\%), \method{} attains \nAgCtenPairCtenCeleba\%.
 
 \textbf{The reference distance with a shared model.}
@@ -838,7 +838,7 @@ We drew 1,000 images at random from each set and evaluated all methods on the sa
 \textbf{Results.}
 \method{} exceeds the five prior methods on the near and far averages and on FPR95; the only column in which a prior method is higher is OpenImage-O (CFS; \cref{tab:u256}).
 The 95\% CIs of the differences from the closest prior method (paired bootstrap over images) are [\nUtCiKnnNearLo, \nUtCiKnnNearHi] points on the near sets, against CFS-kNN, and [\nUtCiDiagFarLo, \nUtCiDiagFarHi] points on the far sets, against CFS; both exclude zero.
-The time per image is \nUtSecBurst{} seconds, about one third of that of CFS, which runs the full forward pass, and \nUtRatioMin{} to \nUtRatioMax{} times shorter than that of the three methods that need ten or more network evaluations.
+The time per image is \nUtSecTrd{} seconds, about one third of that of CFS, which runs the full forward pass, and \nUtRatioMin{} to \nUtRatioMax{} times shorter than that of the three methods that need ten or more network evaluations.
 
 On all images (\nUtFullNid{} ID images and \nUtFullNoodMin{} to \nUtFullNoodMax{} images per OOD set; three noise seeds), \method{} reaches \nUtFullNear\% on the near sets and \nUtFullFar\% on the far sets (no reference: \nUtFullNuNear\% and \nUtFullNuFar\%); the 95\% CIs of the gain from the reference distance are [\nUtFullGainNearLo, \nUtFullGainNearHi] and [\nUtFullGainFarLo, \nUtFullGainFarHi] points.
 Even on this model, where the transposition is hardly discriminable, the reference distance improves on the no-reference score; the values of CFS and CFS-kNN on the same images are those of \cref{tab:gen}.
@@ -901,7 +901,7 @@ These test images had been used earlier to evaluate other detectors; the referen
 \end{table}
 
 \textbf{Results.}
-On the original images, \method{} reaches \xLbBurst\%, \xLbGap{} points (95\% CI \xLbGapLo--\xLbGapHi) above the no-reference score (\xLbNounit\%), \xLbGapCfs{} points above CFS (\xLbCfs\%), and \xLbGapCfsKnn{} points above CFS-kNN (\xLbCfsKnn\%; \cref{tab:lsun}).
+On the original images, \method{} reaches \xLbTrd\%, \xLbGap{} points (95\% CI \xLbGapLo--\xLbGapHi) above the no-reference score (\xLbNounit\%), \xLbGapCfs{} points above CFS (\xLbCfs\%), and \xLbGapCfsKnn{} points above CFS-kNN (\xLbCfsKnn\%; \cref{tab:lsun}).
 Under every control, \method{} does not decrease (\xLbCtlMin--\xLbCtlMax\%) and the order of the three is unchanged; the two heads of CFS reach \xLbCfsCtlMin--\xLbCfsCtlMax\% under the controls.
 The descriptor $f_1$ alone gives \xLbFonly\% on the original images, higher than the sum (difference \xLbGapFonly{} points).
 The six indoor categories are close to bedrooms: the AUROC per pair ranges from \xLbPairMin\% (living room) to \xLbPairMax\% (classroom), and FPR95 is \xLbFpr\%, much higher than for the ID datasets at resolutions of at most 64.
@@ -958,8 +958,8 @@ The downscaling and grayscale controls were not run.
 \end{table}
 
 \textbf{Results.}
-On the horse model, \method{} reaches \xAbHorseBurst\%, above the no-reference score (\xAbHorseNounit\%) and CFS (\xAbHorseCfs\%; differences \xAbHorseGapNounit{} and \xAbHorseGapCfs; \cref{tab:abhorse}); it does not differ from CFS-kNN (\xAbHorseCfsKnn\%; \xAbHorseGapCfsKnn).
-On the cat model, \method{} reaches \xAbCatBurst\%, which does not differ from the no-reference score (\xAbCatNounit\%) or from CFS (\xAbCatCfs\%; \xAbCatGapNounit{} and \xAbCatGapCfs), and is below CFS-kNN (\xAbCatCfsKnn\%; \xAbCatGapCfsKnn; \cref{tab:abcat}).
+On the horse model, \method{} reaches \xAbHorseTrd\%, above the no-reference score (\xAbHorseNounit\%) and CFS (\xAbHorseCfs\%; differences \xAbHorseGapNounit{} and \xAbHorseGapCfs; \cref{tab:abhorse}); it does not differ from CFS-kNN (\xAbHorseCfsKnn\%; \xAbHorseGapCfsKnn).
+On the cat model, \method{} reaches \xAbCatTrd\%, which does not differ from the no-reference score (\xAbCatNounit\%) or from CFS (\xAbCatCfs\%; \xAbCatGapNounit{} and \xAbCatGapCfs), and is below CFS-kNN (\xAbCatCfsKnn\%; \xAbCatGapCfsKnn; \cref{tab:abcat}).
 On both models, $f_2$ alone (\xAbHorseZonly\% and \xAbCatZonly\%) is higher than the sum.
 On vertically flipped ID images, \method{} (\xAbHorseUd\% and \xAbCatUd\%) exceeds both heads of CFS (at most \xAbHorseUdCfs\%) on both models.
 
@@ -1009,20 +1009,20 @@ The ID test images were used to train the diffusion models (for church, we also 
 
 \textbf{Results.}
 The discriminability of the transposition at the chosen block is \xAcChurchTU\% for church, \xAcBedroomTU\% for bedroom, and \xAcCatTU\% for cat.
-On church, \method{} reaches \xAcChurchBurst\%, above the no-reference score (\xAcChurchNounit\%), CFS (\xAcChurchCfs\%), and CFS-kNN (\xAcChurchCfsKnn\%); the differences are \xAcChurchGapNounit, \xAcChurchGapCfs, and \xAcChurchGapCfsKnn{} (\cref{tab:ac}).
-On bedroom, too, \method{} (\xAcBedroomBurst\%) is above the three (\xAcBedroomNounit, \xAcBedroomCfs, and \xAcBedroomCfsKnn\%; differences \xAcBedroomGapNounit, \xAcBedroomGapCfs, and \xAcBedroomGapCfsKnn).
-On cat, \method{} reaches \xAcCatBurst\%; its difference from the no-reference score (\xAcCatNounit\%) is \xAcCatGapNounit, from CFS (\xAcCatCfs\%) \xAcCatGapCfs, and from CFS-kNN (\xAcCatCfsKnn\%) \xAcCatGapCfsKnn: the reference distance adds nothing, and \method{} is below both heads of CFS.
+On church, \method{} reaches \xAcChurchTrd\%, above the no-reference score (\xAcChurchNounit\%), CFS (\xAcChurchCfs\%), and CFS-kNN (\xAcChurchCfsKnn\%); the differences are \xAcChurchGapNounit, \xAcChurchGapCfs, and \xAcChurchGapCfsKnn{} (\cref{tab:ac}).
+On bedroom, too, \method{} (\xAcBedroomTrd\%) is above the three (\xAcBedroomNounit, \xAcBedroomCfs, and \xAcBedroomCfsKnn\%; differences \xAcBedroomGapNounit, \xAcBedroomGapCfs, and \xAcBedroomGapCfsKnn).
+On cat, \method{} reaches \xAcCatTrd\%; its difference from the no-reference score (\xAcCatNounit\%) is \xAcCatGapNounit, from CFS (\xAcCatCfs\%) \xAcCatGapCfs, and from CFS-kNN (\xAcCatCfsKnn\%) \xAcCatGapCfsKnn: the reference distance adds nothing, and \method{} is below both heads of CFS.
 As on the ADM model of cat (at most \xAbCatTmax\%), the transposition is hardly discriminable at any block (at most \xAcCatTU\%).
 A low discriminability does not, however, imply that the reference distance fails: on the ADM model of ImageNet-1K, the reference distance improves on the no-reference score although the discriminability at $b_1$ is only \nUtTrU\%.
-On church, the order is the same when the validation images, which were not used for training, serve as ID images (\method{} \xAcChurchValBurst\%, no reference \xAcChurchValNounit\%, CFS \xAcChurchValCfs\%, CFS-kNN \xAcChurchValCfsKnn\%).
+On church, the order is the same when the validation images, which were not used for training, serve as ID images (\method{} \xAcChurchValTrd\%, no reference \xAcChurchValNounit\%, CFS \xAcChurchValCfs\%, CFS-kNN \xAcChurchValCfsKnn\%).
 On church, $f_1$ alone (\xAcChurchFonly\%) is slightly higher than the sum (difference \xAcChurchGapFonly).
 
 
 \textbf{Earlier models under this rule.}
 For three of the five earlier models on which the two rules select different blocks, we afterwards evaluated the transposition-only rule on the images of their first evaluation (\cref{tab:ah}); the images had been used, but the rule depends on bank images only and leaves nothing to choose.
 For CelebA (all test images; \cref{app:pub}), the AUROC stays at \nAgCelOwnT\%.
-For U-ViT, \method{} rises from \nAhUvitMain{} to \nAhUvitBurst\%, with a gain from the reference distance of \nAhUvitGain{} points (\nAhUvitGainLo--\nAhUvitGainHi); when the pass is truncated at the new readout block, which lies in the second half of the network, \method{} attains \nAhUvitTrunc\% and the gain is \nAhUvitTruncGain{} points, whereas at the block of the main rule it was \nAhUvitTruncGainMain{} (\cref{app:tf}).
-For ADM on LSUN cat, the new block discriminates the transposition at \nAhCatT\% instead of \nAhCatTMain\%, and \method{} attains \nAhCatBurst\% instead of \nAhCatMain\%: it is no longer below CFS-kNN (\nAhCatKnn\%; difference \nAhCatKnnGap{} points, 95\% CI \nAhCatKnnGapLo{} to \nAhCatKnnGapHi), but the gain from the reference distance (\nAhCatGain{} points, \nAhCatGainLo{} to \nAhCatGainHi) is not significant, and $f_2$ alone (\nAhCatZ\%) remains above the sum.
+For U-ViT, \method{} rises from \nAhUvitMain{} to \nAhUvitTrd\%, with a gain from the reference distance of \nAhUvitGain{} points (\nAhUvitGainLo--\nAhUvitGainHi); when the pass is truncated at the new readout block, which lies in the second half of the network, \method{} attains \nAhUvitTrunc\% and the gain is \nAhUvitTruncGain{} points, whereas at the block of the main rule it was \nAhUvitTruncGainMain{} (\cref{app:tf}).
+For ADM on LSUN cat, the new block discriminates the transposition at \nAhCatT\% instead of \nAhCatTMain\%, and \method{} attains \nAhCatTrd\% instead of \nAhCatMain\%: it is no longer below CFS-kNN (\nAhCatKnn\%; difference \nAhCatKnnGap{} points, 95\% CI \nAhCatKnnGapLo{} to \nAhCatKnnGapHi), but the gain from the reference distance (\nAhCatGain{} points, \nAhCatGainLo{} to \nAhCatGainHi) is not significant, and $f_2$ alone (\nAhCatZ\%) remains above the sum.
 ADM on ImageNet-1K and on LSUN bedroom were not evaluated with this rule.
 
 \begin{table}[!htb]

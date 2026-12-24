@@ -6,7 +6,7 @@ Single-pass diffusion-based out-of-distribution (OOD) detectors compare intermed
 We give every training image a \emph{reference distance}: the distance, as the denoiser sees it, between the image and its own transposed copy, which is made of in-distribution content and yet lies outside the distribution when the distribution breaks the transposition symmetry.
 Our method, the transposition-relative distance (\method), scores an input by its distances to the training images relative to their reference distances; it trains nothing, chooses no neighborhood size, and needs a single truncated forward pass.
 On images drawn after the method was fixed and evaluated once, \method{} attains \nOursD\% AUROC on average over five in-distribution (ID) datasets, against \nPriorD\% for the strongest of ten prior detectors on the same diffusion models and \nNoUnitD\% without the reference distance; a variant with trained orientation heads remains better on vertically flipped ID images.
-In the shared-model setting of published tables, which our runs reproduce, it attains \nAgCelBurst{} and \nAgCtenBurst\%, against \nAgCelKnnSeven{} and \nAgCtenKnnSeven\% for the best prior detector.
+In the shared-model setting of published tables, which our runs reproduce, it attains \nAgCelTrd{} and \nAgCtenTrd\%, against \nAgCelKnnSeven{} and \nAgCtenKnnSeven\% for the best prior detector.
 The reference distance must come from a symmetry of the pixel grid that the distribution breaks and be measured with the trained denoiser; it improves detection on eight of ten further denoisers, which span resolutions up to 512, latent spaces, and transformers, and a bank of 500 training images costs \rBkLoss{} points.
 For an ideal denoiser, we prove that its responses to an input and to the transposed input differ exactly when the distribution breaks the symmetry.
 \end{abstract}
@@ -305,7 +305,7 @@ The training images (50,000; 10,000 for ImageNet-64) form the bank and serve to 
 The descriptors, the form of the score, and the noise level $\sigma_1$ were fixed on OOD datasets not used for evaluation (val1) and on held-out images of the evaluation OOD sets (val2); val1 alone would choose other candidates, within \xVoGapMax{} points of the adopted ones (\cref{app:models}).
 Experiments that vary the reference distance (\cref{sec:cause,sec:ctrl,sec:simple}) use val1 and val2 with a bank of 5,000 training images.
 The test split (500 images per set) served to evaluate the ten prior detectors and to compare the symmetries as reference distances (\cref{tab:unit}), so we report \method{} on the \emph{confirmation split}: 500 images per set drawn after the method was fixed, on which \method, the no-reference score (\cref{sec:score}), and CFS were evaluated once.
-For \nConfReusedPairs{} of the 51 pairs, some of these images had served before to evaluate earlier detectors; on \nAfPairs{} further pairs with OOD datasets never paired with these models, evaluated once at the end, \method{} attains \nAfBurst\%, the no-reference score \nAfNoUnit\%, and CFS-kNN \nAfKnn\% (\cref{app:models}).
+For \nConfReusedPairs{} of the 51 pairs, some of these images had served before to evaluate earlier detectors; on \nAfPairs{} further pairs with OOD datasets never paired with these models, evaluated once at the end, \method{} attains \nAfTrd\%, the no-reference score \nAfNoUnit\%, and CFS-kNN \nAfKnn\% (\cref{app:models}).
 
 \textbf{Baselines and evaluation.}
 We compare with ten detectors of eight prior methods on the same diffusion models: NLL \citep{song2021score}, IC with two codecs \citep{serra2020input}, TT \citep{nalisnick2019typ}, an MSMA-style detector \citep{mahmood2021msma}, DiffPath \citep{heng2024diffpath}, GEPC \citep{alexis2026gepc}, EigenScore \citep{shoushtari2026eigenscore}, and CFS \citep{rouzoumka2026cfs} with its diagonal-Gaussian head (CFS) and its kNN head (CFS-kNN), all fitted to ID training images only (\cref{app:models}).
@@ -329,7 +329,7 @@ On SVHN, methods based on likelihoods or generation trajectories are close to sa
 
 \textbf{The setting of published tables.}
 DiffPath, GEPC, and CFS were evaluated by their authors with one diffusion model shared across the ID datasets, on twelve pairs among five datasets.
-In this setting (\cref{app:pub}; evaluated once), our runs reproduce the published means of DiffPath on its CelebA model and of the two heads of CFS on an EDM model of CIFAR-10; \method{} attains \nAgCelBurst{} and \nAgCtenBurst\% on the two models, \nAgCelGapKnnSevenAbs{} and \nAgCtenGapKnnSevenAbs{} points above the best prior detector, and the reference distance adds \nAgCelGapNoUnitAbs{} and \nAgCtenGapNoUnitAbs{} points.
+In this setting (\cref{app:pub}; evaluated once), our runs reproduce the published means of DiffPath on its CelebA model and of the two heads of CFS on an EDM model of CIFAR-10; \method{} attains \nAgCelTrd{} and \nAgCtenTrd\% on the two models, \nAgCelGapKnnSevenAbs{} and \nAgCtenGapKnnSevenAbs{} points above the best prior detector, and the reference distance adds \nAgCelGapNoUnitAbs{} and \nAgCtenGapNoUnitAbs{} points.
 
 \textbf{A trained variant.}
 A variant with two MLPs trained to predict rotations and reflections in place of the reference distance (\cref{app:models}) is the best on vertically flipped ID images (\nTrainedUdT\% against \nUdT\%) but lower on the mean of the test split (\nTrainedT\% against \nOursT\%).
@@ -370,8 +370,8 @@ On horse, \method{} and CFS-kNN do not differ; on cat, the reference distance ad
 
 \textbf{A transposition-only readout rule.}
 This failure suggests choosing the block that discriminates the transposition best, rather than the seven symmetries on average; we fixed this rule and evaluated it on models and images not used before: DDPM \citep{ho2020ddpm} on LSUN church, bedroom, and cat ($\star$ in \cref{tab:gen}).
-On church and bedroom, \method{} is above the no-reference score and both heads of CFS; on cat, where no block discriminates it above \xAcCatTU\%, the reference distance adds nothing and \method{} (\xAcCatBurst\%) is below CFS-kNN (\xAcCatCfsKnn\%).
-With this rule, three earlier models for which it selects another block stay at \nAgCelOwnT\% (CelebA) or rise from \nAhUvitMain{} to \nAhUvitBurst\% (U-ViT) and from \nAhCatMain{} to \nAhCatBurst\% (ADM on cat; \cref{app:res}).
+On church and bedroom, \method{} is above the no-reference score and both heads of CFS; on cat, where no block discriminates it above \xAcCatTU\%, the reference distance adds nothing and \method{} (\xAcCatTrd\%) is below CFS-kNN (\xAcCatCfsKnn\%).
+With this rule, three earlier models for which it selects another block stay at \nAgCelOwnT\% (CelebA) or rise from \nAhUvitMain{} to \nAhUvitTrd\% (U-ViT) and from \nAhCatMain{} to \nAhCatTrd\% (ADM on cat; \cref{app:res}).
 
 \textbf{Near-OOD sets and transformers.}
 On the near set SSB-hard, \method{} is weak: on the two latent-space models it reaches only \xSsbEdmB\% and \xSsbDitB\%, below the no-reference score and CFS-kNN (\xSsbEdmK\%, \xSsbDitK\%; \cref{app:res}).

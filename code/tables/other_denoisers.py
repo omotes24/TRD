@@ -212,7 +212,7 @@ for cn in ('orig', 'half', 'quarter', 'grey'):
         if r in ('no unit', 'CFS', 'CFS-kNN'): assert d[1] > 0, (cn, r)          # TRD above the neighbour score and both CFS heads in every condition (interval above 0)
     L[-1] += '\\midrule' if cn != 'grey' else ''
 W['supp_lsun.tex'] = '\n'.join(L) + '\n'; O = GC['orig']['rows']
-for nm, r in (('LbBurst', 'TRD'), ('LbNounit', 'no unit'), ('LbFonly', 'f only'), ('LbCfs', 'CFS'), ('LbCfsKnn', 'CFS-kNN')): num(nm, rd(O[r]['nat']))
+for nm, r in (('LbTrd', 'TRD'), ('LbNounit', 'no unit'), ('LbFonly', 'f only'), ('LbCfs', 'CFS'), ('LbCfsKnn', 'CFS-kNN')): num(nm, rd(O[r]['nat']))
 num('LbGap', rd(O['no unit']['d'][0])); num('LbGapLo', rd(O['no unit']['d'][1])); num('LbGapHi', rd(O['no unit']['d'][2])); num('LbGapCfs', rd(O['CFS']['d'][0])); num('LbGapCfsKnn', rd(O['CFS-kNN']['d'][0]))
 num('LbUd', rd(O['TRD']['vflip'])); num('LbUdCfs', rd(O['CFS']['vflip'])); num('LbFpr', rd(O['TRD']['fpr'])); num('LbFprCfs', rd(O['CFS']['fpr']))
 num('LbCtlMin', rd(min(GC[c]['rows']['TRD']['nat'] for c in ('half', 'quarter', 'grey')))); num('LbCtlMax', rd(max(GC[c]['rows']['TRD']['nat'] for c in ('half', 'quarter', 'grey'))))
@@ -232,7 +232,7 @@ for t in ('cat', 'horse'):
         q = R[r]; c = E['ci'].get(f'trd - {r}')
         L.append(f"{ABN[r]} & " + ' & '.join(rd(q['pairs'][k]) for k in oo) + f" & {rd(q['natural'])} & {rd(q['updown'])} & {rd(q['fpr95'])} & " + (f"{sg(R['trd']['natural'] - q['natural'])} {ci(c)}" if c else '') + '\\\\')
     W[f'supp_ab_{t}.tex'] = '\n'.join(L) + '\n'
-    for nm, r in (('Burst', 'trd'), ('Nounit', 'nounit'), ('Fonly', 'fonly'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn')): num(f'Ab{T}{nm}', rd(R[r]['natural']))
+    for nm, r in (('Trd', 'trd'), ('Nounit', 'nounit'), ('Fonly', 'fonly'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn')): num(f'Ab{T}{nm}', rd(R[r]['natural']))
     for nm, r in (('Nounit', 'nounit'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn'), ('Fonly', 'fonly')): num(f'Ab{T}Gap{nm}', sg(R['trd']['natural'] - R[r]['natural']) + ' ' + ci(E['ci'][f'trd - {r}'])); num(f'Ab{T}Verdict{nm}', verdict(E['ci'][f'trd - {r}']))
     num(f'Ab{T}Ud', rd(R['trd']['updown'])); num(f'Ab{T}Fpr', rd(R['trd']['fpr95'])); num(f'Ab{T}PairMin', rd(min(R['trd']['pairs'][k] for k in oo))); num(f'Ab{T}PairMax', rd(max(R['trd']['pairs'][k] for k in oo)))
     num(f'Ab{T}PairMinName', min(oo, key=lambda k: R['trd']['pairs'][k])); num(f'Ab{T}PairMaxName', max(oo, key=lambda k: R['trd']['pairs'][k]))
@@ -288,11 +288,11 @@ for t in ('church', 'bedroom', 'cat'):
         q = R[r]; c = E['ci'].get(f'trd - {r}')
         L.append((f'\\multirow{{6}}{{*}}{{{t}}}' if r == 'trd' else '') + f" & {ABN[r]} & {rd(q['natural'])} & {rd(min(q['pairs'][k] for k in E['ood']))}--{rd(max(q['pairs'][k] for k in E['ood']))} & {rd(q['updown'])} & {rd(q['fpr95'])} & " + (f"{sg(R['trd']['natural'] - q['natural'])} {ci(c)}" if c else '') + '\\\\')
     L[-1] += '\\addlinespace[2pt]'
-    for nm, r in (('Burst', 'trd'), ('Nounit', 'nounit'), ('Fonly', 'fonly'), ('Zonly', 'zonly'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn')): num(f'Ac{T}{nm}', rd(R[r]['natural']))
+    for nm, r in (('Trd', 'trd'), ('Nounit', 'nounit'), ('Fonly', 'fonly'), ('Zonly', 'zonly'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn')): num(f'Ac{T}{nm}', rd(R[r]['natural']))
     for nm, r in (('Nounit', 'nounit'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn'), ('Fonly', 'fonly')): num(f'Ac{T}Gap{nm}', sg(R['trd']['natural'] - R[r]['natural']) + ' ' + ci(E['ci'][f'trd - {r}'])); num(f'Ac{T}Verdict{nm}', verdict(E['ci'][f'trd - {r}']))
     num(f'Ac{T}TU', rd(rl['transp_at_U'])); num(f'Ac{T}Ures', str(rl['res'][rl['U']])); num(f'Ac{T}Xres', str(rl['res'][rl['X']])); num(f'Ac{T}Ud', rd(R['trd']['updown'])); num(f'Ac{T}Fpr', rd(R['trd']['fpr95']))
     if 'natural_idval' in R['trd']:
-        for nm, r in (('Burst', 'trd'), ('Nounit', 'nounit'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn')): num(f'Ac{T}Val{nm}', rd(R[r]['natural_idval']))
+        for nm, r in (('Trd', 'trd'), ('Nounit', 'nounit'), ('Cfs', 'cfs'), ('CfsKnn', 'cfsknn')): num(f'Ac{T}Val{nm}', rd(R[r]['natural_idval']))
 if len(AC) == 3:                                                      # the sentences of the manuscript about the three tiers
     vd = {t: {r: verdict(AC[t]['ci'][f'trd - {r}']) for r in ('nounit', 'cfs', 'cfsknn')} for t in AC}; tu = {t: AC[t]['rule']['transp_at_U'] for t in AC}
     assert all(v == 'above' for t in ('church', 'bedroom') for v in vd[t].values()), vd                           # church, bedroom: above no unit and both CFS heads
