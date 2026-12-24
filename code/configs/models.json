@@ -55,7 +55,7 @@
   "id_dataset": "FashionMNIST",
   "kind": "own",
   "checkpoint": "fmnist_s/final.pt",
-  "checkpoint_source": "trained by the authors with fashionmnist_model/train.py (architecture preset 's'); the weights are not part of this archive",
+  "checkpoint_source": "trained by the authors with denoisers/train.py (architecture preset 's'); the weights are not part of this archive",
   "train": "g32_fmnist_train",
   "id_test": "g32_fmnist_test",
   "readout": "unet.enc.8x8_block1",

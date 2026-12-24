@@ -1,0 +1,93 @@
+{
+ "tag": "l6svhn",
+ "hooks": [
+  "down_blocks.4.resnets.1",
+  "up_blocks.4.resnets.0"
+ ],
+ "res": {
+  "none": {
+   "v1": {
+    "sel-stl10_test": 90.7035125,
+    "sel-gtsrb_test": 82.608475,
+    "sel-flowers102_test": 92.4814875,
+    "sel-eurosat": 72.922625,
+    "sel-mnist_rgb32": 94.10235,
+    "sel-pets_test": 88.932275,
+    "sel-caltech101": 92.6208625,
+    "sel-food101_test": 95.62027499999999,
+    "sel-aircraft_test": 97.293225,
+    "sel-imagenette_val": 91.18781249999999,
+    "sel-sst2_test": 99.44395936298737
+   },
+   "v2": {
+    "fresh-cifar10_test": 88.2626,
+    "fresh-cifar100_test": 87.67439999999999,
+    "fresh-celeba_test": 87.3539,
+    "fresh-textures": 81.8349,
+    "fresh-tin_val": 88.0118,
+    "fresh-lsun_fix": 89.61580000000001,
+    "fresh-imagenet_fix": 91.13719999999999,
+    "fresh-imagenet32_val": 89.22149999999999,
+    "fresh-places365_val": 88.2015
+   },
+   "val1": 90.71971448754431,
+   "val2": 87.92373333333335
+  },
+  "transp": {
+   "v1": {
+    "sel-stl10_test": 97.8311,
+    "sel-gtsrb_test": 95.6563125,
+    "sel-flowers102_test": 98.32305,
+    "sel-eurosat": 93.3357625,
+    "sel-mnist_rgb32": 95.67505,
+    "sel-pets_test": 96.20032499999999,
+    "sel-caltech101": 97.24804999999999,
+    "sel-food101_test": 99.117125,
+    "sel-aircraft_test": 99.6394875,
+    "sel-imagenette_val": 97.14580000000001,
+    "sel-sst2_test": 99.98390993959363
+   },
+   "v2": {
+    "fresh-cifar10_test": 96.9707,
+    "fresh-cifar100_test": 95.2748,
+    "fresh-celeba_test": 91.6359,
+    "fresh-textures": 92.0973,
+    "fresh-tin_val": 95.3157,
+    "fresh-lsun_fix": 96.555,
+    "fresh-imagenet_fix": 96.5043,
+    "fresh-imagenet32_val": 96.77325,
+    "fresh-places365_val": 96.0153
+   },
+   "val1": 97.2869065854176,
+   "val2": 95.23802777777779
+  },
+  "hflip": {
+   "v1": {
+    "sel-stl10_test": 92.12645,
+    "sel-gtsrb_test": 88.913225,
+    "sel-flowers102_test": 92.7666375,
+    "sel-eurosat": 84.148725,
+    "sel-mnist_rgb32": 95.859675,
+    "sel-pets_test": 89.768925,
+    "sel-caltech101": 94.023075,
+    "sel-food101_test": 94.3713375,
+    "sel-aircraft_test": 98.847925,
+    "sel-imagenette_val": 92.204425,
+    "sel-sst2_test": 99.81872597473915
+   },
+   "v2": {
+    "fresh-cifar10_test": 89.5014,
+    "fresh-cifar100_test": 89.0103,
+    "fresh-celeba_test": 82.4867,
+    "fresh-textures": 86.78765,
+    "fresh-tin_val": 89.1607,
+    "fresh-lsun_fix": 89.84060000000001,
+    "fresh-imagenet_fix": 91.4951,
+    "fresh-imagenet32_val": 89.9337,
+    "fresh-places365_val": 89.6305
+   },
+   "val1": 92.98628417952173,
+   "val2": 88.64962777777778
+  }
+ }
+}

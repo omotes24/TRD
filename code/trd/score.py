@@ -1,4 +1,4 @@
-# score.py -- the TRD score (Section 4.3): the distance to every training image, relative to that image's reference distance.
+# score.py -- the TRD score (Section 5.3): the distance to every training image, relative to that image's reference distance.
 #
 #   s(x) = d_1 * B_1(x) + d_2 * B_2(x),     B_j(x) = sum_{k=1..N} w_k * log( tau_j(i_k) / r_j(x, i_k) ),     w_k = (1/k) / (1 + 1/2 + ... + 1/N)
 #

@@ -1,4 +1,4 @@
-# blocks.py -- the candidate blocks of a denoiser in forward order, and the exit rule (Section 4.4, "Readout and Exit Blocks").
+# blocks.py -- the candidate blocks of a denoiser in forward order, and the exit rule (Section 5.2; Appendix B).
 #
 #   A block is one element of the lists of modules that make up the encoder and the decoder of an implementation, and the middle block if
 #   there is one (EDM, EDM2: the input convolution, each residual block with its attention layer, and each resampling block; ADM / iDDPM:

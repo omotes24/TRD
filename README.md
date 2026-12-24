@@ -158,16 +158,26 @@ $`\Delta`$ がどこでも消えることと、分布が転置を保つことは
 
 ## コード
 
-`code/` に、TRD の実装、すべての分割の画像の一覧、論文の表と図のもとになった結果ファイル、データの準備と先行検知器のスクリプトがあります。詳しくは [`code/README.md`](code/README.md) を見てください。
+`code/` には、TRD の実装、論文の実験のスクリプト、すべての分割の画像の一覧、結果ファイルがあります。詳しくは [`code/README.md`](code/README.md) を見てください。
+
+`code/` は2026年12月24日の原稿に合わせてあり、`code/README.md` の節・表・図の番号もこの原稿のものです。`paper/` とこのページの説明は12月16日の版なので、節や表の番号が異なります。
+
+**論文の数値と表**　保存した結果ファイルから、本文の数値、すべての表、データを示す図を数秒で書き出します。GPU も画像も要りません。
 
 ```bash
 cd code
+python tables/make_tables.py --show     # runs/tables/ に書き出し、本文の3つの表を表示する
+```
+
+**TRD を動かす**　バンクと各集合の記述子を取り出し、スコア、組ごとの AUROC と FPR95(基準距離あり、なし)を `runs/edmc10_s0_test.json` に書きます。論文の値は、ノイズの種0、1、2の平均です。
+
+```bash
 export PYTHONPATH=<EDM または EDM2 のコード>:<improved-diffusion>:$PYTHONPATH
 python scripts/run_trd.py --model edmc10 --seed 0 --split splits/test/edmc10.json \
        --data <画像の配列のディレクトリ> --ckpt <チェックポイントのディレクトリ> --out runs
 ```
 
-バンクと各集合の記述子を取り出し、スコア、組ごとの AUROC と FPR95(基準距離あり、なし)を `runs/edmc10_s0_test.json` に書きます。論文の値は、ノイズの種0、1、2の平均です。記述子があれば、スコアだけを計算できます。
+記述子があれば、スコアだけを計算できます。
 
 ```python
 from trd.score import TRD               # code/trd/score.py
@@ -177,15 +187,35 @@ s = bank(F1q, F2q)                      # 入力の f1 と f2 からスコア。
 s0 = bank(F1q, F2q, reference=False)    # 基準距離を除いたスコア
 ```
 
-チェックポイントを読むための外部のコード(EDM、EDM2、improved‑diffusion、diffusers)と、チェックポイントそのものは含みません。FashionMNIST のモデルは学習のスクリプトを含みますが、重みは含みません。
+**論文の実験**　`code/analyses/` のスクリプトは、`code/trd/` の上で単体で動きます。
+
+| スクリプト | 実験 |
+|:--|:--|
+| `relative_distance.py` | 実際の画像の相対距離。分布外の画像は、転置した画像と同じくらい遠いか、それより遠い |
+| `interventions.py` | データの対称化(検知器の分布内データ、ノイズ除去器の学習データ)と、重みをかき混ぜたネットワーク |
+| `other_references.py`、`nearest_transposed.py` | 別の変換や、最も近い転置画像で作った基準距離 |
+| `cfs_knn_reference.py`、`encoders.py` | CFS‑kNN と、公開エンコーダ(DINOv2、CLIP、VGG)での基準距離 |
+| `denoiser_outputs.py` | ノイズ除去器の出力だけで作るスコア |
+| `orientation.py` | 記述子の空間での向きの幾何 |
+| `reference_examples.py`、`nearest_classes.py` | 基準距離の短い画像と長い画像の例、分布外の画像に近い train 画像のクラス |
+
+チェックポイントを読むための外部のコード(EDM、EDM2、improved‑diffusion、diffusers)と、チェックポイントそのものは含みません。私たちが学習したノイズ除去器(FashionMNIST と CIFAR‑10)は、学習のスクリプトを含みますが、重みは含みません。
 
 ## 構成
 
 ```
-paper/TRD_JA_1216.pdf      論文(日本語。全42ページ:本文、参考文献、付録 A–L)
+code/trd/, code/scripts/   TRD の実装と実行のスクリプト
+code/analyses/             論文の実験のスクリプト
+code/tables/               数値、表、図を結果ファイルから書き出すスクリプト
+code/results/              結果ファイル
+code/splits/               すべての分割の画像の一覧
+code/denoisers/            私たちが学習したノイズ除去器の学習のスクリプト
+code/data_prep/            画像の配列を作るスクリプト
+code/prior_detectors/      先行検知器のスクリプト
+code/as_run/               主な評価と付録 A–L の実験の、実行したままのスクリプト
+paper/TRD_JA_1216.pdf      論文(日本語、12月16日の版。全42ページ)
 paper/TRD_EN_1216.pdf      論文(英語。同じ内容)
-paper/ja/, paper/en/       論文の LaTeX ソース(数値と表は、結果ファイルからスクリプトで書き出したもの)
-code/                      実装、分割、結果ファイル、解析のスクリプト
+paper/ja/, paper/en/       12月16日の版の LaTeX ソース
 slides/BURST_JA_1130.pdf   発表スライド(2026年11月30日。手法名と用語は当時のもの)
 assets/                    この README の図
 ```

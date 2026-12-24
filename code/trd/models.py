@@ -9,7 +9,7 @@
 #   vpsde   VP-SDE model of SVHN (diffusers UNet2DModel, continuous time)   diffusers
 #   iddpm   iDDPM model of CelebA released with DiffPath                    improved-diffusion (improved_diffusion)
 #   edm2    EDM2-XS, unconditional, ImageNet-64 (pickle of the EDM2 code)   the EDM2 code (torch_utils, dnnlib, training)
-#   own     U-Net with EDM preconditioning, FashionMNIST (trained by us)    the EDM code (SongUNet); fashionmnist_model/dgnet.py
+#   own     U-Net with EDM preconditioning, FashionMNIST (trained by us)    the EDM code (SongUNet); denoisers/dgnet.py
 #
 #   The EDM and the EDM2 code both define torch_utils and dnnlib, so the two kinds cannot be loaded in one process.
 #   fp16=True runs the network under float16 autocast, as for every number of TRD in the paper (the timings use fp32).
@@ -100,9 +100,9 @@ def load_vpsde(path, device, fp16=True):
 
 
 def load_own(path, device, fp16=True):
-    """The FashionMNIST model (fashionmnist_model/train.py): a checkpoint dict(cfg=..., ema=state_dict, ...); the EMA weights are used."""
+    """The FashionMNIST model (denoisers/train.py): a checkpoint dict(cfg=..., ema=state_dict, ...); the EMA weights are used."""
     import sys
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fashionmnist_model'))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'denoisers'))
     from dgnet import build_net
     ck = torch.load(path, map_location='cpu', weights_only=False)
     net = build_net(ck['cfg']).to(device)

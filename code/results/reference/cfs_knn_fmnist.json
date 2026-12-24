@@ -1,0 +1,63 @@
+{
+ "tag": "fmnist",
+ "hooks": [
+  "unet.enc.16x16_block0",
+  "unet.dec.8x8_block2"
+ ],
+ "res": {
+  "none": {
+   "v1": {
+    "sel-g32_emnist_letters": 99.778625,
+    "sel-g32_k49": 99.6448,
+    "sel-g32_semeion": 99.8609541745135,
+    "sel-g32_cifar10_gray": 99.942775,
+    "sel-g32_svhn_gray": 99.9938,
+    "sel-g32_gtsrb_gray": 99.9903
+   },
+   "v2": {
+    "fresh-g32_mnist_test": 99.8954,
+    "fresh-g32_kmnist_test": 99.7602,
+    "fresh-g32_omniglot_eval": 99.20215,
+    "fresh-g32_notmnist": 99.94015
+   },
+   "val1": 99.86854236241892,
+   "val2": 99.699475
+  },
+  "transp": {
+   "v1": {
+    "sel-g32_emnist_letters": 99.752175,
+    "sel-g32_k49": 99.7375,
+    "sel-g32_semeion": 99.9635593220339,
+    "sel-g32_cifar10_gray": 99.9877,
+    "sel-g32_svhn_gray": 99.998,
+    "sel-g32_gtsrb_gray": 99.988325
+   },
+   "v2": {
+    "fresh-g32_mnist_test": 99.78097500000001,
+    "fresh-g32_kmnist_test": 99.78725,
+    "fresh-g32_omniglot_eval": 98.40105,
+    "fresh-g32_notmnist": 99.9683
+   },
+   "val1": 99.904543220339,
+   "val2": 99.48439375000001
+  },
+  "hflip": {
+   "v1": {
+    "sel-g32_emnist_letters": 71.165325,
+    "sel-g32_k49": 77.0303375,
+    "sel-g32_semeion": 85.2932831136221,
+    "sel-g32_cifar10_gray": 97.28415,
+    "sel-g32_svhn_gray": 96.6731,
+    "sel-g32_gtsrb_gray": 99.0984
+   },
+   "v2": {
+    "fresh-g32_mnist_test": 72.2159125,
+    "fresh-g32_kmnist_test": 77.442375,
+    "fresh-g32_omniglot_eval": 71.90832499999999,
+    "fresh-g32_notmnist": 81.10714999999999
+   },
+   "val1": 87.75743260227034,
+   "val2": 75.66844062499999
+  }
+ }
+}

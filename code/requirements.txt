@@ -2,5 +2,8 @@ torch>=2.1
 numpy
 scipy
 diffusers        # SVHN model only
-torchvision      # data_prep only
-pillow           # data_prep only
+transformers     # analyses/encoders.py (CLIP)
+torchvision      # analyses/encoders.py (VGG-16), data_prep/
+pillow           # data_prep/
+contourpy        # tables/two_pixel_figure.py
+scikit-learn     # prior_detectors/, as_run/

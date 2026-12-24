@@ -1,0 +1,1432 @@
+{
+ "edmc10": {
+  "res": {
+   "none": {
+    "v1": {
+     "sel-stl10_test": 53.088325000000005,
+     "sel-gtsrb_test": 97.23532499999999,
+     "sel-flowers102_test": 57.009949999999996,
+     "sel-eurosat": 84.54735,
+     "sel-mnist_rgb32": 96.239925,
+     "sel-pets_test": 33.900825,
+     "sel-caltech101": 74.820175,
+     "sel-food101_test": 84.909425,
+     "sel-aircraft_test": 79.16577500000001,
+     "sel-imagenette_val": 82.05942499999999,
+     "sel-sst2_test": 88.36933003844042
+    },
+    "v2": {
+     "fresh-cifar100_test": 73.029,
+     "fresh-svhn_test": 99.4825,
+     "fresh-celeba_test": 94.8947,
+     "fresh-textures": 78.2291,
+     "fresh-tin_val": 83.61880000000001,
+     "fresh-lsun_fix": 89.6728,
+     "fresh-imagenet_fix": 80.1002,
+     "fresh-imagenet32_val": 74.4315,
+     "fresh-places365_val": 83.27510000000001
+    },
+    "ud": 58.86130000000001,
+    "val1": 75.57689363985823,
+    "val2": 84.08152222222222
+   },
+   "transp": {
+    "v1": {
+     "sel-stl10_test": 61.880199999999995,
+     "sel-gtsrb_test": 99.218325,
+     "sel-flowers102_test": 91.024425,
+     "sel-eurosat": 96.21182499999999,
+     "sel-mnist_rgb32": 99.580225,
+     "sel-pets_test": 76.276425,
+     "sel-caltech101": 85.27825,
+     "sel-food101_test": 96.90707499999999,
+     "sel-aircraft_test": 72.025475,
+     "sel-imagenette_val": 88.68955,
+     "sel-sst2_test": 96.58904448105436
+    },
+    "v2": {
+     "fresh-cifar100_test": 86.1966,
+     "fresh-svhn_test": 99.9219,
+     "fresh-celeba_test": 99.3341,
+     "fresh-textures": 94.6238,
+     "fresh-tin_val": 89.4927,
+     "fresh-lsun_fix": 94.20230000000001,
+     "fresh-imagenet_fix": 91.6841,
+     "fresh-imagenet32_val": 89.1103,
+     "fresh-places365_val": 90.0918
+    },
+    "ud": 73.4518,
+    "val1": 87.60734722555038,
+    "val2": 92.73973333333333
+   },
+   "hflip": {
+    "v1": {
+     "sel-stl10_test": 61.83405,
+     "sel-gtsrb_test": 96.25512499999999,
+     "sel-flowers102_test": 72.896625,
+     "sel-eurosat": 82.59277499999999,
+     "sel-mnist_rgb32": 93.219875,
+     "sel-pets_test": 48.12945,
+     "sel-caltech101": 74.560925,
+     "sel-food101_test": 83.901625,
+     "sel-aircraft_test": 90.666,
+     "sel-imagenette_val": 83.69227500000001,
+     "sel-sst2_test": 74.97611202635915
+    },
+    "v2": {
+     "fresh-cifar100_test": 70.24810000000001,
+     "fresh-svhn_test": 97.5649,
+     "fresh-celeba_test": 97.16550000000001,
+     "fresh-textures": 70.1658,
+     "fresh-tin_val": 73.7283,
+     "fresh-lsun_fix": 93.8881,
+     "fresh-imagenet_fix": 79.0455,
+     "fresh-imagenet32_val": 77.5297,
+     "fresh-places365_val": 83.60610000000001
+    },
+    "ud": 41.3372,
+    "val1": 78.42953063875993,
+    "val2": 82.54911111111112
+   },
+   "rot180": {
+    "v1": {
+     "sel-stl10_test": 60.718675,
+     "sel-gtsrb_test": 99.260625,
+     "sel-flowers102_test": 87.65105,
+     "sel-eurosat": 98.21560000000001,
+     "sel-mnist_rgb32": 99.529025,
+     "sel-pets_test": 69.641325,
+     "sel-caltech101": 86.6881,
+     "sel-food101_test": 97.517,
+     "sel-aircraft_test": 80.83007500000001,
+     "sel-imagenette_val": 89.480025,
+     "sel-sst2_test": 94.93747940691928
+    },
+    "v2": {
+     "fresh-cifar100_test": 86.31400000000001,
+     "fresh-svhn_test": 99.9144,
+     "fresh-celeba_test": 98.8823,
+     "fresh-textures": 96.203,
+     "fresh-tin_val": 90.3488,
+     "fresh-lsun_fix": 93.316,
+     "fresh-imagenet_fix": 92.9718,
+     "fresh-imagenet32_val": 88.15899999999999,
+     "fresh-places365_val": 90.8138
+    },
+    "ud": 78.5594,
+    "val1": 87.67899812790175,
+    "val2": 92.99145555555556
+   },
+   "vflip": {
+    "v1": {
+     "sel-stl10_test": 60.782000000000004,
+     "sel-gtsrb_test": 99.182325,
+     "sel-flowers102_test": 86.4345,
+     "sel-eurosat": 98.59917499999999,
+     "sel-mnist_rgb32": 99.573975,
+     "sel-pets_test": 70.530225,
+     "sel-caltech101": 86.57775,
+     "sel-food101_test": 97.359125,
+     "sel-aircraft_test": 78.26912499999999,
+     "sel-imagenette_val": 89.48469999999999,
+     "sel-sst2_test": 94.59080175727622
+    },
+    "v2": {
+     "fresh-cifar100_test": 86.3552,
+     "fresh-svhn_test": 99.9522,
+     "fresh-celeba_test": 99.0907,
+     "fresh-textures": 96.27369999999999,
+     "fresh-tin_val": 89.98519999999999,
+     "fresh-lsun_fix": 93.18469999999999,
+     "fresh-imagenet_fix": 92.8164,
+     "fresh-imagenet32_val": 88.19590000000001,
+     "fresh-places365_val": 90.5504
+    },
+    "ud": 78.76140000000001,
+    "val1": 87.39851834157056,
+    "val2": 92.9338222222222
+   },
+   "shuf0": {
+    "v1": {
+     "sel-stl10_test": 51.66535,
+     "sel-gtsrb_test": 95.47635,
+     "sel-flowers102_test": 52.931700000000006,
+     "sel-eurosat": 78.06880000000001,
+     "sel-mnist_rgb32": 91.23032500000001,
+     "sel-pets_test": 37.2697,
+     "sel-caltech101": 72.272075,
+     "sel-food101_test": 85.007775,
+     "sel-aircraft_test": 76.356775,
+     "sel-imagenette_val": 80.178375,
+     "sel-sst2_test": 81.6104887424492
+    },
+    "v2": {
+     "fresh-cifar100_test": 71.8954,
+     "fresh-svhn_test": 97.75819999999999,
+     "fresh-celeba_test": 94.9255,
+     "fresh-textures": 72.0608,
+     "fresh-tin_val": 83.3443,
+     "fresh-lsun_fix": 87.4513,
+     "fresh-imagenet_fix": 76.90249999999999,
+     "fresh-imagenet32_val": 72.91159999999999,
+     "fresh-places365_val": 79.3246
+    },
+    "ud": 59.765,
+    "val1": 72.91524670385901,
+    "val2": 81.84157777777779
+   },
+   "shuf1": {
+    "v1": {
+     "sel-stl10_test": 54.31675,
+     "sel-gtsrb_test": 97.42134999999999,
+     "sel-flowers102_test": 57.18215,
+     "sel-eurosat": 85.23230000000001,
+     "sel-mnist_rgb32": 97.151675,
+     "sel-pets_test": 36.172149999999995,
+     "sel-caltech101": 75.32934999999999,
+     "sel-food101_test": 88.59945,
+     "sel-aircraft_test": 79.55235,
+     "sel-imagenette_val": 81.496275,
+     "sel-sst2_test": 87.362300933553
+    },
+    "v2": {
+     "fresh-cifar100_test": 73.3909,
+     "fresh-svhn_test": 99.58399999999999,
+     "fresh-celeba_test": 95.52890000000001,
+     "fresh-textures": 81.8454,
+     "fresh-tin_val": 84.462,
+     "fresh-lsun_fix": 89.6868,
+     "fresh-imagenet_fix": 81.4799,
+     "fresh-imagenet32_val": 75.1344,
+     "fresh-places365_val": 84.5653
+    },
+    "ud": 60.58710000000001,
+    "val1": 76.34691826668664,
+    "val2": 85.07528888888889
+   },
+   "shuf2": {
+    "v1": {
+     "sel-stl10_test": 53.375375000000005,
+     "sel-gtsrb_test": 97.39975,
+     "sel-flowers102_test": 60.441425,
+     "sel-eurosat": 82.559475,
+     "sel-mnist_rgb32": 97.05235,
+     "sel-pets_test": 37.681775,
+     "sel-caltech101": 75.44745,
+     "sel-food101_test": 86.7821,
+     "sel-aircraft_test": 75.99485,
+     "sel-imagenette_val": 81.7412,
+     "sel-sst2_test": 91.0990115321252
+    },
+    "v2": {
+     "fresh-cifar100_test": 72.48360000000001,
+     "fresh-svhn_test": 99.4658,
+     "fresh-celeba_test": 95.4026,
+     "fresh-textures": 76.97850000000001,
+     "fresh-tin_val": 83.0156,
+     "fresh-lsun_fix": 88.64,
+     "fresh-imagenet_fix": 80.47710000000001,
+     "fresh-imagenet32_val": 74.83800000000001,
+     "fresh-places365_val": 83.16120000000001
+    },
+    "ud": 58.3175,
+    "val1": 76.32497832110231,
+    "val2": 83.82915555555557
+   },
+   "shuf3": {
+    "v1": {
+     "sel-stl10_test": 52.49057499999999,
+     "sel-gtsrb_test": 97.60235,
+     "sel-flowers102_test": 58.36165,
+     "sel-eurosat": 89.86562500000001,
+     "sel-mnist_rgb32": 94.400025,
+     "sel-pets_test": 36.64005,
+     "sel-caltech101": 73.625125,
+     "sel-food101_test": 82.292675,
+     "sel-aircraft_test": 80.94655,
+     "sel-imagenette_val": 79.76205,
+     "sel-sst2_test": 75.71361889071937
+    },
+    "v2": {
+     "fresh-cifar100_test": 70.54979999999999,
+     "fresh-svhn_test": 98.58,
+     "fresh-celeba_test": 93.5364,
+     "fresh-textures": 79.731,
+     "fresh-tin_val": 79.4598,
+     "fresh-lsun_fix": 85.1763,
+     "fresh-imagenet_fix": 77.28930000000001,
+     "fresh-imagenet32_val": 71.8164,
+     "fresh-places365_val": 79.3569
+    },
+    "ud": 57.1084,
+    "val1": 74.70002671733813,
+    "val2": 81.72176666666667
+   },
+   "shuf4": {
+    "v1": {
+     "sel-stl10_test": 50.328475,
+     "sel-gtsrb_test": 97.2754,
+     "sel-flowers102_test": 47.062749999999994,
+     "sel-eurosat": 84.810675,
+     "sel-mnist_rgb32": 98.1177,
+     "sel-pets_test": 35.93115,
+     "sel-caltech101": 73.2752,
+     "sel-food101_test": 82.2982,
+     "sel-aircraft_test": 76.6641,
+     "sel-imagenette_val": 80.53045,
+     "sel-sst2_test": 89.08942888522789
+    },
+    "v2": {
+     "fresh-cifar100_test": 70.3556,
+     "fresh-svhn_test": 99.4767,
+     "fresh-celeba_test": 94.6547,
+     "fresh-textures": 78.1295,
+     "fresh-tin_val": 81.5745,
+     "fresh-lsun_fix": 89.4033,
+     "fresh-imagenet_fix": 78.20700000000001,
+     "fresh-imagenet32_val": 72.5068,
+     "fresh-places365_val": 81.9073
+    },
+    "ud": 58.3821,
+    "val1": 74.12577535320253,
+    "val2": 82.91282222222222
+   }
+  },
+  "disc": {
+   "transp": 61.720894,
+   "hflip": 50.25321,
+   "rot180": 67.766592,
+   "vflip": 67.30238200000001
+  },
+  "mean_log_tau": {
+   "transp": -0.9189714644134045,
+   "hflip": -1.8932989674329759,
+   "rot180": -0.8373966924116015,
+   "vflip": -0.8554136090070009,
+   "shuf0": -0.9189714644134045,
+   "shuf1": -0.9189714644134045,
+   "shuf2": -0.9189714644134045,
+   "shuf3": -0.9189714644134045,
+   "shuf4": -0.9189714644134045
+  },
+  "mean_log_nn": -1.0119621705174446
+ },
+ "l6svhn": {
+  "res": {
+   "none": {
+    "v1": {
+     "sel-stl10_test": 99.96827499999999,
+     "sel-gtsrb_test": 99.780725,
+     "sel-flowers102_test": 99.898525,
+     "sel-eurosat": 97.837525,
+     "sel-mnist_rgb32": 98.35464999999999,
+     "sel-pets_test": 99.97835,
+     "sel-caltech101": 99.9392,
+     "sel-food101_test": 99.976225,
+     "sel-aircraft_test": 99.99407500000001,
+     "sel-imagenette_val": 99.958925,
+     "sel-sst2_test": 99.50691927512356
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.9922,
+     "fresh-cifar100_test": 99.9757,
+     "fresh-celeba_test": 99.9999,
+     "fresh-textures": 99.2552,
+     "fresh-tin_val": 99.95439999999999,
+     "fresh-lsun_fix": 99.9946,
+     "fresh-imagenet_fix": 99.9597,
+     "fresh-imagenet32_val": 99.9889,
+     "fresh-places365_val": 99.98169999999999
+    },
+    "ud": 52.3614,
+    "val1": 99.56303584319306,
+    "val2": 99.90025555555556
+   },
+   "transp": {
+    "v1": {
+     "sel-stl10_test": 99.91322500000001,
+     "sel-gtsrb_test": 99.1497,
+     "sel-flowers102_test": 99.7984,
+     "sel-eurosat": 96.10849999999999,
+     "sel-mnist_rgb32": 92.24725000000001,
+     "sel-pets_test": 99.92474999999999,
+     "sel-caltech101": 99.86545,
+     "sel-food101_test": 99.91387499999999,
+     "sel-aircraft_test": 99.9898,
+     "sel-imagenette_val": 99.92060000000001,
+     "sel-sst2_test": 99.70963756177925
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.95530000000001,
+     "fresh-cifar100_test": 99.9139,
+     "fresh-celeba_test": 99.9936,
+     "fresh-textures": 99.25150000000001,
+     "fresh-tin_val": 99.9618,
+     "fresh-lsun_fix": 99.977,
+     "fresh-imagenet_fix": 99.7934,
+     "fresh-imagenet32_val": 99.9548,
+     "fresh-places365_val": 99.96300000000001
+    },
+    "ud": 59.5086,
+    "val1": 98.77647159652538,
+    "val2": 99.8627
+   },
+   "hflip": {
+    "v1": {
+     "sel-stl10_test": 98.931075,
+     "sel-gtsrb_test": 93.99025,
+     "sel-flowers102_test": 97.62707499999999,
+     "sel-eurosat": 94.593225,
+     "sel-mnist_rgb32": 79.72655,
+     "sel-pets_test": 99.070375,
+     "sel-caltech101": 98.3391,
+     "sel-food101_test": 98.66732499999999,
+     "sel-aircraft_test": 99.90932500000001,
+     "sel-imagenette_val": 99.01255,
+     "sel-sst2_test": 98.72652388797364
+    },
+    "v2": {
+     "fresh-cifar10_test": 98.9915,
+     "fresh-cifar100_test": 98.5535,
+     "fresh-celeba_test": 99.7538,
+     "fresh-textures": 97.6704,
+     "fresh-tin_val": 99.3767,
+     "fresh-lsun_fix": 99.396,
+     "fresh-imagenet_fix": 98.39569999999999,
+     "fresh-imagenet32_val": 99.0312,
+     "fresh-places365_val": 99.37989999999999
+    },
+    "ud": 63.097300000000004,
+    "val1": 96.23576126254306,
+    "val2": 98.94985555555554
+   },
+   "rot180": {
+    "v1": {
+     "sel-stl10_test": 99.858475,
+     "sel-gtsrb_test": 98.873375,
+     "sel-flowers102_test": 99.618125,
+     "sel-eurosat": 97.260225,
+     "sel-mnist_rgb32": 88.352975,
+     "sel-pets_test": 99.878625,
+     "sel-caltech101": 99.73554999999999,
+     "sel-food101_test": 99.834525,
+     "sel-aircraft_test": 99.99482499999999,
+     "sel-imagenette_val": 99.848875,
+     "sel-sst2_test": 99.93725974739154
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.795,
+     "fresh-cifar100_test": 99.677,
+     "fresh-celeba_test": 99.9803,
+     "fresh-textures": 98.9728,
+     "fresh-tin_val": 99.82990000000001,
+     "fresh-lsun_fix": 99.926,
+     "fresh-imagenet_fix": 99.5557,
+     "fresh-imagenet32_val": 99.822,
+     "fresh-places365_val": 99.8715
+    },
+    "ud": 62.5347,
+    "val1": 98.4720758861265,
+    "val2": 99.71446666666667
+   },
+   "vflip": {
+    "v1": {
+     "sel-stl10_test": 99.628975,
+     "sel-gtsrb_test": 96.237125,
+     "sel-flowers102_test": 99.061025,
+     "sel-eurosat": 96.67335,
+     "sel-mnist_rgb32": 81.236825,
+     "sel-pets_test": 99.715575,
+     "sel-caltech101": 99.33765,
+     "sel-food101_test": 99.546775,
+     "sel-aircraft_test": 99.973525,
+     "sel-imagenette_val": 99.578375,
+     "sel-sst2_test": 99.8346787479407
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.5212,
+     "fresh-cifar100_test": 99.2402,
+     "fresh-celeba_test": 99.969,
+     "fresh-textures": 98.3365,
+     "fresh-tin_val": 99.6631,
+     "fresh-lsun_fix": 99.8326,
+     "fresh-imagenet_fix": 99.0714,
+     "fresh-imagenet32_val": 99.56,
+     "fresh-places365_val": 99.6935
+    },
+    "ud": 64.9238,
+    "val1": 97.34762534072188,
+    "val2": 99.43194444444444
+   },
+   "shuf0": {
+    "v1": {
+     "sel-stl10_test": 99.99215,
+     "sel-gtsrb_test": 99.78745,
+     "sel-flowers102_test": 99.974925,
+     "sel-eurosat": 97.98010000000001,
+     "sel-mnist_rgb32": 98.637825,
+     "sel-pets_test": 99.99655,
+     "sel-caltech101": 99.976025,
+     "sel-food101_test": 99.9931,
+     "sel-aircraft_test": 99.998325,
+     "sel-imagenette_val": 99.97875,
+     "sel-sst2_test": 99.7162273476112
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.9952,
+     "fresh-cifar100_test": 99.9846,
+     "fresh-celeba_test": 100.0,
+     "fresh-textures": 99.2408,
+     "fresh-tin_val": 99.95490000000001,
+     "fresh-lsun_fix": 99.99719999999999,
+     "fresh-imagenet_fix": 99.9627,
+     "fresh-imagenet32_val": 99.9918,
+     "fresh-places365_val": 99.9858
+    },
+    "ud": 51.1634,
+    "val1": 99.63922066796466,
+    "val2": 99.90144444444445
+   },
+   "shuf1": {
+    "v1": {
+     "sel-stl10_test": 99.944925,
+     "sel-gtsrb_test": 99.72292499999999,
+     "sel-flowers102_test": 99.86564999999999,
+     "sel-eurosat": 97.267825,
+     "sel-mnist_rgb32": 97.4024,
+     "sel-pets_test": 99.95245,
+     "sel-caltech101": 99.9047,
+     "sel-food101_test": 99.95545,
+     "sel-aircraft_test": 99.99015,
+     "sel-imagenette_val": 99.9412,
+     "sel-sst2_test": 99.49909390444812
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.97789999999999,
+     "fresh-cifar100_test": 99.9409,
+     "fresh-celeba_test": 99.9999,
+     "fresh-textures": 99.07740000000001,
+     "fresh-tin_val": 99.91879999999999,
+     "fresh-lsun_fix": 99.9897,
+     "fresh-imagenet_fix": 99.9383,
+     "fresh-imagenet32_val": 99.9758,
+     "fresh-places365_val": 99.96589999999999
+    },
+    "ud": 52.9834,
+    "val1": 99.4042517185862,
+    "val2": 99.86495555555557
+   },
+   "shuf2": {
+    "v1": {
+     "sel-stl10_test": 99.95722500000001,
+     "sel-gtsrb_test": 99.768575,
+     "sel-flowers102_test": 99.89059999999999,
+     "sel-eurosat": 97.900425,
+     "sel-mnist_rgb32": 98.62140000000001,
+     "sel-pets_test": 99.961475,
+     "sel-caltech101": 99.924125,
+     "sel-food101_test": 99.96015,
+     "sel-aircraft_test": 99.992925,
+     "sel-imagenette_val": 99.948775,
+     "sel-sst2_test": 99.73423942888523
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.9987,
+     "fresh-cifar100_test": 99.994,
+     "fresh-celeba_test": 99.99980000000001,
+     "fresh-textures": 99.3558,
+     "fresh-tin_val": 99.9886,
+     "fresh-lsun_fix": 99.9979,
+     "fresh-imagenet_fix": 99.9715,
+     "fresh-imagenet32_val": 99.9964,
+     "fresh-places365_val": 99.9945
+    },
+    "ud": 52.3038,
+    "val1": 99.60544676626229,
+    "val2": 99.92191111111111
+   },
+   "shuf3": {
+    "v1": {
+     "sel-stl10_test": 99.9081,
+     "sel-gtsrb_test": 99.7193,
+     "sel-flowers102_test": 99.7675,
+     "sel-eurosat": 97.95585,
+     "sel-mnist_rgb32": 98.0869,
+     "sel-pets_test": 99.914225,
+     "sel-caltech101": 99.870125,
+     "sel-food101_test": 99.935925,
+     "sel-aircraft_test": 99.980975,
+     "sel-imagenette_val": 99.9021,
+     "sel-sst2_test": 99.21534870950028
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.9508,
+     "fresh-cifar100_test": 99.90090000000001,
+     "fresh-celeba_test": 99.9981,
+     "fresh-textures": 98.8356,
+     "fresh-tin_val": 99.85199999999999,
+     "fresh-lsun_fix": 99.9749,
+     "fresh-imagenet_fix": 99.8951,
+     "fresh-imagenet32_val": 99.9545,
+     "fresh-places365_val": 99.928
+    },
+    "ud": 51.8474,
+    "val1": 99.47784988268182,
+    "val2": 99.80998888888888
+   },
+   "shuf4": {
+    "v1": {
+     "sel-stl10_test": 99.95807500000001,
+     "sel-gtsrb_test": 99.70555,
+     "sel-flowers102_test": 99.9143,
+     "sel-eurosat": 97.576925,
+     "sel-mnist_rgb32": 98.06129999999999,
+     "sel-pets_test": 99.96815,
+     "sel-caltech101": 99.936075,
+     "sel-food101_test": 99.97245,
+     "sel-aircraft_test": 99.990375,
+     "sel-imagenette_val": 99.95235,
+     "sel-sst2_test": 99.23649093904449
+    },
+    "v2": {
+     "fresh-cifar10_test": 99.9839,
+     "fresh-cifar100_test": 99.9609,
+     "fresh-celeba_test": 99.9983,
+     "fresh-textures": 99.21520000000001,
+     "fresh-tin_val": 99.9457,
+     "fresh-lsun_fix": 99.9853,
+     "fresh-imagenet_fix": 99.94800000000001,
+     "fresh-imagenet32_val": 99.9812,
+     "fresh-places365_val": 99.9725
+    },
+    "ud": 51.7058,
+    "val1": 99.47927644900405,
+    "val2": 99.88788888888888
+   }
+  },
+  "disc": {
+   "transp": 72.513008,
+   "hflip": 59.984784000000005,
+   "rot180": 58.472994,
+   "vflip": 57.07297
+  },
+  "mean_log_tau": {
+   "transp": -0.8645680732131005,
+   "hflip": -1.2574371841967107,
+   "rot180": -1.1994746391654014,
+   "vflip": -1.3100039066255094,
+   "shuf0": -0.8645680732131005,
+   "shuf1": -0.8645680732131005,
+   "shuf2": -0.8645680732131005,
+   "shuf3": -0.8645680732131005,
+   "shuf4": -0.8645680732131005
+  },
+  "mean_log_nn": -1.227780736374855
+ },
+ "dpceleba": {
+  "res": {
+   "none": {
+    "v1": {
+     "sel-stl10_test": 77.61704999999999,
+     "sel-gtsrb_test": 95.801775,
+     "sel-flowers102_test": 64.62175,
+     "sel-eurosat": 84.6111,
+     "sel-mnist_rgb32": 93.57142499999999,
+     "sel-pets_test": 67.021275,
+     "sel-caltech101": 73.7682,
+     "sel-food101_test": 78.04617499999999,
+     "sel-aircraft_test": 93.33035,
+     "sel-imagenette_val": 81.11115,
+     "sel-sst2_test": 82.61263042284459
+    },
+    "v2": {
+     "fresh-cifar10_test": 82.3718,
+     "fresh-cifar100_test": 80.08619999999999,
+     "fresh-svhn_test": 98.81299999999999,
+     "fresh-textures": 79.2113,
+     "fresh-tin_val": 87.0669,
+     "fresh-lsun_fix": 83.0166,
+     "fresh-imagenet_fix": 78.349,
+     "fresh-imagenet32_val": 80.4527,
+     "fresh-places365_val": 81.53620000000001
+    },
+    "ud": 45.970299999999995,
+    "val1": 81.10117094753132,
+    "val2": 83.43374444444444
+   },
+   "transp": {
+    "v1": {
+     "sel-stl10_test": 95.984075,
+     "sel-gtsrb_test": 99.307,
+     "sel-flowers102_test": 92.541025,
+     "sel-eurosat": 96.8591,
+     "sel-mnist_rgb32": 99.5919,
+     "sel-pets_test": 92.4709,
+     "sel-caltech101": 90.25905,
+     "sel-food101_test": 97.26219999999999,
+     "sel-aircraft_test": 99.48585,
+     "sel-imagenette_val": 96.824425,
+     "sel-sst2_test": 99.58544755628776
+    },
+    "v2": {
+     "fresh-cifar10_test": 96.4573,
+     "fresh-cifar100_test": 95.0268,
+     "fresh-svhn_test": 99.96209999999999,
+     "fresh-textures": 94.53819999999999,
+     "fresh-tin_val": 96.5953,
+     "fresh-lsun_fix": 97.6533,
+     "fresh-imagenet_fix": 95.1662,
+     "fresh-imagenet32_val": 95.8621,
+     "fresh-places365_val": 96.12570000000001
+    },
+    "ud": 57.6372,
+    "val1": 96.37917932329889,
+    "val2": 96.37633333333333
+   },
+   "hflip": {
+    "v1": {
+     "sel-stl10_test": 94.4496,
+     "sel-gtsrb_test": 98.49980000000001,
+     "sel-flowers102_test": 88.934675,
+     "sel-eurosat": 92.9666,
+     "sel-mnist_rgb32": 96.735675,
+     "sel-pets_test": 91.35815000000001,
+     "sel-caltech101": 88.82495,
+     "sel-food101_test": 95.666,
+     "sel-aircraft_test": 99.3613,
+     "sel-imagenette_val": 94.970925,
+     "sel-sst2_test": 98.25719384953322
+    },
+    "v2": {
+     "fresh-cifar10_test": 94.255,
+     "fresh-cifar100_test": 92.1334,
+     "fresh-svhn_test": 98.3032,
+     "fresh-textures": 88.68310000000001,
+     "fresh-tin_val": 93.47619999999999,
+     "fresh-lsun_fix": 96.9146,
+     "fresh-imagenet_fix": 92.1987,
+     "fresh-imagenet32_val": 94.0095,
+     "fresh-places365_val": 93.996
+    },
+    "ud": 47.4377,
+    "val1": 94.54771534995757,
+    "val2": 93.7744111111111
+   },
+   "rot180": {
+    "v1": {
+     "sel-stl10_test": 95.94665,
+     "sel-gtsrb_test": 99.54317499999999,
+     "sel-flowers102_test": 93.23774999999999,
+     "sel-eurosat": 97.32585,
+     "sel-mnist_rgb32": 99.6475,
+     "sel-pets_test": 93.415625,
+     "sel-caltech101": 89.74849999999999,
+     "sel-food101_test": 97.17592499999999,
+     "sel-aircraft_test": 98.99572500000001,
+     "sel-imagenette_val": 96.4139,
+     "sel-sst2_test": 97.78363536518397
+    },
+    "v2": {
+     "fresh-cifar10_test": 97.36160000000001,
+     "fresh-cifar100_test": 95.7337,
+     "fresh-svhn_test": 99.9945,
+     "fresh-textures": 95.5689,
+     "fresh-tin_val": 97.65690000000001,
+     "fresh-lsun_fix": 97.44709999999999,
+     "fresh-imagenet_fix": 95.4433,
+     "fresh-imagenet32_val": 96.4512,
+     "fresh-places365_val": 96.3283
+    },
+    "ud": 60.8731,
+    "val1": 96.29402139683492,
+    "val2": 96.88727777777778
+   },
+   "vflip": {
+    "v1": {
+     "sel-stl10_test": 94.118475,
+     "sel-gtsrb_test": 99.19255,
+     "sel-flowers102_test": 91.7246,
+     "sel-eurosat": 96.1341,
+     "sel-mnist_rgb32": 99.39945,
+     "sel-pets_test": 89.8912,
+     "sel-caltech101": 88.884675,
+     "sel-food101_test": 95.78937499999999,
+     "sel-aircraft_test": 98.22307500000001,
+     "sel-imagenette_val": 95.41965,
+     "sel-sst2_test": 97.8779516749039
+    },
+    "v2": {
+     "fresh-cifar10_test": 95.6892,
+     "fresh-cifar100_test": 93.868,
+     "fresh-svhn_test": 99.9903,
+     "fresh-textures": 93.84519999999999,
+     "fresh-tin_val": 96.0099,
+     "fresh-lsun_fix": 96.8899,
+     "fresh-imagenet_fix": 93.8824,
+     "fresh-imagenet32_val": 94.6469,
+     "fresh-places365_val": 94.9357
+    },
+    "ud": 61.0941,
+    "val1": 95.15046378862763,
+    "val2": 95.5286111111111
+   },
+   "shuf0": {
+    "v1": {
+     "sel-stl10_test": 78.061075,
+     "sel-gtsrb_test": 95.681275,
+     "sel-flowers102_test": 65.5983,
+     "sel-eurosat": 85.53025,
+     "sel-mnist_rgb32": 94.85705,
+     "sel-pets_test": 66.61970000000001,
+     "sel-caltech101": 74.423225,
+     "sel-food101_test": 79.24015,
+     "sel-aircraft_test": 94.4759,
+     "sel-imagenette_val": 82.255875,
+     "sel-sst2_test": 85.82863811092805
+    },
+    "v2": {
+     "fresh-cifar10_test": 82.8137,
+     "fresh-cifar100_test": 80.9446,
+     "fresh-svhn_test": 99.2389,
+     "fresh-textures": 79.2042,
+     "fresh-tin_val": 87.92569999999999,
+     "fresh-lsun_fix": 84.4363,
+     "fresh-imagenet_fix": 79.3923,
+     "fresh-imagenet32_val": 81.1618,
+     "fresh-places365_val": 83.0706
+    },
+    "ud": 47.1156,
+    "val1": 82.05194891917527,
+    "val2": 84.24312222222223
+   },
+   "shuf1": {
+    "v1": {
+     "sel-stl10_test": 79.717225,
+     "sel-gtsrb_test": 96.29442499999999,
+     "sel-flowers102_test": 66.07724999999999,
+     "sel-eurosat": 86.90504999999999,
+     "sel-mnist_rgb32": 94.542175,
+     "sel-pets_test": 68.8125,
+     "sel-caltech101": 75.260825,
+     "sel-food101_test": 78.988225,
+     "sel-aircraft_test": 95.69822500000001,
+     "sel-imagenette_val": 83.01765,
+     "sel-sst2_test": 87.0056562328391
+    },
+    "v2": {
+     "fresh-cifar10_test": 84.6694,
+     "fresh-cifar100_test": 82.7023,
+     "fresh-svhn_test": 98.3479,
+     "fresh-textures": 81.37140000000001,
+     "fresh-tin_val": 90.0768,
+     "fresh-lsun_fix": 85.4657,
+     "fresh-imagenet_fix": 80.3342,
+     "fresh-imagenet32_val": 82.91420000000001,
+     "fresh-places365_val": 84.1268
+    },
+    "ud": 45.8839,
+    "val1": 82.93810965753083,
+    "val2": 85.55652222222223
+   },
+   "shuf2": {
+    "v1": {
+     "sel-stl10_test": 78.32005,
+     "sel-gtsrb_test": 94.46600000000001,
+     "sel-flowers102_test": 67.5882,
+     "sel-eurosat": 82.83850000000001,
+     "sel-mnist_rgb32": 90.533675,
+     "sel-pets_test": 68.2215,
+     "sel-caltech101": 73.5635,
+     "sel-food101_test": 78.36562500000001,
+     "sel-aircraft_test": 91.63787500000001,
+     "sel-imagenette_val": 80.645725,
+     "sel-sst2_test": 79.60669961559582
+    },
+    "v2": {
+     "fresh-cifar10_test": 81.8859,
+     "fresh-cifar100_test": 79.5302,
+     "fresh-svhn_test": 97.52720000000001,
+     "fresh-textures": 79.0614,
+     "fresh-tin_val": 85.4063,
+     "fresh-lsun_fix": 82.02629999999999,
+     "fresh-imagenet_fix": 77.9854,
+     "fresh-imagenet32_val": 80.25919999999999,
+     "fresh-places365_val": 80.8987
+    },
+    "ud": 45.5762,
+    "val1": 80.5261226923269,
+    "val2": 82.73117777777777
+   },
+   "shuf3": {
+    "v1": {
+     "sel-stl10_test": 77.57372500000001,
+     "sel-gtsrb_test": 95.3084,
+     "sel-flowers102_test": 61.399499999999996,
+     "sel-eurosat": 84.032375,
+     "sel-mnist_rgb32": 89.157825,
+     "sel-pets_test": 63.718275000000006,
+     "sel-caltech101": 73.8877,
+     "sel-food101_test": 75.6911,
+     "sel-aircraft_test": 94.665725,
+     "sel-imagenette_val": 81.701975,
+     "sel-sst2_test": 81.6284459088413
+    },
+    "v2": {
+     "fresh-cifar10_test": 81.2115,
+     "fresh-cifar100_test": 79.4327,
+     "fresh-svhn_test": 97.4093,
+     "fresh-textures": 78.755,
+     "fresh-tin_val": 86.7135,
+     "fresh-lsun_fix": 84.1279,
+     "fresh-imagenet_fix": 78.3567,
+     "fresh-imagenet32_val": 79.8335,
+     "fresh-places365_val": 82.4856
+    },
+    "ud": 45.646100000000004,
+    "val1": 79.8877314462583,
+    "val2": 83.1473
+   },
+   "shuf4": {
+    "v1": {
+     "sel-stl10_test": 75.760975,
+     "sel-gtsrb_test": 94.140775,
+     "sel-flowers102_test": 61.5853,
+     "sel-eurosat": 80.829925,
+     "sel-mnist_rgb32": 89.426825,
+     "sel-pets_test": 64.8113,
+     "sel-caltech101": 71.887575,
+     "sel-food101_test": 77.125225,
+     "sel-aircraft_test": 91.41215,
+     "sel-imagenette_val": 79.70785000000001,
+     "sel-sst2_test": 86.68105436573312
+    },
+    "v2": {
+     "fresh-cifar10_test": 81.1187,
+     "fresh-cifar100_test": 78.0183,
+     "fresh-svhn_test": 97.7235,
+     "fresh-textures": 76.0977,
+     "fresh-tin_val": 85.8862,
+     "fresh-lsun_fix": 81.8195,
+     "fresh-imagenet_fix": 75.9359,
+     "fresh-imagenet32_val": 78.61019999999999,
+     "fresh-places365_val": 79.7073
+    },
+    "ud": 45.0155,
+    "val1": 79.3971776696121,
+    "val2": 81.65747777777779
+   }
+  },
+  "disc": {
+   "transp": 45.691964,
+   "hflip": 50.508070000000004,
+   "rot180": 52.57607600000001,
+   "vflip": 52.311582
+  },
+  "mean_log_tau": {
+   "transp": -0.956471546137333,
+   "hflip": -1.896796603536606,
+   "rot180": -0.7609705409772695,
+   "vflip": -0.776869251459837,
+   "shuf0": -0.956471546137333,
+   "shuf1": -0.956471546137333,
+   "shuf2": -0.956471546137333,
+   "shuf3": -0.956471546137333,
+   "shuf4": -0.956471546137333
+  },
+  "mean_log_nn": -0.8896320408642292
+ },
+ "in64": {
+  "res": {
+   "none": {
+    "v1": {
+     "sel-in64_stl10_test": 44.27606666666667,
+     "sel-in64_gtsrb_test": 90.27886666666667,
+     "sel-in64_flowers102_test": 29.37513333333333,
+     "sel-in64_eurosat": 80.55913333333334,
+     "sel-in64_pets_test": 15.353333333333333,
+     "sel-in64_caltech101": 53.805400000000006,
+     "sel-in64_food101_test": 58.06733333333334,
+     "sel-in64_aircraft_test": 88.64366666666666,
+     "sel-in64_sst2_test": 79.17966666666668,
+     "sel-in64_mnist_rgb": 80.8756
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 53.576800000000006,
+     "fresh-in64_ninco": 56.1589,
+     "fresh-in64_inaturalist": 50.50789999999999,
+     "fresh-in64_textures": 60.516400000000004,
+     "fresh-in64_openimage_o": 51.8872,
+     "fresh-in64_places365": 74.7618,
+     "fresh-in64_celeba_test": 74.6579
+    },
+    "ud": 49.310500000000005,
+    "val1": 62.04142,
+    "val2": 60.295271428571425
+   },
+   "transp": {
+    "v1": {
+     "sel-in64_stl10_test": 36.998666666666665,
+     "sel-in64_gtsrb_test": 90.53073333333333,
+     "sel-in64_flowers102_test": 95.74466666666666,
+     "sel-in64_eurosat": 77.827,
+     "sel-in64_pets_test": 41.788066666666666,
+     "sel-in64_caltech101": 61.230133333333335,
+     "sel-in64_food101_test": 85.96826666666666,
+     "sel-in64_aircraft_test": 48.5006,
+     "sel-in64_sst2_test": 91.81859999999999,
+     "sel-in64_mnist_rgb": 90.33893333333334
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 49.8753,
+     "fresh-in64_ninco": 66.3361,
+     "fresh-in64_inaturalist": 87.4962,
+     "fresh-in64_textures": 73.3341,
+     "fresh-in64_openimage_o": 78.6708,
+     "fresh-in64_places365": 56.7106,
+     "fresh-in64_celeba_test": 89.5394
+    },
+    "ud": 50.6113,
+    "val1": 72.07456666666666,
+    "val2": 71.70892857142857
+   },
+   "hflip": {
+    "v1": {
+     "sel-in64_stl10_test": 54.676,
+     "sel-in64_gtsrb_test": 92.10366666666665,
+     "sel-in64_flowers102_test": 72.8186,
+     "sel-in64_eurosat": 76.86073333333333,
+     "sel-in64_pets_test": 38.08953333333333,
+     "sel-in64_caltech101": 65.042,
+     "sel-in64_food101_test": 75.739,
+     "sel-in64_aircraft_test": 89.14053333333334,
+     "sel-in64_sst2_test": 98.96173333333334,
+     "sel-in64_mnist_rgb": 72.15700000000001
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 61.8309,
+     "fresh-in64_ninco": 55.1666,
+     "fresh-in64_inaturalist": 63.02140000000001,
+     "fresh-in64_textures": 53.9806,
+     "fresh-in64_openimage_o": 66.2721,
+     "fresh-in64_places365": 74.6702,
+     "fresh-in64_celeba_test": 93.70100000000001
+    },
+    "ud": 42.6788,
+    "val1": 73.55888,
+    "val2": 66.94897142857144
+   },
+   "rot180": {
+    "v1": {
+     "sel-in64_stl10_test": 29.317666666666664,
+     "sel-in64_gtsrb_test": 87.7418,
+     "sel-in64_flowers102_test": 95.58166666666666,
+     "sel-in64_eurosat": 84.38773333333333,
+     "sel-in64_pets_test": 24.876466666666666,
+     "sel-in64_caltech101": 61.3372,
+     "sel-in64_food101_test": 81.38680000000001,
+     "sel-in64_aircraft_test": 53.373066666666666,
+     "sel-in64_sst2_test": 86.41013333333333,
+     "sel-in64_mnist_rgb": 97.58073333333334
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 49.1135,
+     "fresh-in64_ninco": 71.8453,
+     "fresh-in64_inaturalist": 89.3215,
+     "fresh-in64_textures": 83.714,
+     "fresh-in64_openimage_o": 80.97760000000001,
+     "fresh-in64_places365": 55.514399999999995,
+     "fresh-in64_celeba_test": 81.4237
+    },
+    "ud": 55.118900000000004,
+    "val1": 70.19932666666668,
+    "val2": 73.13000000000001
+   },
+   "vflip": {
+    "v1": {
+     "sel-in64_stl10_test": 29.6342,
+     "sel-in64_gtsrb_test": 86.26393333333333,
+     "sel-in64_flowers102_test": 95.5166,
+     "sel-in64_eurosat": 83.52533333333334,
+     "sel-in64_pets_test": 25.080066666666667,
+     "sel-in64_caltech101": 60.92966666666667,
+     "sel-in64_food101_test": 81.9704,
+     "sel-in64_aircraft_test": 50.22906666666667,
+     "sel-in64_sst2_test": 86.3344,
+     "sel-in64_mnist_rgb": 96.80273333333334
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 49.3508,
+     "fresh-in64_ninco": 71.8165,
+     "fresh-in64_inaturalist": 88.0265,
+     "fresh-in64_textures": 83.639,
+     "fresh-in64_openimage_o": 80.9346,
+     "fresh-in64_places365": 54.341499999999996,
+     "fresh-in64_celeba_test": 80.0573
+    },
+    "ud": 55.0857,
+    "val1": 69.62863999999999,
+    "val2": 72.59517142857143
+   },
+   "shuf0": {
+    "v1": {
+     "sel-in64_stl10_test": 45.276266666666665,
+     "sel-in64_gtsrb_test": 88.62066666666666,
+     "sel-in64_flowers102_test": 29.68746666666667,
+     "sel-in64_eurosat": 83.16353333333333,
+     "sel-in64_pets_test": 19.524,
+     "sel-in64_caltech101": 55.712399999999995,
+     "sel-in64_food101_test": 57.10706666666666,
+     "sel-in64_aircraft_test": 86.22713333333333,
+     "sel-in64_sst2_test": 78.6936,
+     "sel-in64_mnist_rgb": 80.38826666666667
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 52.9171,
+     "fresh-in64_ninco": 55.094500000000004,
+     "fresh-in64_inaturalist": 52.85189999999999,
+     "fresh-in64_textures": 62.58860000000001,
+     "fresh-in64_openimage_o": 51.7781,
+     "fresh-in64_places365": 73.9631,
+     "fresh-in64_celeba_test": 75.0862
+    },
+    "ud": 49.1616,
+    "val1": 62.44004000000001,
+    "val2": 60.61135714285715
+   },
+   "shuf1": {
+    "v1": {
+     "sel-in64_stl10_test": 44.13653333333333,
+     "sel-in64_gtsrb_test": 89.5886,
+     "sel-in64_flowers102_test": 28.4148,
+     "sel-in64_eurosat": 76.49113333333334,
+     "sel-in64_pets_test": 19.649933333333333,
+     "sel-in64_caltech101": 54.071400000000004,
+     "sel-in64_food101_test": 65.51206666666667,
+     "sel-in64_aircraft_test": 82.14666666666666,
+     "sel-in64_sst2_test": 86.65559999999999,
+     "sel-in64_mnist_rgb": 82.70366666666666
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 53.375099999999996,
+     "fresh-in64_ninco": 54.7825,
+     "fresh-in64_inaturalist": 43.1935,
+     "fresh-in64_textures": 61.10679999999999,
+     "fresh-in64_openimage_o": 50.242799999999995,
+     "fresh-in64_places365": 70.7446,
+     "fresh-in64_celeba_test": 74.8308
+    },
+    "ud": 49.9607,
+    "val1": 62.93703999999999,
+    "val2": 58.325157142857144
+   },
+   "shuf2": {
+    "v1": {
+     "sel-in64_stl10_test": 42.810199999999995,
+     "sel-in64_gtsrb_test": 89.34586666666667,
+     "sel-in64_flowers102_test": 45.47313333333333,
+     "sel-in64_eurosat": 75.006,
+     "sel-in64_pets_test": 15.764866666666666,
+     "sel-in64_caltech101": 54.59513333333334,
+     "sel-in64_food101_test": 56.91773333333333,
+     "sel-in64_aircraft_test": 89.25206666666666,
+     "sel-in64_sst2_test": 65.98446666666666,
+     "sel-in64_mnist_rgb": 77.1582
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 53.525800000000004,
+     "fresh-in64_ninco": 56.403099999999995,
+     "fresh-in64_inaturalist": 53.046899999999994,
+     "fresh-in64_textures": 55.69,
+     "fresh-in64_openimage_o": 56.31739999999999,
+     "fresh-in64_places365": 74.76610000000001,
+     "fresh-in64_celeba_test": 71.3369
+    },
+    "ud": 49.5069,
+    "val1": 61.23076666666667,
+    "val2": 60.15517142857143
+   },
+   "shuf3": {
+    "v1": {
+     "sel-in64_stl10_test": 48.52353333333333,
+     "sel-in64_gtsrb_test": 90.7114,
+     "sel-in64_flowers102_test": 29.630000000000003,
+     "sel-in64_eurosat": 84.28746666666666,
+     "sel-in64_pets_test": 18.210533333333334,
+     "sel-in64_caltech101": 55.77873333333333,
+     "sel-in64_food101_test": 55.2994,
+     "sel-in64_aircraft_test": 90.67326666666666,
+     "sel-in64_sst2_test": 75.7912,
+     "sel-in64_mnist_rgb": 88.6928
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 54.313100000000006,
+     "fresh-in64_ninco": 55.5195,
+     "fresh-in64_inaturalist": 50.9888,
+     "fresh-in64_textures": 60.952,
+     "fresh-in64_openimage_o": 51.7485,
+     "fresh-in64_places365": 73.1968,
+     "fresh-in64_celeba_test": 78.6056
+    },
+    "ud": 49.6443,
+    "val1": 63.75983333333333,
+    "val2": 60.76061428571428
+   },
+   "shuf4": {
+    "v1": {
+     "sel-in64_stl10_test": 45.97506666666666,
+     "sel-in64_gtsrb_test": 86.5342,
+     "sel-in64_flowers102_test": 29.93166666666667,
+     "sel-in64_eurosat": 83.91193333333334,
+     "sel-in64_pets_test": 17.7446,
+     "sel-in64_caltech101": 53.526399999999995,
+     "sel-in64_food101_test": 58.224,
+     "sel-in64_aircraft_test": 93.35106666666667,
+     "sel-in64_sst2_test": 82.69406666666667,
+     "sel-in64_mnist_rgb": 84.35186666666667
+    },
+    "v2": {
+     "fresh-in64_ssb_hard": 53.1455,
+     "fresh-in64_ninco": 56.1171,
+     "fresh-in64_inaturalist": 53.5803,
+     "fresh-in64_textures": 61.3843,
+     "fresh-in64_openimage_o": 52.619400000000006,
+     "fresh-in64_places365": 72.5716,
+     "fresh-in64_celeba_test": 76.3193
+    },
+    "ud": 48.8889,
+    "val1": 63.62448666666667,
+    "val2": 60.81964285714285
+   }
+  },
+  "disc": {
+   "transp": 52.347595999999996,
+   "hflip": 49.802624,
+   "rot180": 56.471044000000006,
+   "vflip": 56.435724
+  },
+  "mean_log_tau": {
+   "transp": -1.0597315273806454,
+   "hflip": -1.9132903889894486,
+   "rot180": -0.9558255975041539,
+   "vflip": -0.9727736930152402,
+   "shuf0": -1.0597315273806454,
+   "shuf1": -1.0597315273806454,
+   "shuf2": -1.0597315273806454,
+   "shuf3": -1.0597315273806454,
+   "shuf4": -1.0597315273806454
+  },
+  "mean_log_nn": -0.6892724367208779
+ },
+ "fmnist": {
+  "res": {
+   "none": {
+    "v1": {
+     "sel-g32_emnist_letters": 98.355375,
+     "sel-g32_k49": 98.982,
+     "sel-g32_semeion": 98.56603892027621,
+     "sel-g32_cifar10_gray": 99.10605,
+     "sel-g32_svhn_gray": 99.159325,
+     "sel-g32_gtsrb_gray": 99.3887
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 99.148375,
+     "fresh-g32_kmnist_test": 99.080525,
+     "fresh-g32_omniglot_eval": 99.506525,
+     "fresh-g32_notmnist": 99.123525
+    },
+    "ud": 90.87955,
+    "val1": 98.92624815337935,
+    "val2": 99.21473750000001
+   },
+   "transp": {
+    "v1": {
+     "sel-g32_emnist_letters": 99.8344,
+     "sel-g32_k49": 99.501725,
+     "sel-g32_semeion": 99.91528562460766,
+     "sel-g32_cifar10_gray": 99.390075,
+     "sel-g32_svhn_gray": 99.90885,
+     "sel-g32_gtsrb_gray": 99.94205000000001
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 99.89595,
+     "fresh-g32_kmnist_test": 99.601175,
+     "fresh-g32_omniglot_eval": 99.926025,
+     "fresh-g32_notmnist": 99.8965
+    },
+    "ud": 96.0204,
+    "val1": 99.74873093743462,
+    "val2": 99.82991249999999
+   },
+   "hflip": {
+    "v1": {
+     "sel-g32_emnist_letters": 88.2803,
+     "sel-g32_k49": 71.735125,
+     "sel-g32_semeion": 92.30586942875078,
+     "sel-g32_cifar10_gray": 89.677325,
+     "sel-g32_svhn_gray": 99.55205000000001,
+     "sel-g32_gtsrb_gray": 98.72617500000001
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 93.1472,
+     "fresh-g32_kmnist_test": 72.94315,
+     "fresh-g32_omniglot_eval": 88.2145,
+     "fresh-g32_notmnist": 92.397125
+    },
+    "ud": 73.800525,
+    "val1": 90.04614073812513,
+    "val2": 86.67549375
+   },
+   "rot180": {
+    "v1": {
+     "sel-g32_emnist_letters": 99.59095,
+     "sel-g32_k49": 99.224625,
+     "sel-g32_semeion": 99.72118644067797,
+     "sel-g32_cifar10_gray": 99.337475,
+     "sel-g32_svhn_gray": 99.960025,
+     "sel-g32_gtsrb_gray": 99.88997499999999
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 99.825025,
+     "fresh-g32_kmnist_test": 99.410575,
+     "fresh-g32_omniglot_eval": 99.853825,
+     "fresh-g32_notmnist": 99.640725
+    },
+    "ud": 95.966875,
+    "val1": 99.62070607344633,
+    "val2": 99.6825375
+   },
+   "vflip": {
+    "v1": {
+     "sel-g32_emnist_letters": 99.600975,
+     "sel-g32_k49": 99.286225,
+     "sel-g32_semeion": 99.71421845574388,
+     "sel-g32_cifar10_gray": 99.3185,
+     "sel-g32_svhn_gray": 99.96475000000001,
+     "sel-g32_gtsrb_gray": 99.89059999999999
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 99.839025,
+     "fresh-g32_kmnist_test": 99.426575,
+     "fresh-g32_omniglot_eval": 99.85145,
+     "fresh-g32_notmnist": 99.58337499999999
+    },
+    "ud": 95.9859,
+    "val1": 99.62921140929063,
+    "val2": 99.67510625
+   },
+   "shuf0": {
+    "v1": {
+     "sel-g32_emnist_letters": 97.8725,
+     "sel-g32_k49": 98.73485,
+     "sel-g32_semeion": 98.05006277463904,
+     "sel-g32_cifar10_gray": 99.154175,
+     "sel-g32_svhn_gray": 98.72025,
+     "sel-g32_gtsrb_gray": 99.29805
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 98.904975,
+     "fresh-g32_kmnist_test": 98.81995,
+     "fresh-g32_omniglot_eval": 99.375275,
+     "fresh-g32_notmnist": 98.78795
+    },
+    "ud": 90.08382499999999,
+    "val1": 98.6383146291065,
+    "val2": 98.9720375
+   },
+   "shuf1": {
+    "v1": {
+     "sel-g32_emnist_letters": 97.96985000000001,
+     "sel-g32_k49": 98.8548,
+     "sel-g32_semeion": 98.52536095417452,
+     "sel-g32_cifar10_gray": 99.0775,
+     "sel-g32_svhn_gray": 99.287125,
+     "sel-g32_gtsrb_gray": 99.2464
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 99.00744999999999,
+     "fresh-g32_kmnist_test": 98.93095,
+     "fresh-g32_omniglot_eval": 99.424875,
+     "fresh-g32_notmnist": 98.83545000000001
+    },
+    "ud": 90.795125,
+    "val1": 98.82683932569576,
+    "val2": 99.04968124999999
+   },
+   "shuf2": {
+    "v1": {
+     "sel-g32_emnist_letters": 97.46205,
+     "sel-g32_k49": 98.485525,
+     "sel-g32_semeion": 97.69591964846202,
+     "sel-g32_cifar10_gray": 99.278525,
+     "sel-g32_svhn_gray": 99.1181,
+     "sel-g32_gtsrb_gray": 99.34682500000001
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 98.73960000000001,
+     "fresh-g32_kmnist_test": 98.7084,
+     "fresh-g32_omniglot_eval": 99.32675,
+     "fresh-g32_notmnist": 98.88855
+    },
+    "ud": 89.900025,
+    "val1": 98.56449077474366,
+    "val2": 98.91582500000001
+   },
+   "shuf3": {
+    "v1": {
+     "sel-g32_emnist_letters": 98.03455,
+     "sel-g32_k49": 98.91777499999999,
+     "sel-g32_semeion": 97.70392341494036,
+     "sel-g32_cifar10_gray": 99.243075,
+     "sel-g32_svhn_gray": 99.06565,
+     "sel-g32_gtsrb_gray": 99.3257
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 98.9325,
+     "fresh-g32_kmnist_test": 99.000225,
+     "fresh-g32_omniglot_eval": 99.52275,
+     "fresh-g32_notmnist": 98.9033
+    },
+    "ud": 91.082125,
+    "val1": 98.71511223582338,
+    "val2": 99.08969375
+   },
+   "shuf4": {
+    "v1": {
+     "sel-g32_emnist_letters": 97.70904999999999,
+     "sel-g32_k49": 98.66907499999999,
+     "sel-g32_semeion": 98.14224733207783,
+     "sel-g32_cifar10_gray": 99.26625,
+     "sel-g32_svhn_gray": 99.114875,
+     "sel-g32_gtsrb_gray": 99.4151
+    },
+    "v2": {
+     "fresh-g32_mnist_test": 98.89257500000001,
+     "fresh-g32_kmnist_test": 98.80365,
+     "fresh-g32_omniglot_eval": 99.30272500000001,
+     "fresh-g32_notmnist": 98.957925
+    },
+    "ud": 91.151125,
+    "val1": 98.71943288867965,
+    "val2": 98.98921875
+   }
+  },
+  "disc": {
+   "transp": 90.133492,
+   "hflip": 51.769736,
+   "rot180": 93.793246,
+   "vflip": 93.598598
+  },
+  "mean_log_tau": {
+   "transp": -0.7619103240847588,
+   "hflip": -2.086268564158678,
+   "rot180": -0.7379268832802773,
+   "vflip": -0.743092775785923,
+   "shuf0": -0.7619103240847588,
+   "shuf1": -0.7619103240847588,
+   "shuf2": -0.7619103240847588,
+   "shuf3": -0.7619103240847588,
+   "shuf4": -0.7619103240847588
+  },
+  "mean_log_nn": -1.348034324145317
+ }
+}
